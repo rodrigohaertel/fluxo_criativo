@@ -9,6 +9,8 @@ Uso:
       Carrossel (C012): a mesma linha, mais os carrosséis recentes com o layout de cada um.
       Anúncio (A58) [--briefing caminho.html]: a linha da peça no briefing-{leva}.html mais
       recente de dono-14/entregas/criativos/ e os anúncios recentes (título, nota, Mandala).
+      Remarketing (RM001): a linha da peça no briefing-*.html de dono-14/entregas/criativos/RMKT/,
+      as outras peças do mesmo briefing e os anúncios recentes da conta.
 
   py -3 peca.py estado R035 [--nome NomeEmCamelCase] [--renomear NovoNome]
                             [--fase brief] [--brief] [--set chave=valor ...]
@@ -18,7 +20,7 @@ Uso:
       --set aceita chave com ponto (roteiro.nota=9.4) e valor em JSON quando der.
 
   py -3 peca.py proximo
-      Próximo código livre de Reel (R), carrossel (C) e anúncio (A), e as peças das
+      Próximo código livre de Reel (R), carrossel (C), anúncio (A) e remarketing (RM), e as peças das
       Diretrizes que ainda não têm pasta.
 
   py -3 peca.py limpar R035 [--apagar] [--trabalho]
@@ -43,6 +45,7 @@ PRODUTOS = RAIZ / "meus-produtos"
 REELS = PRODUTOS / "linha-editorial" / "entregas" / "reels"
 CARROSSEIS = PRODUTOS / "linha-editorial" / "entregas" / "carrosseis"
 CRIATIVOS = PRODUTOS / "dono-14" / "entregas" / "criativos"
+RMKT = CRIATIVOS / "RMKT"
 CONTEUDO_SOCIAL = PRODUTOS / "linha-editorial" / "entregas" / "conteudo-social"
 
 FASES = ["brief", "angulo", "roteiro_aprovado", "editada", "programada", "publicada"]
@@ -56,16 +59,21 @@ def falhar(msg: str) -> None:
 
 
 def normalizar(codigo: str) -> str:
-    """R35 -> R035, c12 -> C012, a58 -> A58."""
-    m = re.fullmatch(r"\s*([RrCcAa])\s*(\d{1,3})\s*", codigo or "")
+    """R35 -> R035, c12 -> C012, a58 -> A58, rm1 -> RM001."""
+    m = re.fullmatch(r"\s*([Rr][Mm]|[RrCcAa])\s*(\d{1,3})\s*", codigo or "")
     if not m:
-        falhar(f"Não entendi o código da peça: {codigo!r}. Esperado R035, C012 ou A58.")
+        falhar(f"Não entendi o código da peça: {codigo!r}. Esperado R035, C012, A58 ou RM001.")
     letra, num = m.group(1).upper(), int(m.group(2))
-    return f"{letra}{num:03d}" if letra in "RC" else f"{letra}{num:02d}"
+    return f"{letra}{num:03d}" if letra in ("R", "C", "RM") else f"{letra}{num:02d}"
+
+
+def trilha(codigo: str) -> str:
+    """R, C, A ou RM (o remarketing começa com R, então não dá para ler só a primeira letra)."""
+    return "RM" if codigo.startswith("RM") else codigo[0]
 
 
 def numero(codigo: str) -> int:
-    return int(codigo[1:])
+    return int(re.sub(r"^\D+", "", codigo))
 
 
 def limpar(texto: str) -> str:
@@ -84,11 +92,15 @@ def bases(letra: str):
         return [REELS, REELS / "Publicados"]
     if letra == "C":
         return [CARROSSEIS, CARROSSEIS / "Publicados"]
+    if letra == "RM":
+        return [RMKT, RMKT / "Publicados"]
     return [CRIATIVOS, CRIATIVOS / "Publicados"]
 
 
 def pasta_bate(nome: str, codigo: str) -> bool:
-    letra, num = codigo[0], numero(codigo)
+    letra, num = trilha(codigo), numero(codigo)
+    if letra == "RM":
+        return re.match(rf"RM0*{num}\b", nome) is not None
     if letra == "R":
         return re.match(rf"R0*{num}\b", nome) is not None
     if letra == "C":
@@ -104,7 +116,7 @@ def achar_pasta(codigo: str):
     # A pasta própria do código vence a pasta de leva ("A54 a A57"): uma peça
     # nova pode reaproveitar um código que estava reservado numa leva suspensa.
     faixa = None
-    for base in bases(codigo[0]):
+    for base in bases(trilha(codigo)):
         if not base.exists():
             continue
         for d in sorted(base.iterdir()):
@@ -126,7 +138,9 @@ def maior_numero(letra: str) -> int:
         for d in base.iterdir():
             if not d.is_dir():
                 continue
-            if letra == "R":
+            if letra == "RM":
+                m = re.match(r"RM(\d{3})\b", d.name)
+            elif letra == "R":
                 m = re.match(r"R(\d{3})\b", d.name)
             elif letra == "C":
                 m = re.match(r"Carrossel_(\d{3})_", d.name)
@@ -331,9 +345,10 @@ def publicados_recentes(quantos=8):
 
 
 def em_andamento():
-    """Peças R, C e A fora de Publicados, com a fase que os arquivos sugerem."""
+    """Peças R, C, A e RM fora de Publicados, com a fase que os arquivos sugerem."""
     saida = []
-    for base, padrao in ((REELS, r"R\d{3}\b"), (CARROSSEIS, r"Carrossel_(\d{3})_"), (CRIATIVOS, r"A\d{2,3}(?:\s+a\s+A\d{2,3})?\b")):
+    for base, padrao in ((REELS, r"R\d{3}\b"), (CARROSSEIS, r"Carrossel_(\d{3})_"),
+                         (CRIATIVOS, r"A\d{2,3}(?:\s+a\s+A\d{2,3})?\b"), (RMKT, r"RM\d{3}\b")):
         if not base.exists():
             continue
         for d in sorted(base.iterdir()):
@@ -405,7 +420,7 @@ def parse_briefing(doc: str):
     pecas = []
     for tr in re.finditer(r"<tr([^>]*)>(.*?)</tr>", doc, flags=re.S):
         corpo = tr.group(2)
-        pc = re.search(r'class="pc"[^>]*>\s*(A\d{2,3})\s*<', corpo)
+        pc = re.search(r'class="pc"[^>]*>\s*(A\d{2,3}|RM\d{3})\s*<', corpo)
         if not pc:
             continue
         tds = re.findall(r"<td[^>]*>(.*?)</td>", corpo, flags=re.S)
@@ -427,10 +442,11 @@ def parse_briefing(doc: str):
 
 
 def brief_do_anuncio(codigo: str, caminho=None):
+    base = RMKT if trilha(codigo) == "RM" else CRIATIVOS
     if caminho:
         arquivos = [Path(caminho) if Path(caminho).is_absolute() else RAIZ / caminho]
     else:
-        arquivos = sorted(CRIATIVOS.glob("briefing-*.html"), key=lambda f: f.stat().st_mtime, reverse=True)
+        arquivos = sorted(base.glob("briefing-*.html"), key=lambda f: f.stat().st_mtime, reverse=True)
     resultado = {"codigo": codigo, "briefing": None, "peca": None}
     for arq in arquivos:
         if not arq.exists():
@@ -443,14 +459,14 @@ def brief_do_anuncio(codigo: str, caminho=None):
             resultado["mesma_leva"] = [p for p in pecas if p["codigo"] != codigo]
             break
     if resultado["peca"] is None:
-        resultado["aviso"] = (f"{codigo} não está em nenhum briefing-*.html de {CRIATIVOS}. Perguntar ao Rodrigo o ângulo "
+        resultado["aviso"] = (f"{codigo} não está em nenhum briefing-*.html de {base}. Perguntar ao Rodrigo o ângulo "
                               "e a prova da peça (uma pergunta) e seguir; o formato do briefing está em roteiro-anuncio.md, seção 6.")
     return resultado
 
 
 def brief_qualquer(codigo: str, caminho=None):
-    """Brief de qualquer letra: Diretrizes (R e C) ou briefing de leva (A)."""
-    if codigo[0] == "A":
+    """Brief de qualquer letra: Diretrizes (R e C) ou briefing de leva (A e RM)."""
+    if trilha(codigo) in ("A", "RM"):
         return brief_do_anuncio(codigo, caminho)
     resultado, _ = brief_da_peca(codigo, caminho)
     return resultado
@@ -537,7 +553,9 @@ def cmd_brief(args):
     pasta = achar_pasta(codigo)
     resultado["pasta_existente"] = str(pasta) if pasta else None
     resultado["em_andamento"] = em_andamento()
-    if codigo[0] == "R":
+    if trilha(codigo) == "RM":
+        resultado["anuncios_recentes"] = anuncios_recentes()
+    elif codigo[0] == "R":
         resultado["publicados_recentes"] = publicados_recentes()
         cores = [p["cor_legenda"] for p in resultado["publicados_recentes"] if p.get("cor_legenda")]
         resultado["cores_legenda_a_evitar"] = cores[:2]
@@ -573,7 +591,7 @@ def cmd_estado(args):
     if not args:
         falhar("Uso: peca.py estado R035 [--nome Nome] [--renomear Novo] [--fase X] [--brief] [--set k=v]")
     codigo = normalizar(args[0])
-    letra = codigo[0]
+    letra = trilha(codigo)
     opcoes = args[1:]
 
     def opcao(flag):
@@ -591,6 +609,8 @@ def cmd_estado(args):
             pasta = REELS / f"{codigo} - {nome}"
         elif letra == "C":
             pasta = CARROSSEIS / f"Carrossel_{codigo[1:]}_{nome}"
+        elif letra == "RM":
+            pasta = RMKT / f"{codigo} - {nome}"
         else:
             pasta = CRIATIVOS / f"{codigo} - {nome}"
         pasta.mkdir(parents=True, exist_ok=True)
@@ -621,7 +641,7 @@ def cmd_estado(args):
         estado.setdefault("codigo", codigo)
         estado.setdefault("trilha", letra)
         estado["pasta"] = str(pasta.relative_to(RAIZ)).replace("\\", "/")
-        estado["nome"] = re.sub(r"^(R\d{3} - |Carrossel_\d{3}_|A\d+ - )", "", pasta.name)
+        estado["nome"] = re.sub(r"^(RM\d{3} - |R\d{3} - |Carrossel_\d{3}_|A\d+ - )", "", pasta.name)
         estado.setdefault("historico", [])
         if fase:
             estado["fase"] = fase
@@ -655,7 +675,7 @@ def cmd_estado(args):
     if pasta and letra == "R":
         saida["roteiro_meta"] = meta_do_roteiro(pasta)
         saida["cor_legenda"] = cor_legenda(pasta)
-    elif pasta and letra == "A":
+    elif pasta and letra in ("A", "RM"):
         saida["roteiro_meta"] = meta_do_anuncio(pasta)
         saida["cor_legenda"] = cor_legenda(pasta)
     print(json.dumps(saida, ensure_ascii=False, indent=2))
@@ -757,6 +777,7 @@ def cmd_proximo(_args):
         "proximo_reel": f"R{maior_numero('R') + 1:03d}",
         "proximo_carrossel": f"C{maior_numero('C') + 1:03d}",
         "proximo_anuncio": f"A{maior_numero('A') + 1:02d}",
+        "proximo_remarketing": f"RM{maior_numero('RM') + 1:03d}",
         "em_andamento": em_andamento(),
     }
     try:

@@ -34,8 +34,8 @@ Caminhos da trilha A:
 ## Passo 0. Código, pasta e estado
 
 1. **Código.** Vem da mensagem (R035, C012, A58). Sem código: rodar `{PY} {SKILL}/scripts/peca.py proximo` e perguntar, com opções numeradas, se é o próximo Reel, o próximo carrossel ou o próximo anúncio (mostrando o código que cada um receberia).
-2. **Trilha pela letra.** R = Reel, C = carrossel e A = anúncio em vídeo do Dono 14% (as três trilhas estão abaixo). Letra desconhecida: perguntar.
-3. **Produto ativo.** R e C pedem `linha-editorial`; A pede `dono-14`. Se `meus-produtos/.ativo` estiver em outro, trocar com `/produto-trocar` antes de seguir (avisar em uma linha).
+2. **Trilha pela letra.** R = Reel, C = carrossel, A = anúncio em vídeo do Dono 14% e RM = remarketing do Dono 14% (as trilhas estão abaixo; RM começa com R, então o código RM001 nunca é Reel). Letra desconhecida: perguntar.
+3. **Produto ativo.** R e C pedem `linha-editorial`; A e RM pedem `dono-14`. Se `meus-produtos/.ativo` estiver em outro, trocar com `/produto-trocar` antes de seguir (avisar em uma linha).
 4. **Estado.** Rodar `{PY} {SKILL}/scripts/peca.py estado R035`. Ele devolve a pasta (se existir), o que há dentro (roteiro, capa, telas, bruto, editado, publicado) e o `_peca_R035.json` (se existir), mais a fase que os arquivos sugerem. Decidir onde entrar:
 
 | O que o estado mostra | Onde entrar |
@@ -293,6 +293,20 @@ Gravar o estado: fase `programada`, com ids do conjunto, do criativo e do anúnc
 ```
 ✅ Concluído: A## criado na conta, teste de {dd/mm} a {dd/mm} a R$ 60 por dia. Caminho: meus-produtos/dono-14/entregas/criativos/A## - Mentoria - 9x16/.
 ```
+
+---
+
+## Trilha RM. Remarketing do Dono 14%
+
+Vídeo gravado para quem já visitou a `/sessao` ou a `/dono14`. É a trilha A inteira (as mesmas sete fases, a mesma régua, as mesmas regras de `regras-do-anuncio.md`), com estas diferenças, decididas em 07/11/2026:
+
+- **Pasta:** `{CRIATIVOS}/RMKT/RM0XX - Nome/`, estado `_peca_RM0XX.json`. Código com três dígitos (RM001).
+- **Brief:** `peca.py brief RM001` lê o `briefing-*.html` da pasta `RMKT/` (a leva atual é `briefing-RM001-RM006.html`), que traz a estrutura da campanha, os públicos com os ids, as exclusões, as regras do remarketing e as pendências de cada peça. Ler o briefing inteiro na Fase 1.
+- **Ângulo já aprovado:** os seis ângulos foram aprovados juntos. Na Fase 2, não propor três ângulos novos: mostrar o ângulo do briefing e propor até três versões de gancho e prova dentro dele.
+- **Público morno:** mira de 55 a 70 s; filtro de tamanho até 15 s só no conjunto A; convite por conjunto (A: conversa de trinta minutos de graça; B: marcar a conversa trazendo quem decide junto); três horários por semana nos dois.
+- **Publicação:** a campanha `[DONO14] [RMKT] Sessão` e os dois conjuntos (A e B, R$ 10 por dia cada, verba por conjunto, sem data de fim) já existem como rascunho desde 07/11/2026, com os públicos e as exclusões; os ids estão no briefing. Na Fase 6, o anúncio da peça entra no conjunto dela (bloco 🛡️), e publicar com `ads_activate_entity` põe a campanha no ar ativa, o que pede um segundo "sim". Mesmas quatro falhas do conector e legenda automática desligada.
+- **Leitura:** sem a régua de 7 dias. A Meta não aceita teto de frequência com otimização por cadastro: até 3 vezes em 7 dias por pessoa; acima de 3, baixar o conjunto para R$ 5 ou trocar o vídeo; acima de 4 por duas semanas, pausar 7 dias. O que conta são as Sessões marcadas por quem estava no público, pelo banco e pelo CRM.
+- **Compradores:** a cada venda nova, acrescentar o cliente na lista "RMKT | Compradores Dono 14% (CRM)".
 
 ---
 
