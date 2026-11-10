@@ -118,9 +118,29 @@
 - **Repertório de formatos, não um padrão.** O C010 v1 foi reprovado ("fraco, parecido demais com o anterior, sinto falta de imagens") porque era o quarto carrossel seguido só em tipografia e cor, depois do 007, 008 e 009, e não porque foto seja obrigatória. Antes de propor uma peça, olhar o que está postado e programado (layout, com ou sem foto, linha, tom) e sugerir formatos que quebrem a sequência. Correção do Rodrigo em 06/11/2026.
 - **Etapas fixas da copy:** `copy-social` para gerar e `anthropic-skills:revisor-copy` para revisar, antes de mostrar.
 
+## 11.1 Lição do C011 (09/11/2026): o carrossel precisa de vida
+
+- **O trio laranja (terracota), creme e verde esmeralda está cansado como visual de carrossel.** O C011 v1 (trilha contínua, blocos terracota e creme sobre chão esmeralda) foi reprovado: "esse padrão de lâminas cansa e fica um saco o visual. Está feio." As cores da marca podem aparecer como detalhe, nunca como o fundo das oito lâminas.
+- **Dois caminhos aprovados, e só dois:** (1) **imagens belíssimas de comida**, geradas no Gemini (o assunto é comida e número: a foto carrega a cor e a vida da lâmina); (2) **minimalista e clean** (fundo branco ou muito claro, uma tipografia elegante, muito respiro, nada de blocos de cor chapada).
+- Ao propor caminhos na Fase 2, nenhum pode ser "tipografia com blocos nas cores da marca". Desenho em HTML (ícone, trilha, barra) não substitui foto.
+
 ## 12. Lições do R035 (06/11/2026)
 
 - **"Risco real" fortalece a frase de virada.** "O perigo é" virou na gravação "o risco real de agora é": nomeia o risco certo depois de desmontar o falso (o imposto que não sobe agora).
 - **O fecho pode perder a frase do território.** "Notícia que mexe no seu custo, eu leio pela sua margem" saiu na gravação: depois do "me segue", uma frase a mais confunde o leigo. O CTA fecha em "porque aqui é para dono de restaurante".
 - **Abertura em movimento.** Quando ele abre fora de câmera (pegando a cerveja na geladeira), o título dos 3 segundos vai para a parede e os quadros de 0 a 3 s são conferidos antes de posicionar o título: a `rosto_grade` não mostra esse começo.
 - **Tela dividida dentro da área útil da Meta** (14% em cima, 35% embaixo, 6% nas laterais): divisão 45/55, sem zoom nos cartões, legenda no preto abaixo do cartão, print de notícia recortado no parágrafo marcado. Prévia com as linhas da área útil antes da render.
+
+## 13. Lições do C012 (09/11/2026)
+
+- **Carrossel sem foto pede design de verdade.** A v1 do C012 foi reprovada ("precisa ficar muito mais bonito", "muita informação em cada slide"): mapa pequeno, texto corrido e quatro blocos de informação por lâmina. A v2 aprovada para revisão tem um sistema visual: cada lâmina inteira na cor do assunto, uma serifa de destaque (Playfair Display) para o nome grande, Inter para rótulos, um elemento gráfico que se repete (o mapinha 2x2, os medidores de bolinhas) e muito respiro.
+- **Pouca informação por lâmina.** No máximo: um rótulo, um título grande, um elemento visual e uma frase curta. Conta, exemplo e explicação longa descem para a legenda. Teste: qualquer pessoa entende a lâmina em três segundos.
+- **Lâminas vizinhas nunca com o mesmo fundo.** Conferir a sequência de cores na prévia antes de mostrar.
+- **Sem segunda contagem na lâmina** (reforço do C009): "TIPO 1" junto com o N/8 também conta como numeração dupla.
+
+## 13. Lições do R036 (09/11/2026)
+
+- **Cena que o dono vive, não exceção.** "Tem cliente que já fez quatrocentos pedidos com você" foi reprovado: não é verdade para a maioria. Fato raro entra como imaginação ("imagina ter um cliente que..."), e o Rodrigo aceita humor leve no gancho (o cliente de 400 pedidos chamado Jesus, "se isso não é salvador").
+- **Aula de quarta leve, sem cascata de conta.** A versão com pedido de R$ 72, margem, ano, 200 clientes e reajuste de R$ 2,94 foi reprovada ("não gostei da conta e do racional"). Um dilema do dono, uma resposta, poucos passos, na língua dele. Linguagem de consultor (margem de contribuição em sequência, "desconto do medo" como conceito montado) pesa.
+- **Valorizar o cliente.** Quando o tema é o cliente que volta, ele é o herói da peça, não um número na conta.
+- **Design moderno, com profundidade** (v3 do C012, aprovada no conteúdo e pedida "mais moderna, com sombras e cara de 3D"): luz no fundo (degradê radial claro num canto e escuro no oposto), blocos com espessura (degradê de cima para baixo, brilho interno em cima e uma sombra sólida embaixo como lateral da peça), elementos em perspectiva (o mapa inclinado), bolinhas em esfera e a frase de ação num cartão de vidro. Tudo em CSS no próprio HTML; a classe `.b3d` do C012 é o gabarito.

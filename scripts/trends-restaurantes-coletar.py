@@ -27,7 +27,7 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 from statistics import median
 
-import requests
+import urllib.request
 
 RAIZ = Path(__file__).resolve().parent.parent
 PASTA = RAIZ / "meus-produtos" / "linha-editorial" / "trends"
@@ -49,24 +49,37 @@ TOKEN = _token()
 erros = []
 
 
+def http(url, params=None, corpo=None, timeout=60):
+    """Chamada HTTP só com a biblioteca padrão do Python (a rotina agendada pode
+    rodar em um Python sem o pacote requests instalado)."""
+    if params:
+        url += ("&" if "?" in url else "?") + urllib.parse.urlencode(params)
+    dados = json.dumps(corpo).encode("utf-8") if corpo is not None else None
+    cab = {"User-Agent": "Mozilla/5.0"}
+    if dados is not None:
+        cab["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=dados, headers=cab, method="POST" if dados is not None else "GET")
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
+
+
 def iniciar_execucao(urls, limite):
     payload = {"directUrls": urls, "resultsType": "posts", "resultsLimit": limite, "addParentData": False}
-    r = requests.post(f"{APIFY}/acts/{ATOR}/runs", params={"token": TOKEN}, json=payload, timeout=60)
-    r.raise_for_status()
-    return r.json()["data"]["id"]
+    r = http(f"{APIFY}/acts/{ATOR}/runs", params={"token": TOKEN}, corpo=payload, timeout=60)
+    return json.loads(r)["data"]["id"]
 
 
 def esperar_execucao(run_id, limite_s=900):
     inicio = time.time()
     while time.time() - inicio < limite_s:
-        r = requests.get(f"{APIFY}/actor-runs/{run_id}", params={"token": TOKEN, "waitForFinish": 60}, timeout=90)
-        d = r.json()["data"]
+        r = http(f"{APIFY}/actor-runs/{run_id}", params={"token": TOKEN, "waitForFinish": 60}, timeout=90)
+        d = json.loads(r)["data"]
         if d["status"] in ("SUCCEEDED", "FAILED", "ABORTED", "TIMED-OUT"):
             itens = []
             if d["status"] == "SUCCEEDED":
-                it = requests.get(f"{APIFY}/datasets/{d['defaultDatasetId']}/items",
-                                  params={"token": TOKEN, "clean": "true", "format": "json"}, timeout=120)
-                itens = it.json()
+                it = http(f"{APIFY}/datasets/{d['defaultDatasetId']}/items",
+                          params={"token": TOKEN, "clean": "true", "format": "json"}, timeout=120)
+                itens = json.loads(it)
             else:
                 erros.append(f"Apify terminou com status {d['status']}")
             return itens, d.get("usageTotalUsd")
@@ -155,8 +168,7 @@ def coletar_noticias(consultas, janela_h):
         url = "https://news.google.com/rss/search?" + urllib.parse.urlencode(
             {"q": f"{q} when:2d", "hl": "pt-BR", "gl": "BR", "ceid": "BR:pt-419"})
         try:
-            r = requests.get(url, timeout=30, headers={"User-Agent": "Mozilla/5.0"})
-            raiz = ET.fromstring(r.content)
+            raiz = ET.fromstring(http(url, timeout=30))
         except Exception as e:
             erros.append(f"Google Notícias ({q}): {str(e)[:120]}")
             continue
