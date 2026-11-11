@@ -26,6 +26,9 @@ if not videos:
 orientados = {o: [v for v in videos if o in v.name.lower()] for o in ("vertical", "horizontal")}
 if orientados["vertical"] or orientados["horizontal"]:  # aula com as duas saídas do OBS
     lado = "horizontal" if "--horizontal" in sys.argv else "vertical"
+    if lado == "horizontal" and not orientados["horizontal"]:
+        # o OBS grava a saída horizontal sem sufixo ("2026-11-10 13-43-18.mp4" ao lado do "... Vertical.mp4")
+        orientados["horizontal"] = [v for v in videos if v not in orientados["vertical"]]
     if not orientados[lado]:
         raise SystemExit(f"SEM_BRUTO: não achei o bruto {lado} na pasta.")
     bruto = max(orientados[lado], key=lambda v: v.stat().st_size)
