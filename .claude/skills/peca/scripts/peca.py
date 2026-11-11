@@ -48,7 +48,8 @@ CRIATIVOS = PRODUTOS / "dono-14" / "entregas" / "criativos"
 RMKT = CRIATIVOS / "RMKT"
 CONTEUDO_SOCIAL = PRODUTOS / "linha-editorial" / "entregas" / "conteudo-social"
 
-FASES = ["brief", "angulo", "roteiro_aprovado", "editada", "programada", "publicada"]
+# "gravada" entrou em 10/11/2026: o Admin tem o status "gravado" e a etapa de gravação.
+FASES = ["brief", "angulo", "roteiro_aprovado", "gravada", "editada", "programada", "publicada"]
 
 
 # ---------------------------------------------------------------- utilidades
@@ -637,6 +638,7 @@ def cmd_estado(args):
             estado = {"aviso": "estado anterior ilegível, recomeçado"}
 
     mudou = False
+    aviso_admin = None
     if pasta is not None and (fase or sets or gravar_brief or nome or renomear):
         estado.setdefault("codigo", codigo)
         estado.setdefault("trilha", letra)
@@ -659,6 +661,11 @@ def cmd_estado(args):
         estado["atualizado_em"] = datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
         estado_arq.write_text(json.dumps(estado, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         mudou = True
+        # O Admin do docustoaolucro é a fonte da programação (06/11/2026): a fase
+        # nova vira o status da peça lá. Falha nunca derruba o /peca.
+        if fase:
+            from admin_dcal import avisar_fase
+            aviso_admin = avisar_fase(codigo, letra, fase)
 
     inv = inventario(pasta) if pasta else {}
     saida = {
@@ -671,6 +678,7 @@ def cmd_estado(args):
         "arquivos": inv,
         "estado": estado if estado else None,
         "estado_gravado_agora": mudou,
+        "admin": aviso_admin,
     }
     if pasta and letra == "R":
         saida["roteiro_meta"] = meta_do_roteiro(pasta)

@@ -43,6 +43,14 @@
 - Toda peça fecha com uma pergunta de uma palavra no comentário (regra de novembro) e volta à promessa dos 14% de lucro operacional.
 - Horário: Reel às **13h30** (segunda, quarta e sexta), carrossel às 16h. **Nunca entre 17h e 21h** (serviço do jantar).
 
+## 4.1 Quando cada peça é feita: foco na atualidade (11/11/2026)
+
+- **Carrossel e story são feitos no dia da publicação.** A conversa da peça abre de manhã e a peça sai no mesmo dia (carrossel às 16h). Nada de carrossel pronto com dias de antecedência.
+- **Reel é feito na véspera.** Roteiro, gravação e edição no dia anterior; no dia, só a programação das 13h30.
+- **A atualidade manda no tema.** O título das Diretrizes é ponto de partida, não contrato. No dia da produção, o brief cruza o tema planejado com os trends do dia (`meus-produtos/linha-editorial/trends/AAAA-MM-DD.json`, rotina das 07h) e com as notícias do setor das últimas 48 horas. Fato mais quente e dentro do domínio toma o lugar do tema planejado, que vira reserva para outro dia. Notícia continua com fonte primária conferida e link dentro do HTML.
+- **Notícia que ainda não saiu não segura a peça.** Se o dado esperado (ex.: IPCA cheio) não estiver publicado no dia, a peça segue com o fato mais recente que já existe, sem esperar.
+- Como a peça sai no dia, data relativa ("hoje", "ontem", "nesta semana") pode entrar no texto.
+
 ## 5. Linguagem: do jeito que o dono fala
 
 - **"para"**, nunca "pra"; **"para o"**, nunca "pro"; **"em um"**, nunca "num"; "sua esposa", sem artigo. Na fala e na legenda, **"vídeo"**, não "Reel" (ele republica no YouTube).
@@ -116,7 +124,7 @@
 - **"Papel contra caixa" tem mais portas do que a cozinha.** Além de porção a mais, desperdício, ficha não seguida e furto, o dinheiro some por despesa pessoal paga pelo caixa do restaurante (escola, mercado, carro), parcela de empréstimo e pagamento que ninguém esperava (conserto, equipamento). Nome do conceito usado: **lucro de papel**.
 - **Simples para qualquer pessoa entender.** Uma porta por lâmina, um valor por porta, a soma fechando na lâmina da conta.
 - **Repertório de formatos, não um padrão.** O C010 v1 foi reprovado ("fraco, parecido demais com o anterior, sinto falta de imagens") porque era o quarto carrossel seguido só em tipografia e cor, depois do 007, 008 e 009, e não porque foto seja obrigatória. Antes de propor uma peça, olhar o que está postado e programado (layout, com ou sem foto, linha, tom) e sugerir formatos que quebrem a sequência. Correção do Rodrigo em 06/11/2026.
-- **Etapas fixas da copy:** `copy-social` para gerar e `anthropic-skills:revisor-copy` para revisar, antes de mostrar.
+- **Etapas fixas da copy (atualizado em 11/11/2026):** Reel e carrossel nascem pela `copy-social` e passam pela `revisora`; o carrossel também roda a `carrossel` na Fase 2 para as ideias de variação nos 9 estilos. Anúncio e remarketing nascem pela `copy-anuncio` e passam pela `revisor-anuncio`. A `anthropic-skills:revisor-copy` saiu da peça.
 
 ## 11.1 Lição do C011 (09/11/2026): o carrossel precisa de vida
 
