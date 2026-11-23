@@ -5,7 +5,10 @@
   "pasta": "meus-produtos/linha-editorial/entregas/reels/R0XX - NomeEmCamelCase",
   "fase": "brief",
   "historico": [
-    {"fase": "brief", "em": "2026-11-05T10:12:00"}
+    {
+      "fase": "brief",
+      "em": "2026-11-05T10:12:00"
+    }
   ],
   "brief": {
     "dia": "qua 11/11",
@@ -22,7 +25,14 @@
     "escolhido": "resumo em uma frase",
     "primeira_frase": "a abertura falada, com o filtro",
     "fonte_base": "S57",
-    "decisoes": ["o que o Rodrigo pediu no debate"]
+    "decisoes": [
+      "o que o Rodrigo pediu no debate"
+    ]
+  },
+  "hipotese": {
+    "texto": "faz seguidor abaixo de R$ 0,60 porque abre em cena de dono, como o R009",
+    "metrica": "custo_por_seguidor",
+    "alvo": 0.6
   },
   "roteiro": {
     "arquivo": "Reels_0XX_NomeEmCamelCase.html",
@@ -33,7 +43,18 @@
     "capa_tipo": "rosto",
     "capa_fundo": "creme",
     "telas": false,
-    "falta": ["bruto", "foto da capa"]
+    "falta": [
+      "bruto",
+      "foto da capa"
+    ]
+  },
+  "conselho": {
+    "versao": 4,
+    "versoes_mostradas": 2,
+    "intervencoes_rodrigo": 1,
+    "correcoes": [
+      "o que o Rodrigo corrigiu de gosto nesta peça"
+    ]
   },
   "edicao": {
     "arquivo_final": "R0XX_editado.mp4",
@@ -44,7 +65,31 @@
     "data": "2026-11-11",
     "hora": "13:30",
     "youtube": "",
-    "canais": ["youtube", "instagram", "facebook"]
+    "canais": [
+      "youtube",
+      "instagram",
+      "facebook"
+    ]
+  },
+  "resultado": {
+    "d3": {
+      "em": "2026-11-14",
+      "fonte": "perfil-diario e insights do post",
+      "custo_por_seguidor": 0.58,
+      "seguidores": 31,
+      "salvamentos": 2,
+      "comentarios": 1
+    },
+    "d7": {
+      "em": "2026-11-18",
+      "fonte": "perfil-diario e insights do post",
+      "custo_por_seguidor": 0.55,
+      "seguidores": 64,
+      "salvamentos": 4,
+      "comentarios": 3
+    },
+    "bateu": "sim",
+    "licao": "uma frase, só quando não bateu"
   },
   "pendencias": []
 }

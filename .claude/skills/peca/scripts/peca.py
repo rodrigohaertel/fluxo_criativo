@@ -14,20 +14,34 @@ Uso:
 
   py -3 peca.py estado R035 [--nome NomeEmCamelCase] [--renomear NovoNome]
                             [--fase brief] [--brief] [--set chave=valor ...]
-      Lê a pasta da peça (o que há dentro e a fase que os arquivos sugerem) e o
-      _peca_R035.json. Com --nome cria a pasta se não existir. Com --fase registra a
+      Lê a pasta da peça e a subpasta Edicao/ (o que há dentro e a fase que os arquivos sugerem)
+      e o _peca_R035.json, que mora em _estados/ da trilha (reels/_estados/, carrosseis/_estados/,
+      criativos/_estados/, criativos/RMKT/_estados/); o antigo, dentro da pasta da peça, é lido e
+      migrado na próxima gravação. Reel e anúncio: "fora_do_lugar" lista o que está na raiz além do
+      HTML, da capa aprovada e do vídeo aprovado. Com --nome cria a pasta se não existir. Com --fase registra a
       fase no histórico. Com --brief grava o brief das Diretrizes dentro do estado.
       --set aceita chave com ponto (roteiro.nota=9.4) e valor em JSON quando der.
+
+  py -3 peca.py resultados [--trilha R|C|A|RM] [--n 8]
+      Conselho versão 4 (18/11/2026): para cada peça, a hipótese, o resultado do 3º e do 7º
+      dia, se bateu, o tempo do brief à aprovação (pelo histórico), as versões mostradas e as
+      correções do Rodrigo. Lista as peças no ar há 3 ou 7 dias sem leitura e a conta das metas.
+      A rodada 0 roda isto antes de propor. O estado recusa --fase programada sem hipotese.texto.
 
   py -3 peca.py proximo
       Próximo código livre de Reel (R), carrossel (C), anúncio (A) e remarketing (RM), e as peças das
       Diretrizes que ainda não têm pasta.
 
   py -3 peca.py limpar R035 [--apagar] [--trabalho]
-      Depois da aprovação do vídeo: lista o que sai da pasta (versões anteriores, prévias,
-      testes, prévias de capa, cópias de transcrição) e o que fica (bruto, final, roteiro,
-      capa, telas, legenda, _edicao_*.json, estado, fotos). Só apaga com --apagar;
-      --trabalho remove também a pasta de trabalho da edição no computador.
+      Depois da aprovação do vídeo: lista o que sai da pasta e de Edicao/ (versões anteriores,
+      prévias, testes, prévias de capa, cópias de transcrição), o que fica (bruto, final, roteiro,
+      capa, telas, legenda, _edicao_*.json, fotos) e, no Reel e no anúncio, o que vai da raiz para
+      Edicao/ (na raiz ficam só o HTML, a capa aprovada e o vídeo aprovado). Só apaga e move com
+      --apagar; --trabalho remove também a pasta de trabalho da edição no computador.
+
+  py -3 peca.py fechar R035 [--confirmar] [--sem-mover]
+      Fase 7. Com a publicação registrada no estado (fase programada ou publicada), manda a
+      Edicao/ inteira para a lixeira e move a pasta para Publicados/. Sem --confirmar só lista.
 
 Saída sempre em JSON (UTF-8). Nenhum segredo é lido aqui.
 """
@@ -96,6 +110,84 @@ def bases(letra: str):
     if letra == "RM":
         return [RMKT, RMKT / "Publicados"]
     return [CRIATIVOS, CRIATIVOS / "Publicados"]
+
+
+# Regra do Rodrigo de 23/11/2026. Antes da publicação, a pasta do Reel e do anúncio fica só com três arquivos:
+# o HTML do planejamento, a capa aprovada (CAPA_*.png) e o vídeo aprovado (*_editado.mp4). Todo o resto vai
+# para a subpasta Edicao/, que vai para a lixeira depois da publicação (peca.py fechar). O estado da /peca
+# guarda a hipótese e as leituras do 3º e do 7º dia, que vêm depois da publicação: por isso ele mora numa
+# pasta central da trilha, _estados/, e nunca na pasta da peça nem em Edicao/.
+EDICAO = "Edicao"
+ESTADOS = "_estados"
+
+
+def pasta_estados(letra: str) -> Path:
+    return bases(letra)[0] / ESTADOS
+
+
+def arquivo_estado(codigo: str) -> Path:
+    """Onde o estado da peça mora: {base da trilha}/_estados/_peca_{codigo}.json."""
+    return pasta_estados(trilha(codigo)) / f"_peca_{codigo}.json"
+
+
+def estado_antigo(codigo: str, pasta):
+    """Estado no lugar antigo (dentro da pasta da peça ou de Edicao/), de antes de 23/11/2026."""
+    if pasta is None:
+        return None
+    for d in (pasta, pasta / EDICAO):
+        arq = d / f"_peca_{codigo}.json"
+        if arq.exists():
+            return arq
+    return None
+
+
+def ler_estado(codigo: str, pasta):
+    """Lê o estado central; sem ele, o antigo da pasta da peça. Devolve (estado, arquivo lido ou None)."""
+    for arq in (arquivo_estado(codigo), estado_antigo(codigo, pasta)):
+        if arq and arq.exists():
+            try:
+                return json.loads(ler(arq)), arq
+            except ValueError:
+                return {"aviso": "estado anterior ilegível, recomeçado"}, arq
+    return {}, None
+
+
+def gravar_estado(codigo: str, pasta, estado: dict) -> Path:
+    """Grava no _estados/ central e apaga o estado antigo da pasta da peça, se houver (migração)."""
+    destino = arquivo_estado(codigo)
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.write_text(json.dumps(estado, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    antigo = estado_antigo(codigo, pasta)
+    if antigo and antigo.resolve() != destino.resolve():
+        antigo.unlink()
+    return destino
+
+
+def arquivos_da_peca(pasta: Path):
+    """Arquivos da pasta da peça e da subpasta Edicao/ (peça antiga: tudo na raiz)."""
+    arqs = [f for f in pasta.iterdir() if f.is_file()]
+    if (pasta / EDICAO).is_dir():
+        arqs += [f for f in (pasta / EDICAO).iterdir() if f.is_file()]
+    return arqs
+
+
+def glob_peca(pasta: Path, padrao: str):
+    """Arquivos de um padrão em Edicao/ e na pasta da peça (Edicao/ primeiro)."""
+    saida = []
+    for d in (pasta / EDICAO, pasta):
+        if d.is_dir():
+            saida += sorted(d.glob(padrao))
+    return saida
+
+
+def fica_na_raiz(f: Path, codigo: str) -> bool:
+    """Os três arquivos que ficam na pasta do Reel ou do anúncio antes da publicação."""
+    n, low = f.name, f.name.lower()
+    roteiro = f.suffix.lower() == ".html" and not n.startswith("_") and (
+        re.match(r"Reels_\d{3}_", n) is not None or "roteiro" in low)
+    capa = n.startswith("CAPA_") and f.suffix.lower() in (".png", ".jpg", ".jpeg")
+    final = re.match(rf"{re.escape(codigo)}[VH]?_editado\.(mp4|mov)$", n, re.I) is not None
+    return roteiro or capa or final
 
 
 def pasta_bate(nome: str, codigo: str) -> bool:
@@ -275,7 +367,7 @@ def meta_do_roteiro(pasta: Path):
 
 
 def cor_legenda(pasta: Path):
-    for ed in sorted(pasta.glob("_edicao_*.json")):
+    for ed in glob_peca(pasta, "_edicao_*.json"):
         try:
             cfg = json.loads(ler(ed))
         except ValueError:
@@ -286,9 +378,10 @@ def cor_legenda(pasta: Path):
 
 
 def inventario(pasta: Path):
-    """O que há na pasta de uma peça R, pelo nome dos arquivos."""
-    arqs = [f for f in pasta.iterdir() if f.is_file()]
-    nome = lambda f: f.name
+    """O que há na pasta de uma peça, pelo nome dos arquivos, somando a subpasta Edicao/.
+    Arquivo de Edicao/ aparece como "Edicao/nome"."""
+    arqs = arquivos_da_peca(pasta)
+    nome = lambda f: f.name if f.parent == pasta else f"{EDICAO}/{f.name}"
     videos = [f for f in arqs if f.suffix.lower() in (".mp4", ".mov")]
     brutos = [nome(f) for f in videos if not f.name.startswith("_") and "editado" not in f.name.lower()
               and not re.search(r"brut[ao]|previa|teste", f.name, re.I)]
@@ -310,7 +403,10 @@ def inventario(pasta: Path):
         "editados": editados,
         "previas": previas,
         "edicao_json": [nome(f) for f in arqs if f.name.startswith("_edicao_") and f.suffix == ".json"],
+        # estado antigo, ainda dentro da pasta (o atual mora em _estados/; a próxima gravação migra)
         "estado_json": [nome(f) for f in arqs if f.name.startswith("_peca_") and f.suffix == ".json"],
+        "edicao_pasta": (pasta / EDICAO).is_dir(),
+        "edicao_arquivos": sum(1 for f in arqs if f.parent != pasta),
     }
 
 
@@ -359,7 +455,7 @@ def em_andamento():
                 codigo = f"C{m.group(1)}" if base is CARROSSEIS else m.group(0)
                 saida.append({"codigo": codigo, "pasta": d.name,
                               "fase_arquivos": fase_pelos_arquivos(d, inv),
-                              "estado": bool(inv["estado_json"])})
+                              "estado": arquivo_estado(codigo).exists() or bool(inv["estado_json"])})
     return saida
 
 
@@ -504,11 +600,9 @@ def carrosseis_recentes(quantos=6):
             item["laminas"] = len(re.findall(r'<div class="s[\s"]', doc))
             item["com_foto"] = bool(re.search(r"_fundo_0|_foto_capa", doc))
         # o estado da peça (quando ela passou pela /peca) traz linha, tom, layout e fundo escolhidos
-        for est in d.glob("_peca_*.json"):
-            try:
-                cfg = json.loads(ler(est))
-            except ValueError:
-                continue
+        # (em _estados/ desde 23/11/2026; o antigo, dentro da pasta, ainda vale)
+        cfg, _ = ler_estado(item["codigo"], d)
+        if cfg:
             for k in ("linha", "tom", "fundo"):
                 if cfg.get(k):
                     item[k] = cfg[k]
@@ -629,13 +723,10 @@ def cmd_estado(args):
         pasta.rename(nova)
         pasta = nova
 
-    estado_arq = (pasta / f"_peca_{codigo}.json") if pasta else None
-    estado = {}
-    if estado_arq and estado_arq.exists():
-        try:
-            estado = json.loads(ler(estado_arq))
-        except ValueError:
-            estado = {"aviso": "estado anterior ilegível, recomeçado"}
+    # o estado mora em {base da trilha}/_estados/ (23/11/2026); o antigo, na pasta da peça, é lido e
+    # migrado na próxima gravação
+    estado, estado_lido = ler_estado(codigo, pasta)
+    estado_arq = estado_lido
 
     mudou = False
     aviso_admin = None
@@ -658,8 +749,13 @@ def cmd_estado(args):
                 falhar(f"--set espera chave=valor, recebi {item!r}")
             k, v = item.split("=", 1)
             atribuir(estado, k.strip(), valor_json(v.strip()))
+        # Conselho versão 4 (18/11/2026): nenhuma peça é programada sem a hipótese escrita.
+        if fase == "programada" and not str((estado.get("hipotese") or {}).get("texto", "")).strip():
+            falhar("A peça não vai para 'programada' sem a hipótese (conselho, seção 12). "
+                   "Grave junto: --set hipotese.texto=\"o que deve trazer e por quê\" "
+                   "--set hipotese.metrica=custo_por_seguidor|salvamentos|cpl_perfil|sessoes --set hipotese.alvo=...")
         estado["atualizado_em"] = datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
-        estado_arq.write_text(json.dumps(estado, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        estado_arq = gravar_estado(codigo, pasta, estado)
         mudou = True
         # O Admin do docustoaolucro é a fonte da programação (06/11/2026): a fase
         # nova vira o status da peça lá. Falha nunca derruba o /peca.
@@ -676,10 +772,18 @@ def cmd_estado(args):
         "fase_arquivos": fase_pelos_arquivos(pasta, inv) if pasta else "sem_pasta",
         "fase_registrada": estado.get("fase"),
         "arquivos": inv,
+        "estado_arquivo": str(estado_arq) if estado_arq else str(arquivo_estado(codigo)),
+        "estado_no_lugar_antigo": bool(estado_arq and estado_arq.parent.name != ESTADOS),
         "estado": estado if estado else None,
         "estado_gravado_agora": mudou,
         "admin": aviso_admin,
     }
+    if pasta and letra in ("R", "A", "RM") and pasta.parent.name != "Publicados":
+        # regra de 23/11/2026: na raiz só o HTML, a capa aprovada e o vídeo aprovado; o resto vai para Edicao/
+        raiz = sorted(f for f in pasta.iterdir() if f.is_file())
+        saida["raiz"] = [f.name for f in raiz]
+        # o estado antigo não entra aqui: ele é migrado para _estados/ (estado_no_lugar_antigo), não vai para Edicao/
+        saida["fora_do_lugar"] = [f.name for f in raiz if not fica_na_raiz(f, codigo) and not f.name.startswith("_peca_")]
     if pasta and letra == "R":
         saida["roteiro_meta"] = meta_do_roteiro(pasta)
         saida["cor_legenda"] = cor_legenda(pasta)
@@ -693,10 +797,10 @@ TRABALHO_EDICAO = (Path(os.environ.get("REELS_EDITAR_HOME") or Path(os.environ.g
 
 
 def referenciados_na_pasta(pasta: Path, arqs):
-    """Nomes de arquivo que o JSON de edição ou os HTML da pasta usam (ficam sempre)."""
+    """Nomes de arquivo que o JSON de edição ou os HTML da peça (raiz e Edicao/) usam (ficam sempre)."""
     nomes = {f.name for f in arqs}
     usados = set()
-    for ed in pasta.glob("_edicao_*.json"):
+    for ed in glob_peca(pasta, "_edicao_*.json"):
         try:
             cfg = json.loads(ler(ed))
         except ValueError:
@@ -715,7 +819,7 @@ def referenciados_na_pasta(pasta: Path, arqs):
                 for x in v:
                     coletar(x)
         coletar(cfg)
-    for h in pasta.glob("*.html"):
+    for h in glob_peca(pasta, "*.html"):
         for ref in re.findall(r"""(?:src|href)=["']([^"']+)["']""", ler(h)):
             nome = ref.split("/")[-1].split("?")[0]
             if nome in nomes:
@@ -724,12 +828,15 @@ def referenciados_na_pasta(pasta: Path, arqs):
 
 
 def cmd_limpar(args):
-    """Depois da aprovação: lista (e com --apagar remove) os arquivos de trabalho da edição.
+    """Depois da aprovação: lista (e com --apagar executa) a arrumação da pasta da peça.
 
-    Ficam: o bruto, o vídeo final, o roteiro e os HTML, capa e telas, legenda, o _edicao_*.json
-    (reedição), o estado, as fotos e tudo que o JSON de edição ou um HTML usa.
-    Saem: versões anteriores, prévias, testes, prévias de capa, cópias de transcrição e,
-    com --trabalho, a pasta de trabalho da edição no computador.
+    Saem (apagados): versões anteriores, prévias, testes, prévias de capa, cópias de transcrição, na raiz e
+    em Edicao/, e, com --trabalho, a pasta de trabalho da edição no computador.
+    Ficam: o bruto, o vídeo final, o roteiro e os HTML, capa e telas, legenda, o _edicao_*.json (reedição),
+    as fotos e tudo que o JSON de edição ou um HTML usa.
+    Reel e anúncio (regra de 23/11/2026): do que fica, só o HTML do planejamento, a capa aprovada e o vídeo
+    aprovado continuam na raiz; o resto é movido para Edicao/ (vai_para_edicao). O estado antigo, se ainda
+    estiver na pasta, é migrado para _estados/ antes.
     """
     if not args:
         falhar("Uso: peca.py limpar R035 [--apagar] [--trabalho]")
@@ -738,30 +845,47 @@ def cmd_limpar(args):
     pasta = achar_pasta(codigo)
     if pasta is None:
         falhar(f"Pasta do {codigo} não encontrada.")
-    arqs = [f for f in pasta.iterdir() if f.is_file()]
+    regra_tres = trilha(codigo) in ("R", "A", "RM")
+    arqs = arquivos_da_peca(pasta)
     usados = referenciados_na_pasta(pasta, arqs)
-    fica, sai = [], []
+    rotulo = lambda f: f.name if f.parent == pasta else f"{EDICAO}/{f.name}"
+    fica, sai, mover = [], [], []
     for f in arqs:
         n, low = f.name, f.name.lower()
+        if n.startswith("_peca_"):
+            continue   # estado: mora em _estados/ (o antigo é migrado abaixo), nunca apagado aqui
         final = re.match(rf"{codigo}_editado.*\.mp4$", n, re.I) is not None
         bruto = (f.suffix.lower() in (".mp4", ".mov") and not n.startswith("_") and "editado" not in low
                  and not re.search(r"previa|teste", low))
         sempre = (n in usados or final or bruto or f.suffix.lower() == ".html" or n == "legenda.txt"
-                  or n.startswith(("_peca_", "_edicao_", "_CAPA_", "_TELA", "CAPA_", "TELA_")))
-        if sempre:
-            fica.append(n)
-        elif n.startswith("_") or re.search(r"_previa|_PREVIA|_teste", n):
-            sai.append(n)
-        else:
-            fica.append(n)   # fotos e imagens do celular: nunca se mexe sem pedido
-    tamanho = sum((pasta / n).stat().st_size for n in sai)
+                  or n.startswith(("_edicao_", "_CAPA_", "_TELA", "CAPA_", "TELA_")))
+        if not sempre and (n.startswith("_") or re.search(r"_previa|_PREVIA|_teste", n)):
+            sai.append(f)
+            continue
+        fica.append(rotulo(f))   # fotos e imagens do celular: nunca se apagam sem pedido
+        if regra_tres and f.parent == pasta and not fica_na_raiz(f, codigo):
+            mover.append(f)
+    tamanho = sum(f.stat().st_size for f in sai)
     pastas_trab = [TRABALHO_EDICAO / c for c in (codigo, codigo + "V", codigo + "H") if (TRABALHO_EDICAO / c).exists()]
     tam_trab = sum(f.stat().st_size for p in pastas_trab for f in p.rglob("*") if f.is_file())
-    apagados = []
+    apagados, movidos, avisos = [], [], []
     if apagar:
-        for n in sai:
-            (pasta / n).unlink()
-            apagados.append(n)
+        if estado_antigo(codigo, pasta):
+            estado, _ = ler_estado(codigo, pasta)
+            gravar_estado(codigo, pasta, estado)
+            avisos.append(f"estado migrado para {arquivo_estado(codigo)}")
+        for f in sai:
+            f.unlink()
+            apagados.append(rotulo(f))
+        if mover:
+            destino = pasta / EDICAO
+            destino.mkdir(exist_ok=True)
+            for f in mover:
+                if (destino / f.name).exists():
+                    avisos.append(f"{f.name} ficou na raiz: já existe um arquivo com esse nome em Edicao/")
+                    continue
+                shutil.move(str(f), str(destino / f.name))
+                movidos.append(f.name)
         if trabalho:
             for p in pastas_trab:
                 shutil.rmtree(p, ignore_errors=True)
@@ -769,15 +893,108 @@ def cmd_limpar(args):
     print(json.dumps({
         "codigo": codigo,
         "pasta": str(pasta),
-        "sai": sai,
+        "sai": [rotulo(f) for f in sai],
         "fica": fica,
+        "vai_para_edicao": [f.name for f in mover],
         "liberado_mb": round(tamanho / 1e6, 1),
         "trabalho_edicao": [str(p) for p in pastas_trab],
         "trabalho_mb": round(tam_trab / 1e6, 1),
         "apagado": apagar,
         "apagados": apagados,
-        "aviso": None if apagar else "Nada foi apagado: rode de novo com --apagar (e --trabalho para a pasta de trabalho) depois do ok do Rodrigo.",
+        "movidos_para_edicao": movidos,
+        "avisos": avisos,
+        "aviso": None if apagar else ("Nada foi apagado nem movido: rode de novo com --apagar (e --trabalho para a "
+                                      "pasta de trabalho) depois do ok do Rodrigo."),
     }, ensure_ascii=False, indent=2))
+
+
+PUBLICACAO_REGISTRADA = ("programada", "publicada")
+
+
+def mandar_para_lixeira(alvo: Path) -> str:
+    """Manda a pasta para a lixeira (nunca apaga de vez): send2trash, se instalado; no Windows, pelo PowerShell."""
+    try:
+        from send2trash import send2trash
+        send2trash(str(alvo))
+        return "send2trash"
+    except ImportError:
+        pass
+    if os.name != "nt":
+        falhar("Sem o send2trash instalado (py -3 -m pip install send2trash), a Edicao/ não vai para a lixeira. "
+               "Nada foi apagado.")
+    import subprocess
+    comando = ("Add-Type -AssemblyName Microsoft.VisualBasic; "
+               "[Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($env:PECA_LIXEIRA, "
+               "'OnlyErrorDialogs', 'SendToRecycleBin')")
+    r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", comando],
+                       env={**os.environ, "PECA_LIXEIRA": str(alvo)}, capture_output=True, text=True)
+    if r.returncode != 0 or alvo.exists():
+        falhar(f"A Edicao/ não foi para a lixeira: {(r.stderr or r.stdout).strip()[:400]}")
+    return "lixeira do Windows (PowerShell)"
+
+
+def cmd_fechar(args):
+    """Fase 7: com a publicação registrada no estado, manda a Edicao/ para a lixeira e move a pasta para Publicados/.
+
+    Sem --confirmar, só lista. Recusa se o estado não estiver na fase programada ou publicada. Com --sem-mover,
+    só manda a Edicao/ para a lixeira. O estado continua em _estados/ (as leituras do 3º e do 7º dia entram nele).
+    """
+    if not args:
+        falhar("Uso: peca.py fechar R035 [--confirmar] [--sem-mover]")
+    codigo = normalizar(args[0])
+    confirmar, sem_mover = "--confirmar" in args, "--sem-mover" in args
+    pasta = achar_pasta(codigo)
+    if pasta is None:
+        falhar(f"Pasta do {codigo} não encontrada.")
+    estado, lido = ler_estado(codigo, pasta)
+    fase = estado.get("fase")
+    registrada = fase in PUBLICACAO_REGISTRADA
+    edicao = pasta / EDICAO
+    tam = sum(f.stat().st_size for f in edicao.rglob("*") if f.is_file()) if edicao.is_dir() else 0
+    ja_publicada = pasta.parent.name == "Publicados"
+    leva = re.match(r"A\d+\s+a\s+A\d+\b", pasta.name) is not None  # pasta de leva: não se move por uma peça só
+    destino = None if (sem_mover or ja_publicada or leva) else pasta.parent / "Publicados" / pasta.name
+    saida = {
+        "codigo": codigo,
+        "pasta": str(pasta),
+        "fase_registrada": fase,
+        "publicacao_registrada": registrada,
+        "edicao": str(edicao) if edicao.is_dir() else None,
+        "edicao_mb": round(tam / 1e6, 1),
+        "raiz_fica": sorted(f.name for f in pasta.iterdir() if f.is_file()),
+        "mover_para": str(destino) if destino else None,
+        "confirmado": confirmar,
+    }
+    if not confirmar:
+        if registrada:
+            saida["aviso"] = ("Nada foi feito: com o ok do Rodrigo, rode de novo com --confirmar. A Edicao/ vai para "
+                              "a lixeira (dá para restaurar de lá) e a pasta vai para Publicados/.")
+        else:
+            saida["aviso"] = (f"A publicação não está registrada no estado (fase {fase!r}). Grave a fase programada "
+                              "ou publicada antes de fechar.")
+        print(json.dumps(saida, ensure_ascii=False, indent=2))
+        return
+    if not registrada:
+        falhar(f"A Edicao/ do {codigo} só vai para a lixeira depois da publicação registrada no estado "
+               f"(fase programada ou publicada; está {fase!r}). Nada foi feito.")
+    if lido and lido.parent.name != ESTADOS:  # estado antigo dentro da pasta: migrar antes de mexer nela
+        gravar_estado(codigo, pasta, estado)
+        saida["estado_migrado"] = str(arquivo_estado(codigo))
+    if edicao.is_dir():
+        saida["lixeira"] = mandar_para_lixeira(edicao)
+    if destino:
+        if destino.exists():
+            falhar(f"Já existe {destino}. A Edicao/ já foi para a lixeira; a pasta não foi movida.")
+        destino.parent.mkdir(exist_ok=True)
+        shutil.move(str(pasta), str(destino))
+        estado["pasta"] = str(destino.relative_to(RAIZ)).replace("\\", "/")
+    if not isinstance(estado.get("edicao"), dict):
+        estado["edicao"] = {}
+    estado["edicao"]["lixeira_em"] = datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
+    estado["atualizado_em"] = datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
+    gravar_estado(codigo, destino or pasta, estado)
+    saida["pasta_final"] = str(destino or pasta)
+    print(json.dumps(saida, ensure_ascii=False, indent=2))
 
 
 def cmd_proximo(_args):
@@ -801,6 +1018,130 @@ def cmd_proximo(_args):
     print(json.dumps(saida, ensure_ascii=False, indent=2))
 
 
+# ---------------------------------------------------------------- resultados (conselho v4)
+
+INICIO_V4 = "2026-11-19"  # a partir daqui, toda peça publicada precisa do resultado do 7º dia
+
+
+def _data_iso(txt):
+    """Aceita 2026-11-16 ou 16/11/2026 e devolve a data, ou None."""
+    if not txt:
+        return None
+    txt = str(txt).strip()
+    for fmt in ("%Y-%m-%d", "%d/%m/%Y"):
+        try:
+            return datetime.strptime(txt[:10], fmt).date()
+        except ValueError:
+            continue
+    return None
+
+
+def _primeiro(historico, fase):
+    for h in historico or []:
+        if h.get("fase") == fase:
+            try:
+                return datetime.strptime(h["em"], "%Y-%m-%dT%H:%M:%S")
+            except (KeyError, ValueError):
+                return None
+    return None
+
+
+def _linha_resultado(arq: Path, hoje):
+    try:
+        est = json.loads(ler(arq))
+    except ValueError:
+        return None
+    codigo = est.get("codigo") or arq.stem.replace("_peca_", "")
+    pub = est.get("publicacao") or {}
+    data_pub = _data_iso(pub.get("data")) if isinstance(pub, dict) else None
+    data_pub = data_pub or _data_iso((est.get("brief") or {}).get("data"))
+    hist = est.get("historico") or []
+    inicio = _primeiro(hist, "brief") or _primeiro(hist, "angulo")
+    aprovado = _primeiro(hist, "roteiro_aprovado")
+    minutos = round((aprovado - inicio).total_seconds() / 60) if inicio and aprovado and aprovado >= inicio else None
+    cons = est.get("conselho") or {}
+    hip = est.get("hipotese") or {}
+    res = est.get("resultado") or {}
+    fase = est.get("fase")
+    no_ar = fase in ("programada", "publicada")
+    dias = (hoje - data_pub).days if (data_pub and no_ar) else None
+    pendente = None
+    if dias is not None and dias >= 7 and not res.get("d7"):
+        pendente = "ler o 7º dia"
+    elif dias is not None and dias >= 3 and not res.get("d3") and not res.get("d7"):
+        pendente = "ler o 3º dia"
+    return {
+        "codigo": codigo,
+        "trilha": est.get("trilha") or trilha(codigo),
+        "nome": est.get("nome"),
+        "fase": fase,
+        "no_ar_desde": data_pub.isoformat() if (data_pub and no_ar) else None,
+        "dias_no_ar": dias,
+        "minutos_brief_a_aprovacao": minutos,
+        "versoes_mostradas": cons.get("versoes_mostradas"),
+        "intervencoes_rodrigo": cons.get("intervencoes_rodrigo"),
+        "conselho_versao": cons.get("versao"),
+        "hipotese": hip or None,
+        "resultado_d3": res.get("d3"),
+        "resultado_d7": res.get("d7"),
+        "bateu": res.get("bateu"),
+        "licao": res.get("licao"),
+        "pendente": pendente,
+    }
+
+
+def cmd_resultados(args):
+    """Hipótese e resultado das peças, para a rodada 0 ler antes de propor (conselho, seção 3)."""
+    letra = None
+    n = 8
+    if "--trilha" in args:
+        letra = args[args.index("--trilha") + 1].upper()
+        if letra not in ("R", "C", "A", "RM"):
+            falhar("Trilha: R, C, A ou RM.")
+    if "--n" in args:
+        n = int(args[args.index("--n") + 1])
+    hoje = datetime.now().date()
+    linhas = []
+    # primeiro os estados centrais (_estados/, desde 23/11/2026), depois os antigos dentro das pastas
+    arquivos = []
+    for l in ("R", "C", "A", "RM"):
+        if pasta_estados(l).is_dir():
+            arquivos += sorted(pasta_estados(l).glob("_peca_*.json"))
+    for raiz in (REELS, CARROSSEIS, CRIATIVOS):
+        if raiz.exists():
+            arquivos += [a for a in raiz.rglob("_peca_*.json") if a.parent.name != ESTADOS]
+    for arq in arquivos:
+        linha = _linha_resultado(arq, hoje)
+        if linha and (letra is None or linha["trilha"] == letra):
+            linhas.append(linha)
+    vistos = {}
+    for l in linhas:  # uma linha por código (cópia antiga em outra pasta não conta duas vezes)
+        vistos.setdefault(l["codigo"], l)
+    linhas = sorted(vistos.values(), key=lambda l: (l["no_ar_desde"] or "9999", l["codigo"]), reverse=True)
+    no_ar = [l for l in linhas if l["no_ar_desde"]]
+    em_curso = [l for l in linhas if not l["no_ar_desde"]]
+    desde_v4 = [l for l in no_ar if l["no_ar_desde"] >= INICIO_V4 and (l["dias_no_ar"] or 0) >= 7]
+    com_d7 = [l for l in desde_v4 if l["resultado_d7"]]
+    tempos = [l["minutos_brief_a_aprovacao"] for l in linhas[: n * 2] if l["minutos_brief_a_aprovacao"] is not None]
+    interv = [l["intervencoes_rodrigo"] for l in linhas[: n * 2] if isinstance(l["intervencoes_rodrigo"], (int, float))]
+    saida = {
+        "trilha": letra or "todas",
+        "hoje": hoje.isoformat(),
+        "pendentes_de_leitura": [{"codigo": l["codigo"], "no_ar_desde": l["no_ar_desde"], "dias_no_ar": l["dias_no_ar"], "falta": l["pendente"]}
+                                 for l in no_ar[:3] if l["pendente"]],  # só as três mais recentes: a rodada 0 não vira mutirão
+        "metas_v4": {
+            "ciclo_fechado": f"{len(com_d7)} de {len(desde_v4)} peças publicadas desde {INICIO_V4} com 7 dias têm o resultado do 7º dia",
+            "minutos_brief_a_aprovacao_recentes": tempos[:n],
+            "meta_minutos": {"C": 60, "R": 90, "A": 90, "RM": 90}.get(letra) if letra else "C 60, R/A/RM 90",
+            "media_intervencoes_recentes": round(sum(interv) / len(interv), 1) if interv else None,
+            "meta_intervencoes": 1.5,
+        },
+        "no_ar": no_ar[:n],
+        "em_curso": em_curso,
+    }
+    print(json.dumps(saida, ensure_ascii=False, indent=2))
+
+
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -816,8 +1157,12 @@ def main():
         cmd_proximo(args)
     elif comando == "limpar":
         cmd_limpar(args)
+    elif comando == "resultados":
+        cmd_resultados(args)
+    elif comando == "fechar":
+        cmd_fechar(args)
     else:
-        falhar(f"Comando desconhecido: {comando}. Use brief, estado, proximo ou limpar.")
+        falhar(f"Comando desconhecido: {comando}. Use brief, estado, resultados, proximo, limpar ou fechar.")
 
 
 if __name__ == "__main__":

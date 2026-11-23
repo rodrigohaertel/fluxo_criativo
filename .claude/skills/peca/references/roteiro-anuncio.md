@@ -23,8 +23,10 @@
 | Recortes de prova | `_A##_fonte_recorte.png` (a página da notícia), `_A##_cta.png` | plano de edição |
 | Edição | `_edicao_A##.json`, `_A## - palavras.json`, `_teste_motion_A##.mp4`, `_A##_editado_vN.mp4` | `/reels-editar` |
 | Vídeo final | `A##_editado.mp4` (versão B: `A##_editado_palco.mp4`) | conta |
-| Estado | `_peca_A##.json` | `/peca` |
-| Publicado | pasta inteira em `criativos/Publicados/` | histórico |
+| Estado | `criativos/_estados/_peca_A##.json` (remarketing: `criativos/RMKT/_estados/`), fora da pasta da peça | `/peca` |
+| Publicado | `Edicao/` na lixeira (`peca.py fechar`) e a pasta, só com os três arquivos, em `criativos/Publicados/` | histórico |
+
+**Desde 23/11/2026, na raiz da pasta ficam só três arquivos:** o roteiro `* roteiro*.html`, a capa aprovada `CAPA_A##_*.png` e o vídeo aprovado `A##_editado.mp4`. Bruto, fotos, recortes, edição, testes, versões antigas e `_CAPA_*.html` vão para a subpasta `Edicao/`.
 
 A pasta de trabalho da edição é `%LOCALAPPDATA%\reels-editar\trabalho\A##\` (o `preparar.py` reconhece `A\d{2,3}` no começo do nome da pasta).
 
@@ -44,7 +46,7 @@ A pasta de trabalho da edição é `%LOCALAPPDATA%\reels-editar\trabalho\A##\` (
 
 **C. Roteiro do Reels 9:16.** Os beats com a contagem de palavras; tabela Tempo / Cena e fala / Na tela, cada efeito com a palavra em que entra.
 
-**D. A capa.** Mockup em escala, a frase da capa e de onde ela vem na fala, as regras (branco arma e amarelo resolve, chip com fonte e data, rosto, degradê, sem aspas e sombra). **D1** a foto escolhida e as descartadas, enquadramento. **D2** tabela de valores (elemento, posição y, fonte, cor).
+**D. A capa.** Mockup em escala, a frase da capa e de onde ela vem na fala, as regras (padrão das capas dos Reels desde 19/11/2026: tag pílula verde DONO DE RESTAURANTE em y 330, título curto em duas linhas acima da cabeça, segunda linha em terracota, rosto limpo; ver `regras-do-anuncio.md`, seção 7). **D1** a foto escolhida e as descartadas, enquadramento. **D2** tabela de valores (elemento, posição y, fonte, cor).
 
 **E. Direção visual.** Gancho andando, lugar real, troca para a notícia, números em tela dividida, corpo sentado, sem b-roll, texto na tela e paleta.
 
@@ -64,16 +66,17 @@ A pasta de trabalho da edição é `%LOCALAPPDATA%\reels-editar\trabalho\A##\` (
 
 ## 4. Conferências antes de mostrar o roteiro
 
-1. "Dono de restaurante" na primeira frase; faixa de faturamento falada até 15 s e de novo no convite, em segunda pessoa.
+1. "Dono de restaurante" na primeira frase; faixa de faturamento falada até 15 s, em segunda pessoa, com verbo ("que fatura mais de cem mil por mês").
 2. Um argumento só; mecanismo de prova no corpo; cena antes de estatística no gancho.
 3. Cada número com a origem (notícia com data, pesquisa dos 482, aritmética sobre a jornada); o que a fala arredonda, a tela mostra exato; nada inventado; "até" em estimativa.
-4. Teto de promessa: 30 minutos, de graça, três ações; nada de prato a prato nem Painel na sessão.
+4. Teto de promessa: 30 minutos por videochamada, de graça, uma promessa só; nada de prato a prato, Painel na sessão, quanto o dono vai tirar nem número de lucro.
 5. Terminologia (lucro x margem, ordem da DRE), proibidos da seção 8 de `regras-do-anuncio.md`, nada político, 13 nunca solto.
 6. Palavras contadas por extenso; duração a 2,2 por segundo e a 2,24; cortes opcionais prontos se passar de 80 s.
 7. Capa: headline com sujeito ou frase literal, número que está no vídeo, chip em y 330, branco e amarelo.
 8. Plano de edição com a palavra de entrada e o número exato de cada efeito; efeito inédito marcado para teste.
 9. DNA conferido contra as peças aposentadas e as recentes (o brief traz a lista).
 10. Nota com o "por quê" em cada linha; o que o revisor marcou e não corrigiu, escrito.
+11. A língua do dono pela `scripts/conselho.py lingua` sem nenhum "proibido", o guardião do método dizendo "liberada" e o árbitro dizendo "vai ao Rodrigo" (`conselho.md`, versão 4, 18/11/2026). Faixa de faturamento com verbo: "dono de restaurante que fatura mais de cem mil por mês". Uma promessa só no convite. Nada de culpar cozinha, equipe ou dono.
 
 ## 5. O que a edição espera e devolve
 
@@ -101,7 +104,7 @@ O script procura o código no `span.pc` (ou em um `td.pc`), lê as cinco colunas
 ## 7. Publicação na conta (resumo; o passo a passo está na Fase 6 da trilha A)
 
 - Modo da conexão pelo `META_AUTH_MODO` do `.env` (padrão da seção "LEITURA SEGURA DO .env" do CLAUDE.md): `MCP_CONECTOR` usa as tools `ads_*`; `APP` usa `curl` com o token por substituição, um por chamada.
-- **Vídeo e capa na biblioteca da conta.** No conector não há upload: o Rodrigo sobe `A##_editado.mp4` e `CAPA_A##_*.png` na Biblioteca de mídia do Gerenciador e avisa; a skill acha o vídeo com `ads_get_ad_videos` (pelo título) e a imagem com `ads_get_ad_images` (hash). No modo App, `POST graph-video /advideos` e `POST /adimages`, miniatura `is_preferred` do vídeo ou a capa.
+- **Vídeo e capa na biblioteca da conta.** No conector, pelo envio de mídia da lacuna L1 da `trafego-conexao` (desde 20/11/2026; teste com o R040): envio direto pela skill (`ads_create_upload_url` + `curl --data-binary` + `ads_finalize_upload`) ou, enquanto a Meta não liberar esse envio para a conta, a janela do conector (`ads_creative_upload_media` com `LOCAL_FILE`: o Rodrigo clica em "Choose files", escolhe `A##_editado.mp4` e `CAPA_A##_*.png`, "Continue" e envia). Gerenciador só como última reserva. O nome do arquivo vira o nome na biblioteca. Depois, a skill acha o vídeo com `ads_get_ad_videos` (pelo título, até `ready`) e a imagem com `ads_get_ad_images` (hash). No modo App, `POST graph-video /advideos` e `POST /adimages`, miniatura `is_preferred` do vídeo ou a capa.
 - **Conjunto de teste** criado com `ads_create_ad_set` a partir do último conjunto aprovado (`source_adset_id` do A51/A52, lido com `ads_get_ad_entities`, nunca de memória), nome `A## - Frio 25-55 - Feed+Reels`, R$ 60 por dia em centavos na unidade que o schema pedir, `start_time` 00h01 e `end_time` 23h59 do sétimo dia, `targeting_automation.advantage_audience` 0 com `advantage_audience_off_reason` ADVERTISER_REQUESTED_OFF (pedido do Rodrigo, conferido no targeting dos conjuntos anteriores).
 - **Criativo** com `ads_create_creative`: `video_id`, `image_hash` da capa (miniatura obrigatória), `page_id` e `instagram_user_id` da conta (lidos com `ads_get_ad_account_pages` e `ads_get_ig_accounts`), `message` = legenda A, `headline` e `description` = seção B, `call_to_action_type` LEARN_MORE, `link_url` = `/sessao` com os UTMs dinâmicos do padrão da conta, `name` = `A## - {título}`. "Vários anunciantes" desligado: `contextual_multi_ads` com `enroll_status` OPT_OUT no criativo quando o schema aceitar; conferir depois no Gerenciador.
 - **Anúncio** com `ads_create_ad` no conjunto novo, `creative_id` do criativo, nome `A##`. O conector cria em rascunho: quem publica é o Rodrigo no Gerenciador, ou a skill com `ads_activate_entity` na campanha, só com um segundo "sim" explícito.

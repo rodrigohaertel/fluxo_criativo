@@ -11,12 +11,13 @@
 - **Rodrigo Haertel, @rodrigohaertel, "o engenheiro do cardápio".** Franqueador de uma rede de calzones que chegou a 18 lojas e **vendeu**; coautor do Empretec Sebrae/ONU 2025; mais de 4.500 empreendedores treinados; saiu de menos de 5% para 14% de lucro operacional. Criador do método **Do Custo ao Lucro** (nunca "método 14%"; 14% é a meta, Dono 14% é a mentoria).
 - **Ele não tem loja hoje.** Nada de "minha loja", "meu restaurante", "bastidor da minha operação" no presente. A jornada é contada no passado. Caso com número real na tela é "um dono que eu acompanho", rodando no Painel do Dono.
 - **Proibido "de dono para dono"** (ele não é dono hoje). Vale "de quem já viveu isso", "de quem já esteve no seu lugar".
-- **Público:** dono de restaurante que acumula todas as funções, de 100 a 300 mil de faturamento, sem gerente, sem DRE, ensino médio completo. Decide olhando a operação e o saldo da conta, não relatório.
+- **Público:** dono **ou dona** de restaurante que acumula todas as funções, de 100 a 300 mil de faturamento, sem gerente, sem DRE, ensino médio completo. Decide olhando a operação e o saldo da conta, não relatório.
+- **A dona também (decisão do Rodrigo em 23/11/2026).** "Eu falo muito com o dono homem, tenho que começar a falar também com a dona mulher." Pelo primeiro nome no CRM (estimativa), as mulheres são 42% dos leads desde 01/09/2026 (98 de 232), mas só 7 das 36 Sessões realizadas e 3 dos 15 clientes: elas chegam e se perdem antes da Sessão. Regra na seção 3.1.
 - **A Linha Editorial é topo de funil** (crescer audiência, atrair, dar valor). Não vende. Alimenta a Sessão Estratégica (30 minutos, nunca "uma hora") e o Painel do Dono.
 
 ## 2. Voz: dono e mentor, não consultor
 
-- Falar como quem senta com dono toda semana: "um dono me disse", "eu acompanhei". Menos "vou te ensinar", mais "você está perdendo dinheiro e não percebeu".
+- Falar como quem senta com dono toda semana: "um dono me disse", "eu acompanhei" (no meio da fala; na abertura do Reel de descoberta, nunca: seção 15). Menos "vou te ensinar", mais "você está perdendo dinheiro e não percebeu".
 - **Mostrar, não contar.** Demonstração, número real na tela, "o que eu faço". Verbos de dono (mostrar, fazer, cortar, ajustar, decidir, somar); evitar verbos de professor (ensinar, aula, dica, conteúdo, tutorial).
 - Respeita o dono, nunca o faz se sentir burro. O problema é do restaurante ou do sistema, não da inteligência dele.
 - **Jargão abolido (29/10/2026):** "decide pela conta", "decidir pelo número", "decide tudo pela conta". No lugar, o que o dono ganha de concreto ("é dele que saem a reforma, o equipamento novo e a segunda loja").
@@ -24,30 +25,42 @@
 
 ## 3. Filtro de copy: com quem estamos falando
 
-- **Na primeira frase falada**, sempre, e não só na tag da tela. Formas aprovadas, rotacionando (nunca a mesma em dois Reels seguidos): citação de um dono; cena que só o dono vive (o boleto do fornecedor na segunda, o caixa do fim de semana que não caiu); objeto do restaurante (o cardápio na mesa, a ficha técnica na gaveta); gente da operação (quem fecha o caixa, o seu cozinheiro); vocativo direto ("Dono de restaurante, ...").
+- **Na primeira frase falada**, sempre, e não só na tag da tela. Formas aprovadas, rotacionando (nunca a mesma em dois Reels seguidos): cena que só o dono vive (o boleto do fornecedor na segunda, o caixa do fim de semana que não caiu); objeto do restaurante (o cardápio na mesa, a ficha técnica na gaveta); gente da operação (quem fecha o caixa, o seu cozinheiro); vocativo direto ("Dono de restaurante, ..."). **O vocativo é uma das formas, não a regra** (11/11/2026): basta o contexto da frase dizer que é com o dono ("A sexta de Black Friday lota o salão do seu restaurante, o delivery não para, e na segunda o dinheiro não aparece na conta."). Ao propor ângulos, variar a forma do filtro entre eles; nunca abrir os três com "Dono de restaurante".
+- **Citação de outro dono não abre Reel de descoberta** (mega análise de 23/11/2026, seção 15): "um dono me disse" foi o padrão mais caro do ranking. Ela vai para o meio da fala, para o carrossel ou para a aula. No Reel, a primeira frase traz uma pessoa ou um objeto do restaurante de quem assiste, com "seu" ou "sua".
 - **"Se você tem restaurante" está proibido como abertura** (virou fórmula em 24/09/2026).
 - **Amplo na comida, estreito no público:** "cada pedido do seu delivery", não "cada marmita". O exemplo pode ser um prato; o gancho fala com todos os donos.
-- **Tag "DONO DE RESTAURANTE"** em toda capa (Reel e carrossel) e no título dos 3 segundos. Em anúncio, fixa do segundo 3 ao fim.
+- **Tag "DONO DE RESTAURANTE"** em toda capa (Reel e carrossel) e no título dos 3 segundos. Em anúncio, fixa do segundo 3 ao fim. No Reel com a dona no centro da cena (seção 3.1), a tag vira **"DONO E DONA DE RESTAURANTE"**.
+
+## 3.1 A dona de restaurante (23/11/2026)
+
+- **Um Reel por semana com a dona no centro da cena**, dos três de descoberta. Ela é quem vive a cena, no presente, com "seu" ou "sua" (a pergunta de controle da seção 15 vale igual): "Seu marido fica no caixa, você fica na cozinha"; "Você cozinha, atende e ainda fecha o caixa à noite". A conferência é pelo estado das duas peças anteriores (`protagonista`): se nenhuma das duas teve a dona, esta tem. Peça antiga sem o campo conta como dono.
+- **A cena da dona sai de dona real da base:** Sessões, mentoria, áudios e conversas em que quem fala é a dona (S80, M53 e as donas dos áudios e do WhatsApp da v6, entre outras). Nunca inventar situação "de mulher" que nenhuma dona disse; o problema dela é o mesmo do dono (mercadoria, preço, caixa, salário), e é a voz e a cena que mudam.
+- **Nos outros Reels, a família não é sempre "sua esposa".** Revezar "sua esposa" e "seu marido", ou usar o nome da função ("quem fica no caixa"), quando a cena não perde força.
+- **Vocativo e filtro:** "Dona de restaurante, ..." é forma aprovada de filtro no Reel dela. Na legenda e no texto da capa, "dono ou dona de restaurante" quando couber; nunca "dono(a)".
+- **O que não muda:** o tema (a linha principal), a voz do Rodrigo e a régua. O dono leigo cego do conselho recebe "Você é dona de restaurante" no Reel dela.
 
 ## 4. O que cada dia compra
 
 | Dia | Papel | Formato | Pedido no fim |
 |---|---|---|---|
-| Segunda e sexta | **Descoberta**, público frio, turbinado no app | Cena do dono, notícia do setor, identificação, território novo. Perto de 70 s, teto 80 s. Abre com cena, nunca com conta nem lista de autoridade | **"me segue"**, na fórmula de três tempos |
-| Quarta | **Relacionamento**, base | Aula de 4 a 6 minutos, **um assunto só**, a resposta prometida pela capa nos primeiros 20 segundos e o passo a passo depois. Gravada em vertical e em **16:9** | comentar, salvar ou aplicar; a Sessão Estratégica |
+| Segunda, quarta e sexta | **Descoberta**, público frio, turbinado no app | Uma coisa do restaurante dele no presente (pessoa ou objeto, com "seu" ou "sua"), tirada de uma Sessão ou da mentoria, e uma decisão que ele toma nesta semana (seção 15). Perto de 70 s, teto 80 s. Nunca abre com conta, lista de autoridade, frase de outro dono, jogo abstrato ou trend | **"me segue"**, na fórmula de três tempos |
 | Terça, quinta, sábado, domingo | Carrossel às 16h, didático, um assunto | 8 lâminas, capa de número | **"salva"** e uma pergunta de uma palavra |
 
-**A fórmula do "me segue" (três tempos, nesta ordem):** (1) condição mais "me segue", amarrada na virada do vídeo e descrevendo quem o dono **é** ou o que ele **quer ter**, nunca o erro que ele comete ("Se sua família trabalha no restaurante, me segue", não "se trabalha sem salário"); (2) o território que o perfil cobre, nascido da própria peça (nunca dois "Aqui" seguidos; "eu mostro a conta" está aposentado; fechamento de calendário "toda segunda eu trago" não funciona); (3) **"Aqui é para dono de restaurante"**, o bordão dele, **sempre por último**.
+**Quarta deixou de ser aula (decisão do Rodrigo em 14/11/2026, valendo na programação a partir do R039, 18/11).** São três Reels de topo de funil por semana, todos com "me segue", turbinados no app. A régua da aula (4 a 6 minutos, 16:9, resposta da capa em 20 segundos) só volta se ele pedir uma aula de novo.
+
+**A fórmula do "me segue" (três tempos, nesta ordem):** (1) condição mais "me segue", amarrada na virada do vídeo e descrevendo quem o dono **é** ou o que ele **quer ter**, nunca o erro que ele comete ("Se sua família trabalha no restaurante, me segue", não "se trabalha sem salário"); (2) o território que o perfil cobre, nascido da própria peça (nunca dois "Aqui" seguidos; "eu mostro a conta" está aposentado; fechamento de calendário "toda segunda eu trago" não funciona); (3) **"Aqui é para dono e dona de restaurante"**, o bordão dele, **sempre por último** (desde 23/11/2026, em todo Reel; antes era "Aqui é para dono de restaurante").
 
 - A fala pede **uma coisa só**. Quando a peça também merece comentário, a pergunta desce para a legenda.
 - Toda peça fecha com uma pergunta de uma palavra no comentário (regra de novembro) e volta à promessa dos 14% de lucro operacional.
 - Horário: Reel às **13h30** (segunda, quarta e sexta), carrossel às 16h. **Nunca entre 17h e 21h** (serviço do jantar).
 
-## 4.1 Quando cada peça é feita: foco na atualidade (11/11/2026)
+## 4.1 Quando cada peça é feita (11/11/2026) e de onde vem o tema (17/11/2026)
 
 - **Carrossel e story são feitos no dia da publicação.** A conversa da peça abre de manhã e a peça sai no mesmo dia (carrossel às 16h). Nada de carrossel pronto com dias de antecedência.
 - **Reel é feito na véspera.** Roteiro, gravação e edição no dia anterior; no dia, só a programação das 13h30.
-- **A atualidade manda no tema.** O título das Diretrizes é ponto de partida, não contrato. No dia da produção, o brief cruza o tema planejado com os trends do dia (`meus-produtos/linha-editorial/trends/AAAA-MM-DD.json`, rotina das 07h) e com as notícias do setor das últimas 48 horas. Fato mais quente e dentro do domínio toma o lugar do tema planejado, que vira reserva para outro dia. Notícia continua com fonte primária conferida e link dentro do HTML.
+- **O tema é o negócio, não o trend (decisão do Rodrigo em 17/11/2026, por cima da regra de 11/11).** "Trending é algo passageiro; o meu negócio é o tema real e principal." Os trends do dia (`meus-produtos/linha-editorial/trends/`) não entram no ângulo. O tema sai da linha principal (custo, ficha técnica, margem, preço, cardápio, compra, caixa, equipe, canal, salário do dono, lucro operacional), das Urgências Ocultas, do desempenho e da base, pela rodada 0 do conselho (`conselho.md`, seção 3), e o Rodrigo escolhe a tese.
+- **O tema do Reel sai das Sessões e da mentoria (decisão do Rodrigo em 23/11/2026, com a mega análise).** "Esquecer os trending tópicos e focar nas Urgências Ocultas e nos desejos dos donos, usando principalmente as gravações das Sessões Estratégicas e das mentorias." A fonte principal é a base com código S e M (`conselho.py base --fontes S,M`); áudio e WhatsApp completam. Quando o brief das Diretrizes trouxer trend, notícia sobre a empresa de outro ou território saturado, a peça troca o tema por uma Urgência Oculta ou um Desejo com trecho S ou M, mantendo o dia e o papel, e avisa o Rodrigo em uma linha.
+- **Notícia só quando o papel da peça é notícia** (nas Diretrizes) ou quando o Rodrigo pedir, e sempre como porta para um território da linha principal. Fonte primária conferida e link dentro do HTML. **No Reel de descoberta, só quando muda a rotina da cozinha dele com data marcada e vira uma decisão dele** (6x1 e escala: R031 e R037). Notícia sobre a empresa de outro (a Black Friday do iFood, o imposto da cervejaria) fica fora.
 - **Notícia que ainda não saiu não segura a peça.** Se o dado esperado (ex.: IPCA cheio) não estiver publicado no dia, a peça segue com o fato mais recente que já existe, sem esperar.
 - Como a peça sai no dia, data relativa ("hoje", "ontem", "nesta semana") pode entrar no texto.
 
@@ -81,7 +94,7 @@
 
 - **Gancho nos 3 segundos: cena real, não número nem raciocínio.** O público sabe do que se trata e sente a tensão antes de 3 segundos. Abrir com conta, com a fórmula repetida ou com preparação perde ponto.
 - **Um argumento só, com virada no meio.** Duas ideias disputando o mesmo vídeo perdem as duas. Frases de tamanhos diferentes.
-- **Descoberta: perto de 70 segundos** (o R009, campeão, tem 70 s), teto 80 s. **Aula: 4 a 6 minutos**, um insumo ou um erro.
+- **Descoberta: perto de 70 segundos** (o R009 tem 70 s), teto 80 s. **Aula: 4 a 6 minutos**, um insumo ou um erro.
 - **Ritmo real do Rodrigo: 2,24 palavras por segundo** (medido em A47, A48, A49; o R034 usou 2,3). Minhas estimativas por contagem saem 15 a 20% curtas: dimensionar com menos palavras e **pedir que ele cronometre**. "Palavras faladas" conta número por extenso ("cento e cinquenta mil" são três). A duração real entra no HTML depois da gravação.
 - O que **vale salvar** (um teste, uma conta, uma régua) é o que dá o salvamento; cena e notícia dão o seguidor. Descoberta sem nada para salvar perde ponto no alinhamento.
 - Nota pela régua dos sete critérios antes de gravar: 9,0 ou mais grava; 8,0 a 8,9 grava ajustando o ponto fraco; abaixo de 8,0 reescreve. Nota honesta, com o "por quê" de cada perda.
@@ -124,7 +137,7 @@
 - **"Papel contra caixa" tem mais portas do que a cozinha.** Além de porção a mais, desperdício, ficha não seguida e furto, o dinheiro some por despesa pessoal paga pelo caixa do restaurante (escola, mercado, carro), parcela de empréstimo e pagamento que ninguém esperava (conserto, equipamento). Nome do conceito usado: **lucro de papel**.
 - **Simples para qualquer pessoa entender.** Uma porta por lâmina, um valor por porta, a soma fechando na lâmina da conta.
 - **Repertório de formatos, não um padrão.** O C010 v1 foi reprovado ("fraco, parecido demais com o anterior, sinto falta de imagens") porque era o quarto carrossel seguido só em tipografia e cor, depois do 007, 008 e 009, e não porque foto seja obrigatória. Antes de propor uma peça, olhar o que está postado e programado (layout, com ou sem foto, linha, tom) e sugerir formatos que quebrem a sequência. Correção do Rodrigo em 06/11/2026.
-- **Etapas fixas da copy (atualizado em 11/11/2026):** Reel e carrossel nascem pela `copy-social` e passam pela `revisora`; o carrossel também roda a `carrossel` na Fase 2 para as ideias de variação nos 9 estilos. Anúncio e remarketing nascem pela `copy-anuncio` e passam pela `revisor-anuncio`. A `anthropic-skills:revisor-copy` saiu da peça.
+- **Etapas fixas da copy (atualizado em 17/11/2026):** Reel e carrossel usam a `copy-social` nas ideias da rodada 0 e na estrutura, e passam pela `revisora`; o carrossel também roda a `carrossel` na Fase 2 para as ideias de variação nos 9 estilos. Anúncio e remarketing usam a `copy-anuncio` do mesmo jeito e passam pela `revisor-anuncio`. A redação parte das falas gravadas do Rodrigo (`conselho.md`, seção 4). A `anthropic-skills:revisor-copy` saiu da peça.
 
 ## 11.1 Lição do C011 (09/11/2026): o carrossel precisa de vida
 
@@ -135,9 +148,15 @@
 ## 12. Lições do R035 (06/11/2026)
 
 - **"Risco real" fortalece a frase de virada.** "O perigo é" virou na gravação "o risco real de agora é": nomeia o risco certo depois de desmontar o falso (o imposto que não sobe agora).
-- **O fecho pode perder a frase do território.** "Notícia que mexe no seu custo, eu leio pela sua margem" saiu na gravação: depois do "me segue", uma frase a mais confunde o leigo. O CTA fecha em "porque aqui é para dono de restaurante".
+- **O fecho pode perder a frase do território.** "Notícia que mexe no seu custo, eu leio pela sua margem" saiu na gravação: depois do "me segue", uma frase a mais confunde o leigo. O CTA fecha em "porque aqui é para dono (desde 23/11/2026, "dono e dona") de restaurante".
 - **Abertura em movimento.** Quando ele abre fora de câmera (pegando a cerveja na geladeira), o título dos 3 segundos vai para a parede e os quadros de 0 a 3 s são conferidos antes de posicionar o título: a `rosto_grade` não mostra esse começo.
 - **Tela dividida dentro da área útil da Meta** (14% em cima, 35% embaixo, 6% nas laterais): divisão 45/55, sem zoom nos cartões, legenda no preto abaixo do cartão, print de notícia recortado no parágrafo marcado. Prévia com as linhas da área útil antes da render.
+
+## 12.1 Lição do R039 (17/11/2026): clareza e a voz dele antes de tudo
+
+- **O ouvinte nunca deduz o mecanismo.** "O meu salário são os meus cartões de crédito" foi reprovada como "super confusa": o dono não sabe se foi despesa pessoal no cartão da empresa ou outra coisa. A citação abria o vídeo (desde 23/11/2026 ela não abre mais Reel de descoberta: seção 15), e a frase seguinte diz em palavras o que acontece ("Ou seja, ele não tira salário do restaurante. O mercado, as contas da família, vai tudo para o cartão dele").
+- **Escrever no jeito que ele fala, copiando das falas gravadas** (as falas publicadas dos Reels que fazem seguidor: R027, R031, R028 e R037; seção 15): cena em frases curtas com "você" ("Quando falta gente, você cozinha"), "Só que" para virar, "Ou seja" para explicar, "E" para emendar, expressões de dono ("apagando incêndio", "leva o restaurante na cabeça") e um fecho que respeita o dono ("E merece saber, no fim do mês, se valeu a pena"). Proibido: frase de efeito em par ("Por fora, tudo em dia. Por dentro..."), metáfora que precisa ser decifrada ("virou fatura no seu nome"), nome de conceito inventado ("lucro emprestado") e qualquer coisa que dependa de subentendido.
+- **Antes de mostrar, os dois avaliadores do conselho** (`conselho.md`, seção 6): o dono leigo cego reconta a fala, e o guardião (no Reel, dentro do árbitro desde 23/11/2026) confere o método e se a fala soa como as falas reais dele.
 
 ## 13. Lições do C012 (09/11/2026)
 
@@ -146,9 +165,69 @@
 - **Lâminas vizinhas nunca com o mesmo fundo.** Conferir a sequência de cores na prévia antes de mostrar.
 - **Sem segunda contagem na lâmina** (reforço do C009): "TIPO 1" junto com o N/8 também conta como numeração dupla.
 
+## 13.1 Lições do C013 (13/11/2026)
+
+- **Tema pode voltar depois de dez carrosséis.** A margem do pedido no iFood (Carrossel 002, junho) voltou no C013 e o Rodrigo liberou: repetir tema depois de dez carrosséis não tira ponto na diferenciação. O que não repete é o layout dos três últimos.
+- **Carrossel de uma conta só cabe em 6 lâminas.** A v1 do C013 em 8 lâminas (um custo por lâmina) ficou "meio confusa": juntar os custos de um lado na mesma lâmina (o salão numa, o aplicativo na outra) e cortar o que só repete.
+- **Visual sem foto foi reprovado de novo** ("tá horrível, quero imagens, quero algo belo"). Gráfico desenhado em HTML (pizza, fatia, barra) sobre fundo liso não conta como imagem. Carrossel sai com foto bonita em toda lâmina, e a prévia mostrada ao Rodrigo já vem com as fotos, nunca com o fundo vazio.
+- **Notícia entra com o print da reportagem** na capa ou na lâmina 2 (manchete inteira, parada, com marca-texto e a data), como prova.
+
+## 13.2 Lições do C014 (14/11/2026)
+
+- **Boletim leva o nome e a data da fonte, nunca o mês do dado.** "Boletim do setor, setembro 2026" fez a peça nascer velha: a pesquisa saiu em outubro. O cabeçalho certo é "Boletim Abrasel · OUT/26", e a fonte aparece em toda lâmina que traz dado dela, porque os números são de quem pesquisou.
+- **Carrossel informativo: o boletim vai até onde os dados vão, e as últimas lâminas ligam ao nosso conteúdo.** No C014, lâminas 1 a 5 com os números da Abrasel, a 6 com o salário do dono e a 7 com o teste. Lâmina de dado que não serve ao fio sai (a das festas de fim de ano saiu).
+- **A última lâmina fala a língua do dono e volta ao tema.** A folha de quatro linhas (entrou, pagou, salário vezes 1,5, resultado) foi reprovada por técnica e solta do tema. No lugar, um teste de duas perguntas de sim ou não ("A equipe e o fornecedor receberam em dia?", "Deu para tirar o seu salário inteiro, como a equipe?"). A regra do 1,5 fica na legenda.
+- **Número deduzido não vai para a tela.** Só o que a fonte publica, ou uma subtração mostrada na lâmina (64 sem lucro − 37 com atraso = pelo menos 27).
+
+## 13.3 Lições do C015 (17/11/2026)
+
+- **Comparação de período: o dono escolhe o período, e a base é sempre o ano anterior escrito com o ano.** A v2 separava por semana (Natal e Ano-Novo) e foi corrigida: "não precisa separar entre semana, ele faz no período que quiser, um ou outro, e olhando para 2025 sempre". O carrossel ensina o passo a passo para qualquer recorte (um dia, uma semana, a quinzena) e usa um exemplo só. Escrever "dezembro de 2025" ou "fim de dezembro de 2025", nunca "dezembro passado" nem "Ano-Novo de 2025" (pode ser a virada de 2024).
+- **Racional contado como história, nunca como passo a passo antes do exemplo.** A v3 (quatro passos abstratos e depois o exemplo) foi reprovada: "tá confuso o racional, nem eu entendi". A v4 aprovada conta um restaurante número por número (vendeu, ganhou, gastou para abrir, perdeu) e só a última lâmina diz "faz o mesmo com os seus dias". Teste antes de mostrar: o dono conta em duas frases, com as palavras dele, o que o carrossel ensina.
+- **"Sobrou" é o termo da comparação de abrir ou fechar** (decisão do Rodrigo, 17/11/2026, por cima da regra da seção 5). Venda dos dias menos mercadoria, imposto e taxa do cartão é "o que sobrou", nunca "ganhou" ("ganhou não é o termo certo, o correto é sobrou nesse racional"). Fora desse racional, vale a seção 5.
+- **Última lâmina limpa e com layout próprio.** A lâmina do "salva" com título, dois cartões coloridos de régua e uma caixa preta de pergunta foi reprovada como "poluída demais", e a versão enxuta dentro do mesmo cartão ainda "precisa melhorar". Ficou com foto inteira, como a capa (o carrossel abre e fecha na mesma moldura): título curto, a régua em duas linhas e a pergunta em destaque, sem caixa nem cartão.
+- **A pergunta final olha para a decisão que o dono vai tomar, no ano dele.** "Você sabe quanto vendeu no fim de dezembro de 2025?" virou, por escolha do Rodrigo, "E nas festas de 2026, você vai abrir ou fechar? Comenta ABRO ou FECHO." O exemplo usa o ano que passou; a pergunta, o ano que vem.
+- **Racional em linguagem de balcão.** Quando a conta é o assunto, um passo por lâmina, com verbo de quem faz ("escolhe", "vê", "tira", "soma"), e a palavra "margem" fora das lâminas: no lugar, "o quanto esses dias ajudaram a pagar as contas". Número que o dono não tem anotado (a mercadoria de cinco dias) sai de uma medida que ele tem ("na mesma medida do mês inteiro").
+- **Capa com número pequeno perde.** "Passar o Ano-Novo no balcão pode custar R$ 1.050" foi reprovada ("tá ruim mesmo"): R$ 1.050 é pouco para quem fatura 150 mil. A capa nova vira uma crença ("Tem dia de dezembro que custa mais aberto do que fechado") e deixa o número para a lâmina do exemplo.
+- **Gemini com limite de imagens.** A conta do docustoaolucro parou depois de uma foto ("limite de geração de imagens nesta sessão"). As outras saíram pela conta do Gmail (`gemini.google.com/u/1/app`), na mesma descrição de estilo. Download: link `gg-dl` com `=s0` em outra aba (928 x 1152) mais canvas, área de transferência e PowerShell `-STA` lendo o formato "PNG" da área de transferência.
+
 ## 13. Lições do R036 (09/11/2026)
 
 - **Cena que o dono vive, não exceção.** "Tem cliente que já fez quatrocentos pedidos com você" foi reprovado: não é verdade para a maioria. Fato raro entra como imaginação ("imagina ter um cliente que..."), e o Rodrigo aceita humor leve no gancho (o cliente de 400 pedidos chamado Jesus, "se isso não é salvador").
 - **Aula de quarta leve, sem cascata de conta.** A versão com pedido de R$ 72, margem, ano, 200 clientes e reajuste de R$ 2,94 foi reprovada ("não gostei da conta e do racional"). Um dilema do dono, uma resposta, poucos passos, na língua dele. Linguagem de consultor (margem de contribuição em sequência, "desconto do medo" como conceito montado) pesa.
 - **Valorizar o cliente.** Quando o tema é o cliente que volta, ele é o herói da peça, não um número na conta.
 - **Design moderno, com profundidade** (v3 do C012, aprovada no conteúdo e pedida "mais moderna, com sombras e cara de 3D"): luz no fundo (degradê radial claro num canto e escuro no oposto), blocos com espessura (degradê de cima para baixo, brilho interno em cima e uma sombra sólida embaixo como lateral da peça), elementos em perspectiva (o mapa inclinado), bolinhas em esfera e a frase de ação num cartão de vidro. Tudo em CSS no próprio HTML; a classe `.b3d` do C012 é o gabarito.
+
+## 14. Lições do R037 (10 e 11/11/2026)
+
+- **O tema do calendário cedeu ao fato do dia** (decisão daquela peça; desde 17/11/2026 o tema vem da linha principal, seção 4.1). O brief era a segunda loja; o Rodrigo trocou por um caso real de dias abertos (R$ 198.000 de terça a domingo, R$ 174.100 sem as terças, R$ 221.900 todos os dias como projeção) com o gancho da audiência do Supremo sobre a 6x1. Mensagem: conhecer os números. O vídeo mostra o que falta saber e não decide pelo dono.
+- **Conferir a notícia na véspera e no dia.** Antes de aprovar o roteiro, ler as reportagens do dia anterior ("para não falar nenhuma besteira"). Data que diverge entre fontes (15 ou 16 de dezembro) fica fora da fala.
+- **Rosto alto na tela dividida, sem cortar o cabelo.** No `div_topo`, a cabeça fica logo abaixo da divisão, com pouca parede acima: no R037, 300 encostava o cabelo na borda, 170 deixou o rosto "muito para baixo" (reprovado) e 265 foi aprovado. Conferir num quadro de cada cartão antes de entregar.
+- **Cor da legenda decidida olhando a roupa da gravação.** O roteiro pediu verde, ele gravou de polo verde-clara, e a legenda virou contorno amarelo.
+- **Legenda do post e descrição do YouTube seguem a fala gravada, não o roteiro** (pedido do Rodrigo em 11/11/2026). Depois da edição, reescrever os trechos da legenda (seção 3) e da descrição (seção 5) que repetem a fala com as palavras do bloco `versao-publicada`, antes da ficha de publicação. Fontes citadas iguais nos dois canais.
+
+## 15. A mega análise de 23/11/2026: o que faz seguidor (vale por cima das seções 3, 4 e 12.1)
+
+> Fonte: `meus-produtos/linha-editorial/trafego/analise/mega-analise-linha-editorial-2026-11-23.html` (24 Reels de descoberta; custo por seguidor = gasto de todos os turbinados ÷ seguidores da tela do post). Entra com dado de resultado, como a seção 13 do conselho pede, e substitui duas regras antigas: a citação de dono como abertura e o R009 como fala de referência.
+
+**O que os seis primeiros têm em comum** (R027 R$ 0,30, R031 R$ 0,45, R028 R$ 0,62, R037 R$ 0,66, R016 R$ 0,69, R013 R$ 0,72):
+1. **Abrem com uma coisa do restaurante dele, no presente:** pessoa ou objeto com "seu" ou "sua" (a esposa no caixa, a escala na parede, a segunda-feira, o funcionário em 15 de dezembro). O dono se reconhece no primeiro segundo, antes de qualquer número.
+2. **Deixam uma decisão na mão do dono**, que ele toma nesta semana: pagar a família ou não, fechar mais um dia ou contratar, trocar o fornecedor.
+3. **Um número só, e de um dono real** (R$ 8,00 a mais no quilo). Conta de vários degraus não abre descoberta.
+4. **Notícia só quando entra na cozinha dele com data** e vira uma escolha dele (6x1 e escala). Notícia sobre a empresa de outro fica no meio ou embaixo do ranking.
+
+**O que não abre Reel de descoberta** (o fim do ranking):
+- Frase de outro dono: "um dono me disse", "o maior medo de um dono que eu atendo" (R018 R$ 1,99, R039 R$ 1,86, R034 R$ 1,03). O espectador ouve uma citação, não a vida dele.
+- Trend do dia (R038, a Black Friday do iFood, R$ 1,42).
+- Jogo ou placar abstrato, sem cena e sem pessoa (R033, R$ 1,60).
+- Tema saturado (R039: salário do dono pela quarta vez em 30 dias).
+- Conta de margem na abertura (R007 e R010, acima de R$ 1,27). Serve para carrossel e aula, que salvam.
+
+**A pergunta de controle, antes de mostrar qualquer roteiro de Reel:** nos 3 primeiros segundos aparece uma pessoa ou um objeto do restaurante dele, com "seu" ou "sua"? No fim, sobra uma decisão que ele toma nesta semana? Se uma das duas respostas for não, a ideia vai para carrossel ou aula, e o Reel volta à rodada 0 (conselho, seção 7).
+
+**Referências e anti-referências.** Fala de referência: R027, R031, R028 e R037 (é o que o `conselho.py falas` entrega). Anti-referências, nunca modelo: R018, R039, R033 e R038.
+
+**De onde vem a cena.** Das gravações das Sessões Estratégicas (S) e das reuniões da mentoria (M), pela Urgência Oculta ou pelo Desejo que elas mostram (`conselho.py base --tema "..." --fontes S,M`, que lê primeiro o `cenas-para-reel.md` da base, com as cenas já transpostas e a decisão da semana). O trecho do dono vira cena no restaurante de quem assiste, em segunda pessoa e no presente, nunca citação na abertura. Áudio (A) e WhatsApp (W) só completam. Os trends do dia não entram, nem como porta.
+
+**Territórios em 23/11/2026.** Com espaço: família no restaurante (só o R027 até agora), compras e fornecedor (só o R028), movimento e dia fraco (só o R016), o prato que volta e o desperdício que o dono vê (R024). Saturados: salário do dono (desde 19/11) e 6x1 e escala (desde 24/11, até o fato novo de 16/12). O catálogo vivo fica na memória de temas e saturação.
+
+**Distribuição** (o turbinado é do Rodrigo, no app): Reel que fechar 48 h e R$ 15 abaixo de R$ 0,70 por seguidor, pela tela do post, segue com R$ 10 por dia até passar de R$ 1,30, sem corte no 5º dia. O R027, o R028 e o R016 são perenes e podem voltar como fixos. Reel novo só é julgado depois de 48 h e R$ 15, porque o custo cai com o tempo (o R027 abriu a R$ 0,33 e fechou a R$ 0,30).

@@ -18,8 +18,9 @@
 - Capa do YouTube (aula): `_CAPA_R0XX_Nome_YouTube.html` e `CAPA_R0XX_Nome_YouTube.png` em 1920 x 1080.
 - Telas da aula: `_TELA_R0XX_Nome.html` (click-through; o `telas.py` da edição exporta um PNG por clique e lê a seção 1.1 do roteiro para trocar na palavra certa). Cartões prontos: `TELA_*.png`.
 - Fotos e prints: `R0XX_foto_capa.jpg`, `R0XX_img_*.png` (prefixo do código). O bruto é o `.mp4` ou `.mov` **sem** `_` no começo e sem "editado" no nome; a edição pega o maior. Aula: `... - Vertical.mp4` e `... - Horizontal.mp4`.
-- Trabalho e versões antigas começam com `_` (`_edicao_R0XX.json`, `_peca_R0XX.json`, `_PREVIA_R0XX_v2.mp4`, `_teste_*.mp4`): as duas skills ignoram.
-- Depois de publicado, a pasta inteira vai para `entregas/reels/Publicados/`.
+- Trabalho e versões antigas começam com `_` (`_edicao_R0XX.json`, `_PREVIA_R0XX_v2.mp4`, `_teste_*.mp4`): as duas skills ignoram.
+- **Desde 23/11/2026, só três arquivos na raiz da pasta:** o roteiro `Reels_0XX_*.html`, a capa aprovada `CAPA_R0XX_*.png` e o vídeo aprovado `R0XX_editado.mp4`. Bruto, áudio sem eco, folhas, prévias, `_edicao_R0XX.json`, `_CAPA_*.html`, `_TELA_*.html`, `TELA_*.png`, `R0XX_foto_capa.jpg`, versões antigas e testes vão para a subpasta `Edicao/`. O estado `_peca_R0XX.json` mora em `entregas/reels/_estados/`.
+- Depois de publicado, `peca.py fechar` manda a `Edicao/` para a lixeira e a pasta (com os três arquivos) vai para `entregas/reels/Publicados/`.
 
 ## 3. As seções do HTML, na ordem
 
@@ -54,7 +55,7 @@
 3. Checklist Light Copy e `revisora` sobre fala, legenda, título e descrição.
 4. Texto na tela passa no teste da legenda tapada; números da tela recalculados e exatos.
 5. Palavras contadas com número por extenso; duração estimada a 2,24 palavras por segundo; descoberta até 80 s; aula 4 a 6 minutos.
-6. CTA do dia certo, "Aqui é para dono de restaurante" por último na descoberta.
+6. CTA do dia certo, "Aqui é para dono e dona de restaurante" por último na descoberta (desde 23/11/2026).
 7. Capa: tipo pela grade (vizinhas do brief), fundo diferente da anterior, headline com sujeito, número que está no vídeo, tag em y 330.
 8. Cor da legenda diferente das duas anteriores.
 9. Fonte de cada afirmação conferida; nada de cliente sem autorização; nada fora do domínio.

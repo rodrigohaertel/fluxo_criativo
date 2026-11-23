@@ -22,7 +22,7 @@
 | Legenda | `legenda.txt` (texto puro, parágrafos separados por linha em branco) | Planner |
 | Fundos (se houver) | `Carrossel_###_NomeEmCamelCase_fundo_0N.jpg` | HTML |
 | Foto da capa (se rosto) | `Carrossel_###_NomeEmCamelCase_foto_capa.jpg` (foto real) | HTML |
-| Estado | `_peca_C###.json` | `/peca` |
+| Estado | `entregas/carrosseis/_estados/_peca_C###.json` (fora da pasta da peça, desde 23/11/2026) | `/peca` |
 | Publicado | pasta inteira em `entregas/carrosseis/Publicados/` | histórico |
 
 Arquivos que começam com `_` são trabalho e não sobem ao Planner. O acervo antigo em `entregas/conteudo-social/carrossel-{estilo}/` é histórico e não se mexe.
@@ -78,8 +78,8 @@ Validado em 30/10/2026 com o Carrossel_005.
 3. **Preparar o campo de arquivo** com `javascript_tool`, antes de clicar: sobrescrever `HTMLInputElement.prototype.click` e `showPicker` para que, quando o input for `type=file`, ele receba um `aria-label` (ex.: "upload-laminas"), fique no DOM e não abra a janela do Windows.
 4. Clicar em **Adicionar foto/vídeo** por JavaScript. Achar o input com `find` ("upload-laminas") e usar `file_upload` com as lâminas em ordem, até 10 MB por chamada (dividir em duas chamadas se passar). Soltar arquivo por evento de arrastar **não** funciona.
 5. Conferir na prévia que as oito entraram, na ordem. Lâmina fora de ordem: remover e subir de novo.
-6. Clicar no campo **Texto** pela coordenada e digitar a legenda de `legenda.txt` (o `type` pode dar timeout, mas o texto entra). Conferir com `javascript_tool` o tamanho e o final do `[contenteditable=true]`. Não apertar Escape.
-7. Ligar **Definir data e hora**. Data pelo calendário; hora nos spinbuttons "horas" e "minutos" dos dois canais (16 e 00). Em inglês, três campos por canal e PM. Conferir com `zoom`.
+6. Clicar no campo **Texto** e **colar** a legenda de `legenda.txt` por evento de colar no `[contenteditable=true]` (`DataTransfer` com `text/plain` e `ClipboardEvent('paste')`, parágrafos separados por `\n\n`). Não digitar com `type` (C016, 18/11/2026): a sugestão de hashtag fica aberta depois do último `#` e, no clique seguinte, joga a hashtag no meio do texto ("janeiro de#fichat"); o `type` longo também duplicou a legenda. Depois de colar, **fechar a sugestão de hashtag**: pôr o cursor no começo do texto por `getSelection` e conferir que não há `[role=listbox]`. Conferir com `javascript_tool` o tamanho (com `\n{2,}` trocado por `\n\n`, igual ao arquivo sem a quebra final), o começo e o final, e de novo antes de programar. Não apertar Escape.
+7. Ligar **Definir data e hora**. Data pelo calendário de cada canal; hora nos spinbuttons "horas" e "minutos" dos dois canais (16 e 00). Se o clique não pegar o spinbutton dos minutos, dar `focus()` nele por JavaScript e digitar "00". Em inglês, três campos por canal e PM. Conferir com `zoom` e pelo `aria-valuenow`.
 8. "Compartilhar em: Story do Facebook" fica ligado (padrão mantido pelo Rodrigo).
 9. Botão azul **Programar**. Fechar o aviso de turbinar em **Talvez mais tarde**. Nunca "Compartilhar agora".
 10. Confirmar os dois cards no calendário. Não clicar em espaço vazio do calendário (abre post novo).
