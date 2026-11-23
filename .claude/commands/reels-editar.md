@@ -1,6 +1,7 @@
 ---
 name: workshop-marketing:reels-editar
 description: Editar um Reel da Linha Editorial do bruto gravado até o MP4 final, no padrão aprovado (áudio D, cor C, pausas acima de 1 s, zoom suave, legenda Montserrat com uma cor por vídeo, título no padrão da capa, cartões em tela dividida, capa no primeiro quadro). Substitui o CapCut.
+categoria: Vídeo
 allowed-tools: Read, Write, Edit, Bash, Glob, Grep
 ---
 

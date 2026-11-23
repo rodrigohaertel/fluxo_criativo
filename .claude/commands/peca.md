@@ -1,6 +1,7 @@
 ---
 name: workshop-marketing:peca
 description: Uma conversa por criativo. Conduz a peça (Reel R###, carrossel C###, anúncio A##) do brief da sessão de planejamento até a publicação, retomando de onde parou. Ex.: /peca R035, /peca R035 gravei, /peca (sem código lista os próximos).
+categoria: Conteúdo e Criativos
 allowed-tools: Read, Write, Edit, Bash, Glob, Grep, Skill, WebSearch, WebFetch, ToolSearch, SendUserFile, mcp__claude-in-chrome__*
 ---
 

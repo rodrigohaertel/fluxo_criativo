@@ -1,6 +1,7 @@
 ---
 name: workshop-marketing:revisor-anuncio
 description: Revisar um anúncio pronto (roteiro de vídeo, anúncio estático, legenda da Meta, headline, capa) pela metodologia VTSD antes de gravar ou publicar. Dá nota pela régua do produto ou pela régua padrão de 10 critérios, corrige os vícios do Manual da Copy sozinho e devolve o resto como decisão do aluno, com a correção já escrita. Use quando o aluno pedir "revisa esse anúncio", "passa o revisor no A54", "avalia esse criativo", "dá nota nesse roteiro", "o que falta nesse anúncio".
+categoria: Copy
 ---
 
 # Revisor de Anúncio (VTSD)
