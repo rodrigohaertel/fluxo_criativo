@@ -93,6 +93,8 @@ Medido em 16/10/2026 no R027 (bruto 4K de 63 segundos, transcrição no processa
 | Transcrever o bruto com o tempo de cada palavra (até 1 minuto de fala, na placa de vídeo) | cerca de 15 segundos | segundos |
 | Renderizar com áudio D (IA), cor C, zoom, legenda, título, cartões e capa (bruto 4K de 1 minuto) | 2 a 4 minutos | minutos |
 | Edição completa de um Reel de 1 minuto (transcrição, cortes, áudio, render e conferência) | 4 a 6 minutos | minutos |
+| Gravar a legenda animada da HyperFrames (vídeo de 1 minuto a 1min20; medido no A52 em 08/12/2026: 4 min para 78 s) | 3 a 5 minutos | minutos |
+| Folha de legendas ou mockup com os estilos animados e a cor sugerida (medido no A52 em 08/12/2026: 54 s) | cerca de 60 segundos | segundos |
 
 ---
 

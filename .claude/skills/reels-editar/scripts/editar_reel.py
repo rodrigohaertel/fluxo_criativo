@@ -551,8 +551,30 @@ if CAIXA: _CX = LE.Caixa(W, ts)
 
 LEG_DESDE = float(cfg.get("legenda_desde", 0.0))  # segundos do vídeo final antes dos quais não há legenda
 BORDAS_DIV = sorted({x for j in janelas for x in j} | {x for j in div_out() for x in j}) if (janelas or CENAS_DIV) else []
+# 08/12/2026: estilos animados da HyperFrames (editorial, corre, impacto, pilula, cortina, peso). Mesmos blocos, mesmas
+# palavras-chave e mesmas posições da legenda ASS; a render grava uma camada transparente e sobrepõe no lugar da .ass.
+import legenda_hf as LH
+LEG_HF = LH.eh_hf(EST)
+APARICOES = []
 ev = []
-for bi, bl in enumerate(blocos):
+for bi, bl in enumerate(blocos if LEG_HF else []):
+    prox = blocos[bi + 1][0]["s"] if bi + 1 < len(blocos) else bl[-1]["e"] + 0.4
+    ini, fim = bl[0]["s"], (prox if prox - bl[-1]["e"] < 0.35 else bl[-1]["e"] + 0.15)
+    cortes_pos = [ini] + sorted(b for b in BORDAS_DIV if ini + 0.02 < b < fim - 0.02) + [fim]
+    for kp, (a_pos, b_pos) in enumerate(zip(cortes_pos, cortes_pos[1:])):
+        if b_pos <= LEG_DESDE + 0.01: continue
+        a_pos = max(a_pos, LEG_DESDE)
+        if na_divisao(a_pos + 0.01) and PALCO: y, anc = P_LEG_Y, "centro"
+        elif na_divisao(a_pos + 0.01): y, anc = cfg.get("legenda_div_cartao_y", 962), "centro"
+        elif na_cena_div(a_pos + 0.01): y, anc = cfg.get("legenda_div_y", 1000 if HORIZONTAL else 1130), "base"
+        else: y, anc = cfg.get("legenda_base_y", 1000 if HORIZONTAL else 1516), "base"
+        APARICOES.append({"ini": round(a_pos, 3), "fim": round(b_pos, 3), "y": y, "ancora": anc, "entra": a_pos <= ini + 0.01,
+                          "proxima": round(prox, 3), "cor": LH.hexcor(cor_em(bl[0]["s"])),
+                          "palavras": [{"t": x["t"], "s": round(x["s"], 3), "e": round(x["e"], 3), "chave": id(x) in chave} for x in bl]})
+if LEG_HF:
+    LH.montar(TRAB / "legenda_hf", EST, APARICOES, W, H, DUR, LH.hexcor(COR_VIDEO))
+    print(f"legenda: {LH.NOMES[EST]} (HyperFrames), {len(APARICOES)} aparições; a camada é gravada no --render")
+for bi, bl in enumerate([] if LEG_HF else blocos):
     prox = blocos[bi + 1][0]["s"] if bi + 1 < len(blocos) else bl[-1]["e"] + 0.4
     cor = cor_em(bl[0]["s"])
     chave_k = {k for k, x in enumerate(bl) if id(x) in chave}
@@ -888,7 +910,11 @@ if cfg.get("tag_fixa"):
     p.append(f"movie=tag_fixa.png:loop=0,setpts=N/({FPS}*TB),format=rgba,fade=t=in:st={_ta:.2f}:d=0.3:alpha=1{_sai}[tagf]")
     p.append(f"{ult}[tagf]overlay=0:0:shortest=1:enable='{_en}'[vtag]")
     ult = "[vtag]"
-p.append(f"{ult}subtitles=legenda.ass:fontsdir='{FONTES.as_posix().replace(':', '\\:')}'[vm]")
+if LEG_HF:  # camada transparente gravada pela HyperFrames (legenda_hf.mov, no mesmo tempo do vídeo antes da capa)
+    p.append("movie=legenda_hf.mov,format=rgba,setpts=PTS-STARTPTS[lhf]")
+    p.append(f"{ult}[lhf]overlay=0:0:eof_action=pass[vm]")
+else:
+    p.append(f"{ult}subtitles=legenda.ass:fontsdir='{FONTES.as_posix().replace(':', '\\:')}'[vm]")
 p.append(f"[3:v]scale={W}:{H},setsar=1,fps={FPS},format=yuv420p,trim=end_frame=1,setpts=PTS-STARTPTS[cv]")
 p.append(f"anullsrc=r=48000:cl=mono,atrim=end={1 / FPS:.4f}[sil]")
 p.append(f"{ua}afade=t=out:st={DUR - 0.6:.3f}:d=0.6[afim]")
@@ -1090,6 +1116,9 @@ if "--render" in sys.argv:
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", audio_base, "-filter_script:a", "respiracao.txt",
                         "-c:a", "pcm_s24le", "audio_resp.wav"], cwd=TRAB, check=True)
         audio_in = str(TRAB / "audio_resp.wav")
+    if LEG_HF:  # a camada da legenda animada (cerca de 2 a 4 minutos para 1 minuto de vídeo)
+        print("gravando a legenda animada pela HyperFrames...")
+        LH.gravar(TRAB / "legenda_hf", TRAB / "legenda_hf.mov")
     cmd = ["ffmpeg", "-v", "error", "-y", "-i", cfg["bruto"], "-i", audio_in,
            "-loop", "1", "-t", str(ta), "-framerate", str(FPS), "-i", "titulo.png",
            "-loop", "1", "-t", "0.1", "-framerate", str(FPS), "-i", cfg["capa"] or "titulo.png"]

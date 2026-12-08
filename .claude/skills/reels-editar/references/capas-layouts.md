@@ -17,6 +17,14 @@ As regras da régua abaixo continuam: tag em cima dentro da zona segura, o rosto
 
 Pedido do Rodrigo de 04/12/2026 (R046): "as capas estão ficando todas iguais". Desde então, toda peça recebe **5 capas em 5 layouts diferentes** na rodada 1, geradas pelo `scripts/capas.py` a partir de um `_capas5_R0XX.json` em `Edicao/`. A pesquisa por trás está resumida abaixo.
 
+## Recorte da grade: texto só entre y 280 e 1640 (R047, 08/12/2026)
+
+A grade do perfil mostra a capa 9:16 recortada em 3:4, do y 240 ao 1680. No R047 a última linha da headline ficou numa faixa em y 1690 e sumiu do feed ("HOJE FAÇO 45 ANOS. O ERRO"). Todo texto da capa (tag, headline, selo, faixa) fica entre y 280 e 1640; fora disso, só foto. Antes de mostrar qualquer capa ao Rodrigo, gerar a folha de conferência e mandar junto:
+
+`{PY} {SKILL}/scripts/grade.py "{edicao}/_GRADE_R0XX.jpg" CAPA1.png [CAPA2.png ...]`
+
+Ela mostra a capa inteira com o corte marcado e, ao lado, o recorte exatamente como o feed mostra. Headline que não cabe acima da cabeça encurta ou vai para trás da cabeça, nunca para a faixa de baixo.
+
 ## Os cinco layouts (`capas.py`)
 
 | Layout | O que é | Tipo na grade | Quando rende mais |

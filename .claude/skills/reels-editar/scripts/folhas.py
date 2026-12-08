@@ -29,6 +29,8 @@ sys.path.insert(0, str(FERR))
 from ambiente import FONTES, TRABALHO, achar_na_peca, glob_na_peca, pasta_da_peca, pasta_edicao
 import cor as COR
 import legenda_estilos as LE
+import legenda_hf as LH  # 08/12/2026: os seis estilos animados da HyperFrames
+NOME_LEG = lambda e: LE.NOMES.get(e) or LH.NOMES[e]
 
 W, H = 1080, 1920
 ap = argparse.ArgumentParser()
@@ -39,6 +41,7 @@ ap.add_argument("--cor", default="original"); ap.add_argument("--anterior", defa
 ap.add_argument("--de", type=float); ap.add_argument("--ate", type=float); ap.add_argument("--n", type=int, default=8)
 ap.add_argument("--salvar", action="store_true"); ap.add_argument("--legenda_y", type=int, default=1540)
 ap.add_argument("--tempos", default="")  # mockup: os 10 segundos das poses, separados por vírgula
+ap.add_argument("--tema", default="auto")  # cor sugerida: "alerta", "dinheiro" ou "auto" (lê a fala)
 ap.add_argument("--estilos", default="")  # "estilo:cor,estilo:cor" troca a lista padrão da folha de legendas
 a = ap.parse_args()
 
@@ -103,16 +106,49 @@ def rotulo(img, texto, destaque=False):
     return img
 
 
-def montar(imgs, saida, colunas=4, escala=0.36):
+def montar(imgs, saida, colunas=4, escala=0.36, topo=None):
+    """topo: linhas de texto numa faixa acima dos quadros (as cores sugeridas, desde 08/12/2026)."""
     w, h = int(W * escala), int(H * escala)
     linhas = (len(imgs) + colunas - 1) // colunas
-    folha = Image.new("RGB", (colunas * w + (colunas + 1) * 16, linhas * h + (linhas + 1) * 16), (29, 29, 29))
+    alt_topo = (40 + 52 * len(topo)) if topo else 0
+    folha = Image.new("RGB", (colunas * w + (colunas + 1) * 16, linhas * h + (linhas + 1) * 16 + alt_topo), (29, 29, 29))
+    if topo:
+        d = ImageDraw.Draw(folha)
+        for k, t in enumerate(topo):
+            d.text((24, 22 + 52 * k), t, font=FONTE(36), fill=(232, 193, 90) if k == 0 else (246, 231, 196))
     for k, im in enumerate(imgs):
-        folha.paste(im.convert("RGB").resize((w, h), Image.LANCZOS), (16 + (k % colunas) * (w + 16), 16 + (k // colunas) * (h + 16)))
+        folha.paste(im.convert("RGB").resize((w, h), Image.LANCZOS), (16 + (k % colunas) * (w + 16), alt_topo + 16 + (k // colunas) * (h + 16)))
     folha.save(saida, quality=90); print(saida)
 
 
 t_ref = a.t if a.t is not None else dur * 0.35
+
+
+def sugestao_cores():
+    """Cores da legenda em ordem para este vídeo (cores_sugeridas.py): contraste na faixa da legenda em seis quadros
+    do vídeo, cores dos cartões e da capa, cor dos Reels anteriores (--anterior) e o assunto da fala (--tema)."""
+    import cores_sugeridas as CS
+    filtro = filtro_da_cor("original", t_ref)
+    qs = [quadro(dur * f, filtro, nome=f"sug_{k}") for k, f in enumerate((0.12, 0.27, 0.42, 0.57, 0.72, 0.86))]
+    cfg_ed = json.loads(arq_edicao.read_text(encoding="utf-8")) if arq_edicao else {}
+    imgs_marca = []
+    for c in [cfg_ed.get("capa")] + [x.get("arquivo") for x in cfg_ed.get("cartoes", [])]:
+        f = achar_na_peca(c, pasta, peca_primeiro=True) if c else None
+        if f and f not in imgs_marca: imgs_marca.append(f)
+    for f in glob_na_peca(pasta, "CAPA_*.png"):
+        if f not in imgs_marca: imgs_marca.append(f)
+    anteriores = [x.partition(":")[2] for x in a.anterior.split(",") if ":" in x]
+    texto = (a.frase or "") + " " + (a.chave or "")
+    fala = TRABALHO / codigo / "palavras.json"
+    if fala.exists():
+        texto += " " + " ".join(w.get("w") or w.get("t", "") for w in json.loads(fala.read_text(encoding="utf-8")))
+    sug = CS.sugerir(qs, (a.legenda_y - 220, a.legenda_y + 30), imgs_marca, anteriores, texto,
+                     None if a.tema == "auto" else a.tema)
+    (edicao / f"_cores_sugeridas_{codigo}.json").write_text(json.dumps(sug, ensure_ascii=False, indent=1), encoding="utf-8")
+    boas = [r["cor"] for r in sug["ranking"] if r["nota"] >= 30][:4] or [r["cor"] for r in sug["ranking"][:3]]
+    topo = ["Cores sugeridas para este vídeo:"] + CS.resumo(sug)
+    print(chr(10).join(topo))
+    return boas, topo
 
 if a.folha == "cores":
     variacoes = [("nenhuma", "1. Bruto, sem nada"), ("original", "2. Padrão atual"), ("original+frio", "3. Mais frio"),
@@ -145,19 +181,26 @@ elif a.folha == "legendas":
     dita = a.dita if a.dita is not None else (max(chave_k) if chave_k else len(pal) // 2)
     ant_est, _, ant_cor = a.anterior.partition(":")
     # cada estilo com uma cor; nenhuma repete a combinação do Reel anterior
-    combos = [("palavra", "amarelo"), ("aparece", "verde"), ("marca", "amarelo"), ("sombra", "vermelho"),
-              ("neon", "ciano"), ("faixa", "dourado"), ("pop", "laranja"), ("caixa", "verde"),
-              ("suave", "lilas"), ("contorno", "amarelo"), ("marca", "ciano"), ("sombra", "dourado")]
+    # 08/12/2026: os seis animados da HyperFrames entram primeiro ("gostei de vários", amostra do A52)
+    combos = [("editorial", "amarelo"), ("corre", "vermelho"), ("impacto", "dourado"), ("pilula", "verde"),
+              ("cortina", "amarelo"), ("peso", "ciano"), ("palavra", "amarelo"), ("marca", "amarelo"),
+              ("sombra", "vermelho"), ("faixa", "dourado"), ("pop", "laranja"), ("caixa", "verde")]
     combos = [(e, c) for e, c in combos if not (e == ant_est and c == ant_cor)][:12]
     combos = [(e, c) for e, c in combos if c != "rosa"]  # 23/11/2026: o Rodrigo nunca usa rosa; não oferecer
     if a.estilos:  # lista própria, "estilo:cor,estilo:cor" (19/11, A57: folha só com os estilos novos)
         combos = [tuple(x.split(":")) for x in a.estilos.split(",")][:12]
+        topo = None
+    else:  # 08/12/2026: as cores saem da sugestão deste vídeo, as melhores primeiro
+        boas, topo = sugestao_cores()
+        combos = [(e, boas[k % len(boas)]) for k, (e, _) in enumerate(combos)]
     ts = lambda s: f"0:00:{s:05.2f}"
     cx = LE.Caixa(W, ts)
     fontsdir = FONTES.as_posix().replace(":", "\\:")
-    imgs = []
+    imgs, hf = [], []
     for k, (est, nome_cor) in enumerate(combos):
         corass = LE.CORES[nome_cor]
+        if LH.eh_hf(est):  # fotografado depois, todos de uma vez
+            hf.append((k, (str(fundo), est, LH.hexcor(corass), frase_orig, chave_k, dita))); imgs.append(None); continue
         e = LE.estilos(corass)[est]
         textos = pal if e[8] else [re.sub(r"(?<!\d)[.,]|[.,](?!\d)|[!?]", "", p).lower() for p in frase_orig]
         if est in ("caixa", "marca"):
@@ -170,7 +213,11 @@ elif a.folha == "legendas":
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(fundo), "-vf", f"subtitles={ass.name}:fontsdir='{fontsdir}'",
                         "-frames:v", "1", str(saida)], check=True, cwd=trab)
         imgs.append(rotulo(Image.open(saida).convert("RGB"), f"{k + 1}. {LE.NOMES[est]}, {nome_cor}"))
-    montar(imgs, edicao / f"_LEGENDAS_{codigo}.jpg")
+    if hf:
+        fotos = LH.folha(trab / "leg_hf", [it for _, it in hf], W, H, a.legenda_y)
+        for (k, it), f in zip(hf, fotos):
+            imgs[k] = rotulo(Image.open(f).convert("RGB"), f"{k + 1}. {LH.NOMES[it[1]]}, {combos[k][1]}")
+    montar(imgs, edicao / f"_LEGENDAS_{codigo}.jpg", topo=topo)
     print(json.dumps({k + 1: f"{e}:{c}" for k, (e, c) in enumerate(combos)}, ensure_ascii=False))
 
 elif a.folha == "mockup":
@@ -179,13 +226,19 @@ elif a.folha == "mockup":
              ("original+claro", "mais claro"), ("original+sobrio", "sóbrio"), ("original+vivo", "mais vivo"),
              ("original+frio+claro", "frio e claro"), ("original+quente+sobrio", "quente e sóbrio"),
              ("original+frio+sobrio", "frio e sóbrio")]
-    combos = [("faixa", "dourado"), ("aparece", "verde"), ("pop", "laranja"), ("caixa", "verde"), ("palavra", "amarelo"),
-              ("neon", "verde"), ("sombra", "dourado"), ("contorno", "laranja"), ("suave", "lilas"),
-              ("marca", "laranja"), ("caixa", "dourado"), ("aparece", "amarelo")]
+    # 08/12/2026: metade da folha com os estilos animados da HyperFrames
+    combos = [("editorial", "amarelo"), ("faixa", "dourado"), ("corre", "vermelho"), ("pop", "laranja"),
+              ("impacto", "dourado"), ("caixa", "verde"), ("pilula", "verde"), ("palavra", "amarelo"),
+              ("cortina", "amarelo"), ("peso", "ciano"), ("sombra", "dourado"), ("contorno", "laranja"),
+              ("aparece", "verde"), ("marca", "laranja")]
     for ant in a.anterior.split(","):  # "--anterior marca:amarelo,bebas:ciano": nada repete os Reels anteriores
         e0, _, c0 = ant.partition(":")
         combos = [(e, c) for e, c in combos if not (e == e0 and c == c0)]
+    topo = None
     if a.estilos: combos = [tuple(x.split(":")) for x in a.estilos.split(",")]
+    else:  # 08/12/2026: as cores saem da sugestão deste vídeo, as melhores primeiro
+        boas, topo = sugestao_cores()
+        combos = [(e, boas[k % len(boas)]) for k, (e, _) in enumerate(combos)]
     combos = [(e, c) for e, c in combos if c != "rosa"][:10]
     if a.tempos:
         tempos = [float(x) for x in a.tempos.split(",")][:10]
@@ -209,11 +262,15 @@ elif a.folha == "mockup":
     ts = lambda s: f"0:00:{s:05.2f}"
     cx = LE.Caixa(W, ts)
     fontsdir = FONTES.as_posix().replace(":", "\\:")
-    imgs = []
+    imgs, hf = [], []
     for k in range(10):
         (cor_nome, cor_txt), (est, nome_cor) = cores[k], combos[k]
         fundo = quadro(tempos[k], filtro_da_cor(cor_nome, t_ref), nome=f"mock_{k}")
-        corass = LE.CORES[nome_cor]; e = LE.estilos(corass)[est]
+        corass = LE.CORES[nome_cor]
+        if LH.eh_hf(est):  # fotografado depois, todos de uma vez
+            hf.append((k, (str(fundo), est, LH.hexcor(corass), frase_orig, chave_k, dita)))
+            imgs.append(None); continue
+        e = LE.estilos(corass)[est]
         textos = pal if e[8] else [re.sub(r"(?<!\d)[.,]|[.,](?!\d)|[!?]", "", p).lower() for p in frase_orig]
         if est in ("caixa", "marca"):
             ev = cx.eventos(pal, dita, chave_k, corass, 0, 5, a.legenda_y, est)
@@ -224,15 +281,19 @@ elif a.folha == "mockup":
         saida = trab / f"mock_{k}_leg.png"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", fundo.name, "-vf", f"subtitles={ass.name}:fontsdir='{fontsdir}'",
                         "-frames:v", "1", saida.name], check=True, cwd=trab)
-        im = Image.open(saida).convert("RGB"); d = ImageDraw.Draw(im)
+        imgs.append(Image.open(saida).convert("RGB"))
+    if hf:
+        fotos = LH.folha(trab / "mock_hf", [it for _, it in hf], W, H, a.legenda_y)
+        for (k, _), f in zip(hf, fotos): imgs[k] = Image.open(f).convert("RGB")
+    for k, im in enumerate(imgs):  # número e rótulo de cada quadro
+        d = ImageDraw.Draw(im)
         d.rounded_rectangle((30, 30, 170, 170), 30, fill=(10, 23, 18))
         d.text((100, 100), str(k + 1), font=FONTE(96), fill=(246, 231, 196), anchor="mm")
         d.rounded_rectangle((30, 1720, 1050, 1890), 24, fill=(10, 23, 18))
-        d.text((60, 1742), f"Cor: {cor_txt}", font=FONTE(48), fill=(246, 231, 196))
-        d.text((60, 1812), f"Legenda: {LE.NOMES[est]}, {nome_cor}", font=FONTE(48), fill=(246, 231, 196))
-        imgs.append(im)
+        d.text((60, 1742), f"Cor: {cores[k][1]}", font=FONTE(48), fill=(246, 231, 196))
+        d.text((60, 1812), f"Legenda: {NOME_LEG(combos[k][0])}, {combos[k][1]}", font=FONTE(48), fill=(246, 231, 196))
     # duas linhas de 5 (pedido do Rodrigo no R046: em 3 x 3 a folha ficava alta demais no zoom)
-    montar(imgs, edicao / f"_MOCKUP_{codigo}.jpg", colunas=5, escala=0.42)
+    montar(imgs, edicao / f"_MOCKUP_{codigo}.jpg", colunas=5, escala=0.42, topo=topo)
     mapa = {str(k + 1): {"pose": round(tempos[k], 2), "cor": cores[k][0], "legenda": f"{combos[k][0]}:{combos[k][1]}"}
             for k in range(10)}
     (edicao / f"_mockup_{codigo}.json").write_text(json.dumps(mapa, ensure_ascii=False, indent=1), encoding="utf-8")

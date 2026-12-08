@@ -29,8 +29,13 @@ Uso:
       A rodada 0 roda isto antes de propor. O estado recusa --fase programada sem hipotese.texto.
 
   py -3 peca.py proximo
-      Próximo código livre de Reel (R), carrossel (C), anúncio (A) e remarketing (RM), e as peças das
-      Diretrizes que ainda não têm pasta.
+      Próximo código livre de Reel (R), carrossel (C), estático (E), story (ST), anúncio (A) e
+      remarketing (RM), e as peças das Diretrizes que ainda não têm pasta.
+
+  py -3 peca.py registro
+      Grava entregas/registro-de-pecas.csv (abre no Excel): uma linha por peça de todas as trilhas,
+      com formato, tema, origem (o story que avisa de um carrossel aponta para o C###), número da
+      Fábrica, fase, data e hora, hipótese e resultado do 7º dia. Rodar depois de programar ou publicar.
 
   py -3 peca.py limpar R035 [--apagar] [--trabalho]
       Depois da aprovação do vídeo: lista o que sai da pasta e de Edicao/ (versões anteriores,
@@ -61,6 +66,13 @@ CARROSSEIS = PRODUTOS / "linha-editorial" / "entregas" / "carrosseis"
 CRIATIVOS = PRODUTOS / "dono-14" / "entregas" / "criativos"
 RMKT = CRIATIVOS / "RMKT"
 CONTEUDO_SOCIAL = PRODUTOS / "linha-editorial" / "entregas" / "conteudo-social"
+# Estático (E###) e Story (ST###) ganharam código próprio em 08/12/2026, a pedido do Rodrigo, para apurar e
+# rastrear cada publicação. Story que só avisa de outra peça também leva ST, com "origem" no estado.
+ESTATICOS = PRODUTOS / "linha-editorial" / "entregas" / "estaticos"
+STORIES = PRODUTOS / "linha-editorial" / "entregas" / "stories"
+REGISTRO = PRODUTOS / "linha-editorial" / "entregas" / "registro-de-pecas.csv"
+TRILHAS = ("R", "C", "E", "ST", "A", "RM")
+NOME_TRILHA = {"R": "Reel", "C": "Carrossel", "E": "Estático", "ST": "Story", "A": "Anúncio", "RM": "Remarketing"}
 
 # "gravada" entrou em 10/11/2026: o Admin tem o status "gravado" e a etapa de gravação.
 FASES = ["brief", "angulo", "roteiro_aprovado", "gravada", "editada", "programada", "publicada"]
@@ -74,17 +86,21 @@ def falhar(msg: str) -> None:
 
 
 def normalizar(codigo: str) -> str:
-    """R35 -> R035, c12 -> C012, a58 -> A58, rm1 -> RM001."""
-    m = re.fullmatch(r"\s*([Rr][Mm]|[RrCcAa])\s*(\d{1,3})\s*", codigo or "")
+    """R35 -> R035, c12 -> C012, e1 -> E001, st4 -> ST004, a58 -> A58, rm1 -> RM001."""
+    m = re.fullmatch(r"\s*([Rr][Mm]|[Ss][Tt]|[RrCcAaEe])\s*(\d{1,3})\s*", codigo or "")
     if not m:
-        falhar(f"Não entendi o código da peça: {codigo!r}. Esperado R035, C012, A58 ou RM001.")
+        falhar(f"Não entendi o código da peça: {codigo!r}. Esperado R035, C012, E001, ST004, A58 ou RM001.")
     letra, num = m.group(1).upper(), int(m.group(2))
-    return f"{letra}{num:03d}" if letra in ("R", "C", "RM") else f"{letra}{num:02d}"
+    return f"{letra}{num:03d}" if letra in ("R", "C", "E", "ST", "RM") else f"{letra}{num:02d}"
 
 
 def trilha(codigo: str) -> str:
-    """R, C, A ou RM (o remarketing começa com R, então não dá para ler só a primeira letra)."""
-    return "RM" if codigo.startswith("RM") else codigo[0]
+    """R, C, E, ST, A ou RM (o remarketing começa com R, então não dá para ler só a primeira letra)."""
+    if codigo.startswith("RM"):
+        return "RM"
+    if codigo.startswith("ST"):
+        return "ST"
+    return codigo[0]
 
 
 def numero(codigo: str) -> int:
@@ -109,6 +125,10 @@ def bases(letra: str):
         return [CARROSSEIS, CARROSSEIS / "Publicados"]
     if letra == "RM":
         return [RMKT, RMKT / "Publicados"]
+    if letra == "E":
+        return [ESTATICOS, ESTATICOS / "Publicados"]
+    if letra == "ST":
+        return [STORIES, STORIES / "Publicados"]
     return [CRIATIVOS, CRIATIVOS / "Publicados"]
 
 
@@ -196,6 +216,10 @@ def pasta_bate(nome: str, codigo: str) -> bool:
         return re.match(rf"RM0*{num}\b", nome) is not None
     if letra == "R":
         return re.match(rf"R0*{num}\b", nome) is not None
+    if letra == "E":
+        return re.match(rf"E0*{num}\b", nome) is not None
+    if letra == "ST":
+        return re.match(rf"ST0*{num}\b", nome) is not None
     if letra == "C":
         return re.match(rf"Carrossel_0*{num}_", nome) is not None
     # anúncio: "A52 - Mentoria - 9x16" ou faixa "A54 a A57 - Mentoria - 9x16"
@@ -235,6 +259,10 @@ def maior_numero(letra: str) -> int:
                 m = re.match(r"RM(\d{3})\b", d.name)
             elif letra == "R":
                 m = re.match(r"R(\d{3})\b", d.name)
+            elif letra == "E":
+                m = re.match(r"E(\d{3})\b", d.name)
+            elif letra == "ST":
+                m = re.match(r"ST(\d{3})\b", d.name)
             elif letra == "C":
                 m = re.match(r"Carrossel_(\d{3})_", d.name)
             else:
@@ -706,6 +734,10 @@ def cmd_estado(args):
             pasta = CARROSSEIS / f"Carrossel_{codigo[1:]}_{nome}"
         elif letra == "RM":
             pasta = RMKT / f"{codigo} - {nome}"
+        elif letra == "E":
+            pasta = ESTATICOS / f"{codigo} - {nome}"
+        elif letra == "ST":
+            pasta = STORIES / f"{codigo} - {nome}"
         else:
             pasta = CRIATIVOS / f"{codigo} - {nome}"
         pasta.mkdir(parents=True, exist_ok=True)
@@ -1001,6 +1033,8 @@ def cmd_proximo(_args):
     saida = {
         "proximo_reel": f"R{maior_numero('R') + 1:03d}",
         "proximo_carrossel": f"C{maior_numero('C') + 1:03d}",
+        "proximo_estatico": f"E{maior_numero('E') + 1:03d}",
+        "proximo_story": f"ST{maior_numero('ST') + 1:03d}",
         "proximo_anuncio": f"A{maior_numero('A') + 1:02d}",
         "proximo_remarketing": f"RM{maior_numero('RM') + 1:03d}",
         "em_andamento": em_andamento(),
@@ -1097,17 +1131,17 @@ def cmd_resultados(args):
     if "--trilha" in args:
         letra = args[args.index("--trilha") + 1].upper()
         if letra not in ("R", "C", "A", "RM"):
-            falhar("Trilha: R, C, A ou RM.")
+            falhar("Trilha: R, C, E, ST, A ou RM.")
     if "--n" in args:
         n = int(args[args.index("--n") + 1])
     hoje = datetime.now().date()
     linhas = []
     # primeiro os estados centrais (_estados/, desde 23/11/2026), depois os antigos dentro das pastas
     arquivos = []
-    for l in ("R", "C", "A", "RM"):
+    for l in TRILHAS:
         if pasta_estados(l).is_dir():
             arquivos += sorted(pasta_estados(l).glob("_peca_*.json"))
-    for raiz in (REELS, CARROSSEIS, CRIATIVOS):
+    for raiz in (REELS, CARROSSEIS, ESTATICOS, STORIES, CRIATIVOS):
         if raiz.exists():
             arquivos += [a for a in raiz.rglob("_peca_*.json") if a.parent.name != ESTADOS]
     for arq in arquivos:
@@ -1142,6 +1176,51 @@ def cmd_resultados(args):
     print(json.dumps(saida, ensure_ascii=False, indent=2))
 
 
+def cmd_registro(_args):
+    """Uma linha por peça de todas as trilhas, para apurar e rastrear (08/12/2026)."""
+    import csv
+    linhas = {}
+    for l in TRILHAS:
+        if not pasta_estados(l).is_dir():
+            continue
+        for arq in sorted(pasta_estados(l).glob("_peca_*.json")):
+            try:
+                e = json.loads(ler(arq))
+            except ValueError:
+                continue
+            cod = e.get("codigo") or arq.stem.replace("_peca_", "")
+            pub = e.get("publicacao") or {}
+            hip = e.get("hipotese") or {}
+            res = e.get("resultado") or {}
+            d7 = res.get("d7") if isinstance(res, dict) else None
+            linhas[cod] = {
+                "codigo": cod,
+                "formato": NOME_TRILHA.get(trilha(cod), trilha(cod)),
+                "nome": e.get("nome", ""),
+                "tema": e.get("tema", ""),
+                "origem": e.get("origem", ""),
+                "fabrica": e.get("fabrica", ""),
+                "fase": e.get("fase", ""),
+                "data": pub.get("data", ""),
+                "hora": pub.get("hora", ""),
+                "redes": ", ".join(pub.get("redes", [])) if isinstance(pub.get("redes"), list) else pub.get("redes", ""),
+                "hipotese": hip.get("texto", ""),
+                "metrica": hip.get("metrica", ""),
+                "alvo": hip.get("alvo", ""),
+                "resultado_d7": json.dumps(d7, ensure_ascii=False) if isinstance(d7, (dict, list)) else (d7 or ""),
+            }
+    ordem = sorted(linhas.values(), key=lambda x: (x["data"] or "0000", x["hora"] or "", x["codigo"]), reverse=True)
+    REGISTRO.parent.mkdir(parents=True, exist_ok=True)
+    with REGISTRO.open("w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(ordem[0].keys()) if ordem else ["codigo"], delimiter=";")
+        w.writeheader()
+        w.writerows(ordem)
+    contagem = {}
+    for x in ordem:
+        contagem[x["formato"]] = contagem.get(x["formato"], 0) + 1
+    print(json.dumps({"registro": str(REGISTRO), "pecas": len(ordem), "por_formato": contagem}, ensure_ascii=False, indent=2))
+
+
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -1161,8 +1240,10 @@ def main():
         cmd_resultados(args)
     elif comando == "fechar":
         cmd_fechar(args)
+    elif comando == "registro":
+        cmd_registro(args)
     else:
-        falhar(f"Comando desconhecido: {comando}. Use brief, estado, resultados, proximo, limpar ou fechar.")
+        falhar(f"Comando desconhecido: {comando}. Use brief, estado, resultados, proximo, registro, limpar ou fechar.")
 
 
 if __name__ == "__main__":

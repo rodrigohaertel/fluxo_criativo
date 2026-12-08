@@ -21,6 +21,12 @@
       "runtimeExecutable": "py",
       "runtimeArgs": ["-3", "-m", "http.server", "8792", "--bind", "127.0.0.1", "--directory", "meus-produtos/dono-14/entregas/onboarding"],
       "port": 8792
+    },
+    {
+      "name": "palestra-bancarios",
+      "runtimeExecutable": "py",
+      "runtimeArgs": ["-3", "-m", "http.server", "8793", "--bind", "127.0.0.1", "--directory", "C:\\Users\\rodri\\OneDrive\\Documentos\\Claude\\Projects\\fluxo-criativo\\palestra-bancarios"],
+      "port": 8793
     }
   ]
 }
