@@ -1,498 +1,388 @@
 ---
 name: workshop-marketing:video-efeitos
-description: Aplicar motion graphics animados em vídeos existentes usando GSAP + Puppeteer + FFmpeg. Contador animado, letras voando, card de estatistica, barra de progresso, lower third sofisticado, selo circular, lista animada, CTA com pulso, confetti. Para Reels gravados, VSLs e anuncios.
+description: Motion graphics em vídeo com a HyperFrames (grátis, roda no computador). Dois modos. Efeitos sobre um vídeo gravado (número que sobe, gráfico, notificações no celular, conversa de WhatsApp, nome e cargo, texto de impacto, marcação à mão, lista com checks, legenda animada) ou vídeo animado do zero para anúncio, com cenas, imagens e narração. Substitui o /video-remotion desde 07/12/2026.
 categoria: Vídeo
-allowed-tools: Read, Write, Edit, Glob, Grep, Bash, AskUserQuestion
+allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Skill, AskUserQuestion
 model: opus
 ---
 
-# Efeitos Visuais Animados. GSAP + Puppeteer + FFmpeg
+# Efeitos e vídeo animado. HyperFrames
 
-Voce aplica motion graphics profissionais em cima de videos existentes. O aluno traz o video gravado, escolhe os efeitos, voce gera o overlay animado transparente e composta no video final. Resultado: Reel com efeitos de agencia, sem abrir After Effects.
+Você coloca motion graphics de agência em vídeo, sem After Effects e sem CapCut. A ferramenta é a **HyperFrames** (da HeyGen, código aberto): cada efeito é uma página HTML animada que ela grava quadro a quadro em MP4, com o mesmo resultado toda vez.
 
-## REGRA DE CUSTO
+Dois modos:
 
-100% local e gratuito. GSAP via CDN, Puppeteer open source, FFmpeg ja instalado.
+1. **Efeitos sobre um vídeo gravado.** O aluno traz o Reel, o anúncio ou a VSL, escolhe os efeitos e recebe o vídeo com os efeitos por cima.
+2. **Vídeo animado do zero.** Anúncio para Meta Ads feito de cenas, imagens, texto e narração (o antigo `/video-remotion`, aposentado em 07/12/2026).
 
-**Para efeitos simples** (texto de gancho, lower third basico, color grade, progress bar, CTA, vinheta): use `/video-editar` (Outras edições, opção 15). É mais rápido e não precisa do Puppeteer.
-
-**Use este comando para**: contador animado, letras voando com stagger, card de estatistica, barra de porcentagem, lower third com linha que expande, selo circular girando, lista com icones, CTA pulsante, confetti.
+**Por que a HyperFrames:** ela tem uma biblioteca de cerca de 450 blocos prontos (contadores, gráficos, notificações, conversas, legendas, marcações à mão, transições) e uma conferência automática que aponta texto fora da área segura do Instagram, letra pequena demais e cartões encavalados antes de gravar. No teste de 07/12/2026, um efeito novo de notificações no celular saiu em uma tarde a partir de um bloco pronto, e a conferência pegou dois erros antes da gravação.
 
 ---
 
-## PRE-REQUISITOS
+## REGRA DE CUSTO E DE PRIVACIDADE
 
-### FFmpeg (obrigatorio)
+- **100% grátis e local.** Nunca usar nada pago da HeyGen (`media-use generate`, vozes pagas, avatar). Nunca pedir login na HeyGen: o modo grátis faz tudo o que este comando precisa.
+- **Sem envio de dados de uso.** Na primeira vez, desligar a telemetria (Passo 0) e nunca rodar o comando `events`. A skill da HyperFrames pede para mandar uma "nota de uso": neste projeto a resposta é sempre não.
+- **Área de transferência.** Sempre `add` com `--no-clipboard`. Sem isso, a HyperFrames copia um trecho de código para a área de transferência do aluno e apaga o que estava lá.
 
-```bash
-ffmpeg -version
-```
+**Efeitos simples** (texto de gancho fixo, color grade, barra de progresso, vinheta): use `/video-editar` (Outras edições, opção 15). É mais rápido.
 
-Se nao estiver: `winget install ffmpeg` (Windows) ou `brew install ffmpeg` (Mac).
+---
 
-### Node.js + Puppeteer (obrigatorio)
+## PASSO 0. Pré-requisitos
+
+Anuncie: `⏳ Passo 0: conferir as ferramentas de vídeo.`
+
+### Node.js e FFmpeg
 
 ```bash
 node --version
+ffmpeg -version
 ```
 
-Se nao tiver Node.js: `winget install OpenJS.NodeJS.LTS` (Windows) ou `brew install node` (Mac).
+- Sem Node.js: `winget install OpenJS.NodeJS.LTS` (Windows) ou `brew install node` (Mac).
+- Sem FFmpeg: `winget install ffmpeg` (Windows) ou `brew install ffmpeg` (Mac).
 
-Verifique se o Puppeteer ja esta instalado no projeto:
+### Plugin da HyperFrames
+
+Procure o lançador do plugin (a versão mais nova, se houver mais de uma):
 
 ```bash
-node -e "require('.claude/tools/video-efeitos/node_modules/puppeteer')" 2>&1
+ls -d ~/.claude/plugins/cache/hyperframes/hyperframes/*/skills/hyperframes/scripts/plugin-cli.mjs 2>/dev/null | sort -V | tail -1
 ```
 
-Se falhar, instale (primeira vez, ~200MB, demora 2 a 3 minutos):
+**Se não aparecer nada,** peça ao aluno para digitar estas duas linhas no Claude Code, uma de cada vez, e avisar quando terminar:
+
+```
+/plugin marketplace add heygen-com/hyperframes
+/plugin install hyperframes@hyperframes
+```
+
+Depois, ele fecha e abre o Claude Code de novo para o plugin carregar.
+
+### Como rodar a HyperFrames
+
+Daqui em diante, **HF** quer dizer:
 
 ```bash
-mkdir -p .claude/tools/video-efeitos
-cd .claude/tools/video-efeitos && npm init -y && npm install puppeteer
-cd ../../..
+node "<caminho do plugin-cli.mjs achado acima>" <comando>
 ```
 
-Avise o aluno antes de instalar: "Vou instalar o Puppeteer pela primeira vez. Sao ~200MB e leva 2 a 3 minutos. As proximas vezes serao instantaneas."
+Rode sempre dentro da pasta do projeto do vídeo, nunca dentro da pasta do plugin. Nunca rode `npx hyperframes` direto.
 
-### Script de captura
+### Primeira vez no computador
 
-Verifique se existe `.claude/tools/video-efeitos/capture.js`. Se nao existir, crie com o conteudo da secao SCRIPT DE CAPTURA ao final deste arquivo.
+```bash
+HF telemetry disable
+HF doctor
+```
+
+O `doctor` confere Chrome, FFmpeg e memória. Se ele apontar algo faltando, siga o que ele disser.
+
+### Carregar as regras da HyperFrames
+
+Antes de escrever qualquer HTML, acione a skill `hyperframes:hyperframes` (pelo nome completo, nunca só "hyperframes") e siga o contrato dela: cada elemento com tempo tem `class="clip"`, `data-start` e `data-duration`; cada composição registra a linha do tempo em `window.__timelines["<id>"]`; nada de `Math.random()` sem semente, relógio ou `repeat: -1`; animação com `fromTo`, nunca `from`. Para achar blocos prontos, acione `hyperframes:hyperframes-registry`.
 
 ---
 
-## PASSO 1. Input do video
+## PASSO 1. Qual modo
 
-Pergunta:
+```
+O que você quer fazer?
 
-> Qual video voce quer adicionar efeitos? Cole o caminho completo do arquivo.
+1. Colocar efeitos num vídeo que já gravei
+2. Criar um vídeo animado do zero para anúncio (cenas, imagens e narração)
+
+Digite o número:
+```
+
+- **1** → MODO 1 (Passo 2 em diante).
+- **2** → MODO 2 (seção "MODO 2. Vídeo animado do zero").
+
+---
+
+# MODO 1. Efeitos sobre um vídeo gravado
+
+## PASSO 2. O vídeo
+
+> Qual vídeo você quer usar? Cole o caminho completo do arquivo.
 > (ex: `C:\Users\Maria\Videos\reel_bruto.mp4`)
 
-Apos receber, obtenha largura, altura e duracao:
+Confira o vídeo, um arquivo por comando:
 
 ```bash
-ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 "entrada.mp4"
+ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate:stream_side_data=rotation -of default=noprint_wrappers=1 "entrada.mp4"
 ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "entrada.mp4"
 ```
 
-Confirme: "Video encontrado. Duracao: Xs. Formato: LARGURAxALTURA."
+Vídeo de celular costuma vir deitado com rotação de 90 graus: o tamanho real é o inverso do que aparece. Confirme em uma linha: "Vídeo encontrado. Duração: Xs. Formato: 1080x1920 (vertical)."
+
+Se houver a transcrição com o tempo de cada palavra (da `/video-editar` ou da `/reels-editar`), use: o efeito entra na palavra falada, não num segundo chutado.
 
 ---
 
-## PASSO 2. Escolha dos efeitos
+## PASSO 3. Escolha dos efeitos
 
 ```
-Quais efeitos quer adicionar? Pode combinar varios. Separe por virgula.
+Quais efeitos quer colocar? Pode combinar vários, separados por vírgula.
 
-1. Contador animado (numero sobe de 0 ate o valor, ex: "247 alunos")
-2. Texto com letras voando (stagger de caracteres, estilo premium)
-3. Card de estatistica (caixa com numero + label, estilo Instagram)
-4. Barra de porcentagem animada (porcentagem que cresce com numero)
-5. Lower third sofisticado (linha que expande + nome + cargo)
-6. Selo circular (badge giratório de confianca ou garantia)
-7. Lista animada com icones em sequencia
-8. CTA pulsante (texto que pulsa nos ultimos segundos)
-9. Confetti / celebracao (particulas coloridas)
+1. Número que sobe (ex: "247 alunos", "R$ 12.000")
+2. Gráfico ou cartão de número (barras, linha que cai, anel de porcentagem)
+3. Notificações no celular (vendas, mensagens ou alertas que se empilham)
+4. Conversa de WhatsApp (mensagens aparecendo, com "digitando...")
+5. Nome e cargo (tarja na parte de baixo)
+6. Texto de impacto (palavras entrando uma a uma, troca de palavra)
+7. Marcação à mão (círculo, seta ou sublinhado desenhado)
+8. Lista com checks (itens riscados ou marcados um a um)
+9. Legenda animada (16 estilos, palavra por palavra)
+10. Nota com estrelas (avaliação que enche)
+11. Outro: descreva o que imagina e eu procuro na biblioteca
 
-Digite os numeros (ex: 1, 3, 5):
+Digite os números (ex: 1, 3, 5):
 ```
 
----
+Bloco de partida de cada opção (procure com `HF catalog --query "<termo>" --json` e escolha o que mais se parece com o pedido):
 
-## PASSO 3. Parametros por efeito
+| Opção | Blocos da biblioteca |
+|---|---|
+| 1 | `count-up`, `number-wheel` |
+| 2 | `animated-bar-chart`, `chart-story`, `decline-chart`, `conic-progress-ring`, `mk-line-graph` |
+| 3 | `notification-pileup`, `notification-stack`, `native-notification-pop` |
+| 4 | `message-thread-reveal`, `chat-thread`, `typing-indicator` |
+| 5 | `lt-clean-bar`, `lt-soft-pill`, `lt-accent-underline`, `lt-kicker-name` e os outros `lt-*` |
+| 6 | `kinetic-center-build`, `per-word-rise`, `kinetic-type-swap`, `caret-swap` |
+| 7 | `hw-callout-circle`, `hw-arrow`, `hw-underline`, `vox-annotate` |
+| 8 | `marker-checklist-card` |
+| 9 | `caption-highlight`, `caption-pill-karaoke`, `caption-editorial-emphasis` e os outros `caption-*` |
+| 10 | `star-rating-fill` |
 
-Para cada efeito escolhido, pergunte UM por vez:
-
-**Efeito 1 - Contador:**
-- Numero final e sufixo (ex: "247" + " alunos")
-- Posicao: topo-centro, centro, base-centro
-- Quando aparece (segundos) e duracao em tela
-- Cor principal HEX
-
-**Efeito 2 - Texto com stagger:**
-- Texto (max 30 caracteres)
-- Tamanho: pequeno (60px), medio (90px), grande (120px)
-- Posicao: topo, centro, base
-- Quando aparece e duracao em tela
-- Cor HEX
-
-**Efeito 3 - Card de estatistica:**
-- Numero principal (ex: "R$ 12.000")
-- Subtitulo (ex: "faturados em 30 dias")
-- Cor de fundo HEX e cor do texto HEX
-- Posicao: canto inferior esquerdo, direito, ou centro
-- Quando aparece e duracao
-
-**Efeito 4 - Barra de porcentagem:**
-- Porcentagem alvo (ex: 87)
-- Label (ex: "taxa de conclusao")
-- Cor da barra HEX
-- Quando aparece
-
-**Efeito 5 - Lower third sofisticado:**
-- Nome completo
-- Cargo ou especialidade
-- Cor do destaque HEX (a linha)
-- Quando aparece e por quanto tempo
-
-**Efeito 6 - Selo circular:**
-- Texto principal (ex: "GARANTIA") e secundario (ex: "30 dias")
-- Cor de fundo HEX e cor do texto HEX
-- Posicao: canto superior direito, inferior direito, centro
-- Quando aparece
-
-**Efeito 7 - Lista animada:**
-- Itens da lista (max 5)
-- Icone: check (v), seta (>), numero, ou emoji
-- Cor do icone HEX e cor do texto HEX
-- Quando comeca a aparecer
-
-**Efeito 8 - CTA pulsante:**
-- Texto do CTA (ex: "ARRASTA PRA CIMA")
-- Cor do texto HEX e cor do fundo HEX (ou "sem fundo")
-- Quantos segundos antes do fim aparece (padrao: 3s)
-
-**Efeito 9 - Confetti:**
-- Cores (padrao: multicolor festivo)
-- Quando aparece e duracao
-- Intensidade: suave, media, intensa
+Se nenhum bloco servir, faça o efeito à mão no mesmo padrão (foi assim com a grade de 100 quadrados no teste do A52).
 
 ---
 
-## PASSO 4. Confirmacao
+## PASSO 4. Parâmetros de cada efeito
+
+Uma pergunta por vez, por efeito. Só o que o efeito precisa:
+
+- **Texto e números exatos** (ex: "R$ 12.000", "faturados em 30 dias"). Número de resultado precisa ser real: se o aluno não tiver, avise que número inventado não vai ao ar.
+- **Momento:** a palavra falada em que o efeito entra (ou o segundo) e quanto tempo fica.
+- **Cor:** a cor da marca em HEX; sem resposta, use as cores do produto ativo.
+- **Lugar na tela:** em cima, no meio ou embaixo. O rosto nunca fica coberto: se o efeito for grande, use a tela dividida (metade de cima com o efeito, metade de baixo com o rosto).
+
+Textos que aparecem na tela são copy: passam pelo Manual da Copy e pela revisora antes de irem para o vídeo (regra "AUTO-REVISÃO OBRIGATÓRIA DE COPY" do CLAUDE.md).
+
+---
+
+## PASSO 5. Confirmação
 
 ```
 Resumo dos efeitos:
 
-Video: [nome] ([duracao]s, [LxA]px)
+Vídeo: [nome] ([duração]s, [LxA])
 Efeitos:
-- [Efeito]: [parametros] → aparece em [X]s por [Y]s
+- [Efeito]: [texto] → entra em "[palavra]" ([X]s) por [Y]s, [lugar]
 ...
 
-Saida: meus-produtos/{ativo}/entregas/videos/[nome]_efeitos.mp4
+Saída: meus-produtos/{ativo}/entregas/videos/[nome]_efeitos.mp4
 
-1. Confirmar e gerar
+1. Confirmar e montar
 2. Ajustar algo
 ```
 
 ---
 
-## PASSO 5. Gerar overlay.html
+## PASSO 6. Montar o projeto
 
-Crie a pasta e o arquivo:
+Anuncie: `🔍 Próximo passo: montar os efeitos sobre o vídeo ({N} efeitos). Tempo estimado: {consultar tempo-estimado.md}.`
 
-```bash
-mkdir -p "meus-produtos/{ativo}/entregas/videos/temp_efeitos"
-```
+1. Crie o projeto em `meus-produtos/{ativo}/entregas/videos/efeitos-{nome}/` (fica guardado para ajustes depois):
+   ```bash
+   HF init "meus-produtos/{ativo}/entregas/videos/efeitos-{nome}" --skip-skills --skill=hyperframes
+   ```
+2. **Prepare o vídeo** em `assets/cam.mp4`, já no tamanho final, a 30 quadros por segundo e com um quadro-chave por segundo (sem isso a HyperFrames demora para achar cada quadro):
+   ```bash
+   ffmpeg -y -i "entrada.mp4" -vf "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920" -r 30 -g 30 -c:v libx264 -crf 18 -c:a aac -b:a 192k "assets/cam.mp4"
+   ```
+   Para tela dividida, gere também o fundo desfocado da metade de cima (`assets/vidro.mp4`): o topo do vídeo, desfocado, com um véu escuro por cima.
+3. **Traga cada bloco** para o projeto:
+   ```bash
+   HF add <bloco> --no-clipboard
+   ```
+4. **Adapte cada bloco:** textos em português com acento, cores do aluno, fundo transparente (o vídeo aparece por trás), tempos presos às palavras. Um efeito por arquivo em `compositions/`.
+5. **Monte o `index.html`:** o vídeo inteiro com som (`data-has-audio="true"`) e, por cima, cada efeito no seu tempo. A raiz tem o tamanho do vídeo (1080x1920) e a duração do vídeo.
 
-Gere `meus-produtos/{ativo}/entregas/videos/temp_efeitos/overlay.html` com:
-
-- `<html>` com `background: transparent`
-- Dimensoes iguais ao video (width/height fixos em px)
-- GSAP via CDN: `https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js`
-- Google Fonts para cada efeito (Montserrat weight 400, 700, 900)
-- Timeline GSAP: `var tl = gsap.timeline({ paused: true }); window._tl = tl;`
-- Cada efeito em seu proprio div, `position:absolute`, comecando com `visibility:hidden`
-
-### Templates GSAP por efeito
-
-**Efeito 1 - Contador:**
-
-```html
-<div id="ef-contador" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;visibility:hidden;">
-  <div id="ef-contador-num" style="font-family:'Montserrat',sans-serif;font-size:160px;font-weight:900;color:COR;text-shadow:4px 4px 20px rgba(0,0,0,0.5);">0</div>
-  <div style="font-family:'Montserrat',sans-serif;font-size:48px;font-weight:400;color:COR;opacity:0.9;">SUFIXO</div>
-</div>
-```
-
-```javascript
-var c1 = { v: 0 };
-tl.set("#ef-contador", { visibility:"visible", autoAlpha:0 }, INICIO);
-tl.to("#ef-contador", { autoAlpha:1, y:-20, duration:0.5, ease:"power3.out" }, INICIO);
-tl.to(c1, { v:VALOR, duration:1.8, ease:"power2.out", onUpdate:function(){ document.getElementById("ef-contador-num").textContent = Math.round(c1.v).toLocaleString("pt-BR"); } }, INICIO+0.3);
-tl.to("#ef-contador", { autoAlpha:0, duration:0.4, ease:"power2.in" }, FIM-0.4);
-```
-
-**Efeito 2 - Stagger de letras:**
-
-```javascript
-var s2texto = "TEXTO AQUI";
-var s2cont = document.getElementById("ef-stagger");
-s2texto.split("").forEach(function(c){ var sp=document.createElement("span"); sp.textContent=c===" "?"\u00A0":c; sp.style.cssText="display:inline-block;font-family:'Montserrat',sans-serif;font-size:TAMANHOpx;font-weight:900;color:COR;text-shadow:3px 3px 12px rgba(0,0,0,0.6);"; s2cont.appendChild(sp); });
-var s2chars = s2cont.querySelectorAll("span");
-tl.set("#ef-stagger", { visibility:"visible" });
-tl.from(s2chars, { y:80, autoAlpha:0, duration:0.5, ease:"power3.out", stagger:{each:0.04,from:"start"} }, INICIO);
-tl.to(s2chars, { y:-30, autoAlpha:0, duration:0.4, ease:"power2.in", stagger:{each:0.03,from:"end"} }, FIM-0.4);
-```
-
-```html
-<div id="ef-stagger" style="position:absolute;top:POSICAO;left:0;right:0;text-align:center;overflow:hidden;visibility:hidden;"></div>
-```
-
-**Efeito 3 - Card de estatistica:**
-
-```html
-<div id="ef-card" style="position:absolute;bottom:180px;left:40px;background:COR_FUNDO;border-radius:20px;padding:32px 40px;min-width:280px;box-shadow:0 20px 60px rgba(0,0,0,0.4);visibility:hidden;">
-  <div style="font-family:'Montserrat',sans-serif;font-size:72px;font-weight:900;color:COR_TEXTO;line-height:1;">NUMERO</div>
-  <div style="font-family:'Montserrat',sans-serif;font-size:28px;font-weight:500;color:COR_TEXTO;opacity:0.85;margin-top:8px;">SUBTITULO</div>
-</div>
-```
-
-```javascript
-tl.set("#ef-card", { visibility:"visible" });
-tl.from("#ef-card", { x:-120, autoAlpha:0, duration:0.6, ease:"back.out(1.4)" }, INICIO);
-tl.to("#ef-card", { x:-120, autoAlpha:0, duration:0.4, ease:"power2.in" }, FIM-0.4);
-```
-
-**Efeito 4 - Barra de porcentagem:**
-
-```html
-<div id="ef-barra" style="position:absolute;bottom:220px;left:60px;right:60px;visibility:hidden;">
-  <div style="font-family:'Montserrat',sans-serif;font-size:32px;font-weight:700;color:white;margin-bottom:12px;text-shadow:2px 2px 8px rgba(0,0,0,0.6);">LABEL</div>
-  <div style="background:rgba(255,255,255,0.25);border-radius:99px;height:24px;overflow:hidden;">
-    <div id="ef-barra-fill" style="background:COR;height:100%;border-radius:99px;width:0%;"></div>
-  </div>
-  <div id="ef-barra-num" style="font-family:'Montserrat',sans-serif;font-size:36px;font-weight:900;color:white;margin-top:8px;text-shadow:2px 2px 8px rgba(0,0,0,0.6);">0%</div>
-</div>
-```
-
-```javascript
-var b4 = { v:0 };
-tl.set("#ef-barra", { visibility:"visible" });
-tl.from("#ef-barra", { y:40, autoAlpha:0, duration:0.5, ease:"power2.out" }, INICIO);
-tl.to(b4, { v:PORCENTAGEM, duration:1.5, ease:"power2.out", onUpdate:function(){ document.getElementById("ef-barra-fill").style.width=b4.v+"%"; document.getElementById("ef-barra-num").textContent=Math.round(b4.v)+"%"; } }, INICIO+0.3);
-tl.to("#ef-barra", { y:40, autoAlpha:0, duration:0.4, ease:"power2.in" }, FIM-0.4);
-```
-
-**Efeito 5 - Lower third sofisticado:**
-
-```html
-<div id="ef-lt" style="position:absolute;bottom:120px;left:0;right:0;visibility:hidden;">
-  <div id="ef-lt-linha" style="height:4px;background:COR_DESTAQUE;width:0;margin-left:60px;margin-bottom:16px;"></div>
-  <div style="padding-left:60px;">
-    <div style="overflow:hidden;"><span id="ef-lt-nome" style="display:block;transform:translateY(100%);font-family:'Montserrat',sans-serif;font-size:52px;font-weight:800;color:COR_TEXTO;text-shadow:2px 2px 10px rgba(0,0,0,0.7);">NOME</span></div>
-    <div style="overflow:hidden;margin-top:4px;"><span id="ef-lt-cargo" style="display:block;transform:translateY(100%);font-family:'Montserrat',sans-serif;font-size:32px;font-weight:400;color:COR_TEXTO;opacity:0.85;text-shadow:2px 2px 8px rgba(0,0,0,0.6);">CARGO</span></div>
-  </div>
-</div>
-```
-
-```javascript
-tl.set("#ef-lt", { visibility:"visible" });
-tl.to("#ef-lt-linha", { width:"40%", duration:0.4, ease:"power2.out" }, INICIO);
-tl.to("#ef-lt-nome", { y:"0%", duration:0.4, ease:"power2.out" }, INICIO+0.2);
-tl.to("#ef-lt-cargo", { y:"0%", duration:0.4, ease:"power2.out" }, INICIO+0.35);
-tl.to("#ef-lt-nome", { y:"-100%", duration:0.3, ease:"power2.in" }, FIM-0.5);
-tl.to("#ef-lt-cargo", { y:"-100%", duration:0.3, ease:"power2.in" }, FIM-0.4);
-tl.to("#ef-lt-linha", { width:0, duration:0.3, ease:"power2.in" }, FIM-0.3);
-```
-
-**Efeito 6 - Selo circular:**
-
-```html
-<div id="ef-selo" style="position:absolute;top:60px;right:60px;width:180px;height:180px;visibility:hidden;">
-  <svg viewBox="0 0 180 180" style="position:absolute;top:0;left:0;width:100%;height:100%;">
-    <circle cx="90" cy="90" r="80" fill="COR_FUNDO" stroke="rgba(255,255,255,0.3)" stroke-width="3"/>
-    <path id="ef-selo-ring" d="M 90 10 A 80 80 0 1 1 89.999 10" fill="none" stroke="COR_DESTAQUE" stroke-width="6" stroke-linecap="round" stroke-dasharray="503" stroke-dashoffset="503"/>
-  </svg>
-  <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
-    <div style="font-family:'Montserrat',sans-serif;font-size:24px;font-weight:900;color:COR_TEXTO;line-height:1.1;">TEXTO_PRINCIPAL</div>
-    <div style="font-family:'Montserrat',sans-serif;font-size:18px;font-weight:500;color:COR_TEXTO;opacity:0.85;margin-top:4px;">TEXTO_SECUNDARIO</div>
-  </div>
-</div>
-```
-
-```javascript
-tl.set("#ef-selo", { visibility:"visible" });
-tl.from("#ef-selo", { scale:0, autoAlpha:0, rotation:-180, duration:0.6, ease:"back.out(1.7)", transformOrigin:"center center" }, INICIO);
-tl.to("#ef-selo-ring", { strokeDashoffset:0, duration:0.8, ease:"power2.out" }, INICIO+0.3);
-tl.to("#ef-selo", { scale:1.06, duration:0.3, yoyo:true, repeat:1, ease:"sine.inOut" }, INICIO+1.0);
-tl.to("#ef-selo", { scale:0, autoAlpha:0, duration:0.3, ease:"power2.in", transformOrigin:"center center" }, FIM-0.3);
-```
-
-**Efeito 7 - Lista animada:**
-
-```html
-<div id="ef-lista" style="position:absolute;top:180px;left:60px;right:60px;visibility:hidden;"></div>
-```
-
-```javascript
-var itens7 = ["ITEM 1","ITEM 2","ITEM 3"];
-var lista7 = document.getElementById("ef-lista");
-itens7.forEach(function(item,i){ var d=document.createElement("div"); d.id="ef-li-"+i; d.style.cssText="display:flex;align-items:center;gap:20px;margin-bottom:28px;"; d.innerHTML='<div style="width:48px;height:48px;background:COR_ICONE;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:24px;font-weight:900;color:white;">ICONE</div><div style="font-family:\'Montserrat\',sans-serif;font-size:40px;font-weight:700;color:COR_TEXTO;text-shadow:2px 2px 8px rgba(0,0,0,0.5);">'+item+'</div>'; lista7.appendChild(d); });
-tl.set("#ef-lista", { visibility:"visible" });
-itens7.forEach(function(_,i){ tl.from("#ef-li-"+i, { x:-100, autoAlpha:0, duration:0.4, ease:"power2.out" }, INICIO+i*0.25); });
-tl.to("#ef-lista", { x:-100, autoAlpha:0, duration:0.4, ease:"power2.in" }, FIM-0.4);
-```
-
-**Efeito 8 - CTA pulsante:**
-
-```html
-<div id="ef-cta" style="position:absolute;bottom:120px;left:0;right:0;text-align:center;visibility:hidden;">
-  <div style="display:inline-block;background:COR_FUNDO;border-radius:99px;padding:24px 60px;">
-    <div style="font-family:'Montserrat',sans-serif;font-size:56px;font-weight:900;color:COR_TEXTO;text-transform:uppercase;letter-spacing:2px;">TEXTO_CTA</div>
-  </div>
-</div>
-```
-
-```javascript
-var ctaInicio8 = DURACAO - SEGUNDOS_ANTES_FIM;
-tl.set("#ef-cta", { visibility:"visible" });
-tl.from("#ef-cta", { y:60, autoAlpha:0, scale:0.8, duration:0.5, ease:"back.out(1.5)" }, ctaInicio8);
-tl.to("#ef-cta", { scale:1.05, duration:0.6, ease:"sine.inOut", yoyo:true, repeat:3 }, ctaInicio8+0.6);
-```
-
-**Efeito 9 - Confetti (seeded PRNG - deterministico):**
-
-```html
-<canvas id="ef-confetti" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
-```
-
-```javascript
-function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return((t^t>>>14)>>>0)/4294967296; }; }
-var rand9 = mulberry32(42);
-var cv9 = document.getElementById("ef-confetti"); cv9.width=LARGURA; cv9.height=ALTURA;
-var ctx9 = cv9.getContext("2d");
-var cores9 = ["#ff4444","#ffcc00","#44ff88","#4488ff","#ff44cc"];
-var pts9 = []; for(var p=0;p<QUANTIDADE;p++){ pts9.push({ x:rand9()*LARGURA, y:-rand9()*200, vx:(rand9()-0.5)*6, vy:rand9()*4+3, cor:cores9[Math.floor(rand9()*cores9.length)], size:rand9()*14+6, rot:rand9()*360, rotV:(rand9()-0.5)*8 }); }
-var cf9ativo=false;
-tl.call(function(){ cf9ativo=true; }, [], INICIO);
-tl.call(function(){ cf9ativo=false; ctx9.clearRect(0,0,LARGURA,ALTURA); }, [], FIM);
-gsap.ticker.add(function(){ if(!cf9ativo)return; ctx9.clearRect(0,0,LARGURA,ALTURA); pts9.forEach(function(p){ p.x+=p.vx; p.y+=p.vy; p.rot+=p.rotV; if(p.y>ALTURA+50){ p.y=-20; p.x=rand9()*LARGURA; } ctx9.save(); ctx9.translate(p.x,p.y); ctx9.rotate(p.rot*Math.PI/180); ctx9.fillStyle=p.cor; ctx9.fillRect(-p.size/2,-p.size/4,p.size,p.size/2); ctx9.restore(); }); });
-```
-
-Substitua QUANTIDADE por: 80 (suave), 150 (media), 250 (intensa).
+Regras da tela vertical:
+- Texto importante longe dos botões do Instagram: nem no alto da tela nem na faixa de baixo, e longe da coluna de botões da direita. A conferência do Passo 7 aponta o que estiver fora.
+- Letra de no mínimo 28 px.
+- O rosto nunca coberto.
 
 ---
 
-## PASSO 6. Executar captura
-
-Verifique se o script existe. Se nao, crie conforme a secao SCRIPT DE CAPTURA abaixo.
+## PASSO 7. Conferir antes de gravar
 
 ```bash
-node .claude/tools/video-efeitos/capture.js \
-  --html "meus-produtos/{ativo}/entregas/videos/temp_efeitos/overlay.html" \
-  --output "meus-produtos/{ativo}/entregas/videos/temp_efeitos/frames" \
-  --duration DURACAO \
-  --fps 30 \
-  --width LARGURA \
-  --height ALTURA
+HF lint
+HF check --json
 ```
 
-Avise antes de rodar: "Capturando TOTAL_FRAMES frames (~SEGUNDOS segundos de processamento). Pode levar alguns minutos em videos longos."
+- **Erro:** corrigir sempre e conferir de novo.
+- **Aviso:** pesar um por um. Aviso que é intenção (ex: a pilha de notificações apagada atrás do cartão principal) pode ficar; diga qual ficou e por quê.
 
-Para videos acima de 60s: sugira `--fps 15` para acelerar sem perda visual perceptivel.
-
----
-
-## PASSO 7. Compositar com FFmpeg
+Depois tire fotos dos momentos-chave e olhe cada uma:
 
 ```bash
-# Converter frames para WebM com canal alpha
-ffmpeg -y -r 30 -f image2 \
-  -i "meus-produtos/{ativo}/entregas/videos/temp_efeitos/frames/frame_%05d.png" \
-  -c:v libvpx-vp9 -pix_fmt yuva420p -auto-alt-ref 0 \
-  "meus-produtos/{ativo}/entregas/videos/temp_efeitos/overlay.webm"
+HF snapshot --at <segundo1>,<segundo2>,<segundo3> --no-end
+```
 
-# Compositar overlay sobre o video original
-ffmpeg -y \
-  -i "video_original.mp4" \
-  -i "meus-produtos/{ativo}/entregas/videos/temp_efeitos/overlay.webm" \
-  -filter_complex "[0:v][1:v]overlay=0:0:shortest=1[out]" \
-  -map "[out]" -map "0:a?" \
-  -c:v libx264 -preset fast -crf 22 -c:a copy \
-  "meus-produtos/{ativo}/entregas/videos/{nome}_efeitos.mp4"
+Mostre as fotos ao aluno e peça a aprovação:
 
-# Limpar frames temporarios
-rm -rf "meus-produtos/{ativo}/entregas/videos/temp_efeitos/frames"
+```
+1. Aprovar e gravar o vídeo
+2. Quero ajustar algo
 ```
 
 ---
 
-## PASSO 8. Entrega
+## PASSO 8. Gravar o vídeo
 
-Informe ao aluno:
+Anuncie: `⏳ Passo 8: gravar o vídeo com os efeitos.`
+
+```bash
+HF render --quality looks -o "meus-produtos/{ativo}/entregas/videos/{nome}_efeitos.mp4"
+```
+
+Nunca sobrescreva o vídeo original. Computador com pouca memória: `--workers 1`.
+
+---
+
+## PASSO 9. Entrega
 
 ```
-Pronto. Video com efeitos salvo em:
-C:\...\meus-produtos\{ativo}\entregas\videos\{nome}_efeitos.mp4
+✅ Concluído: vídeo com efeitos salvo.
+Caminho: {raiz do projeto}\meus-produtos\{ativo}\entregas\videos\{nome}_efeitos.mp4
 
 Efeitos aplicados: [lista]
-Duracao: [X]s
-Tamanho: [X MB]
+Duração: [X]s
 
-Proximo passo sugerido:
-- /video-editar para comprimir para WhatsApp ou adicionar legenda
-- /copy-anuncio para gerar a copy que acompanha esse video
+Próximo passo sugerido:
+- /video-editar para legenda, compressão para WhatsApp ou cortes
+- /copy-anuncio para a copy que acompanha o vídeo
 ```
+
+O projeto fica em `entregas/videos/efeitos-{nome}/`: para mudar um texto ou um tempo depois, edite o arquivo do efeito e grave de novo (Passos 7 e 8).
+
+---
+
+# MODO 2. Vídeo animado do zero
+
+Anúncio de Meta Ads feito de cenas: texto, imagens, prints, gráficos e narração. Sem rosto gravado. Se o aluno quer o próprio rosto falando, o caminho é gravar e usar o MODO 1; se quer avatar, `/video-heygen`.
+
+**Regras fixas:**
+- Formato 9:16 (1080x1920), 30 quadros por segundo.
+- Nunca repetir imagem ou ângulo entre cenas.
+- Começo, meio e fim: o produto é o desfecho natural da história.
+- Duração: até 60 segundos para anúncio de conversão; o gancho resolve nos primeiros 3 segundos.
+
+## PASSO M1. Briefing
+
+Leia o resumo do produto ativo (fluxo do CLAUDE.md) e pergunte só o que faltar, uma pergunta por vez:
+
+1. **Objetivo:**
+   ```
+   1. Conversão (comprar, contratar, se inscrever agora)
+   2. Descoberta (conhecer o produto pela primeira vez)
+   3. Relacionamento (conexão, autoridade, confiança)
+   4. Remarketing (quem já conhece mas não comprou)
+   ```
+2. **Referência:** algum vídeo ou anúncio que funcionou ou inspirou (link, descrição ou arquivo).
+3. **Prova disponível:** depoimento, resultado de cliente, print de mensagem, número real.
+4. **Voz:**
+   ```
+   1. Eu gravo a narração no celular (melhor resultado)
+   2. Voz sintética grátis, feita no computador
+   3. Sem narração (só texto e música)
+   ```
+
+## PASSO M2. Estrutura de cenas
+
+Monte a estrutura pelo objetivo:
+
+- **Conversão:** gancho (resultado surpreendente) → problema → consequência → virada → solução em ação → prova → CTA.
+- **Descoberta:** gancho forte → problema → solução diferente → curiosidade.
+- **Relacionamento:** história → bastidores → valores → sem CTA agressivo.
+- **Remarketing:** começa na solução → objeções → motivo para agir agora → CTA.
+
+Para cada cena: nome, duração em segundos, o que aparece (ângulo único), o texto exato na tela e a emoção. Os textos passam pelo Manual da Copy e pela revisora antes de serem mostrados.
+
+## PASSO M3. Lista de material
+
+```
+📦 MATERIAL DO VÍDEO
+
+IMAGENS:
+  [ ] cena1.jpg. [o que deve mostrar]
+  ...
+PRINTS E VÍDEOS CURTOS:
+  [ ] depoimento.png. [ex: print de WhatsApp de cliente, sem dados pessoais]
+  ...
+LOGO:
+  [ ] logo.png (fundo transparente)
+NARRAÇÃO:
+  [ ] narracao.m4a (se o aluno for gravar)
+```
+
+Mostre real o que é real (telas do produto, logo, prints, fotos do aluno). Gráfico, número e ícone podem ser desenhados. Aguarde o aluno confirmar o material antes de seguir.
+
+## PASSO M4. Aprovação do roteiro
+
+```
+✅ ROTEIRO. [Nome do vídeo]
+Objetivo: [objetivo]
+Duração: [X]s
+Formato: 9:16
+
+CENA 1. [Nome] ([X]s)
+Visual: [descrição, material usado]
+Texto: "[texto exato]"
+Narração: "[fala exata]"
+Emoção: [o que o espectador sente]
+...
+
+1. Aprovar o roteiro
+2. Quero ajustar algo
+```
+
+Só siga depois da aprovação.
+
+## PASSO M5. Narração
+
+- **Voz do aluno:** ele grava a fala inteira do roteiro aprovado e manda o arquivo. Copie para dentro do projeto e use como `<audio>` (a HyperFrames tira o tempo de cada palavra da gravação para prender as cenas e a legenda).
+- **Voz sintética grátis:** `HF tts` com uma voz em português do Brasil (vozes que começam com `p`, ex: `pf_dora`, ou `--lang pt-br`). Mostre a fala ao aluno antes de gerar. Nunca usar voz paga.
+- **Sem narração:** só texto na tela e, se quiser, música do próprio aluno.
+
+## PASSO M6. Montar, conferir e gravar
+
+1. `HF init "meus-produtos/{ativo}/entregas/videos/animado-{nome}" --skip-skills --skill=hyperframes`.
+2. Material em `assets/`. Uma cena por arquivo em `compositions/`; o `index.html` só junta as cenas, a narração e a música.
+3. Antes de desenhar uma cena à mão, procure bloco pronto (`hyperframes:hyperframes-registry`): título, contador, gráfico, transição, legenda.
+4. As cenas entram na palavra da narração que as diz.
+5. Conferência igual ao MODO 1: `HF lint`, `HF check --json`, `HF snapshot --review` e olhar o resultado.
+6. Mostre as fotos ao aluno, peça a aprovação e grave:
+   ```bash
+   HF render --quality looks -o "meus-produtos/{ativo}/entregas/videos/{nome}_animado.mp4"
+   ```
+7. Entrega como no Passo 9, com o caminho completo.
 
 ---
 
 ## REGRAS DE QUALIDADE
 
-- **Nunca use Math.random().** Use o seeded PRNG mulberry32 (seed fixo = resultado deterministico = mesmo overlay toda vez).
-- **Sempre use `visibility:hidden` + `tl.set` nos elementos.** Nunca `display:none`.
-- **Fontes via Google Fonts CDN.** Adicionar `?display=swap` na URL. O capture.js espera `networkidle0` antes de capturar.
-- **Nunca sobrescreva o video original.** Sempre salve com sufixo `_efeitos`.
-- **Para fps 15:** ajuste `--fps 15` no capture.js e `-r 15` no ffmpeg de conversao de frames.
+- **Nada aleatório.** Mesma entrada, mesmo vídeo: nada de `Math.random()` sem semente, relógio ou animação infinita.
+- **Uma emoção por efeito.** Efeito que não ajuda a frase falada sai.
+- **Conferir antes de gravar, sempre:** `check` sem erro e as fotos dos momentos-chave olhadas.
+- **O original nunca é sobrescrito:** a saída sempre tem `_efeitos` ou `_animado` no nome.
+- **Sem dado inventado:** número, depoimento e resultado na tela são reais ou ficam de fora.
 
 ---
 
-## SCRIPT DE CAPTURA
-
-Crie `.claude/tools/video-efeitos/capture.js` se nao existir:
-
-```javascript
-const puppeteer = require('./node_modules/puppeteer');
-const path = require('path');
-const fs = require('fs');
-
-const args = process.argv.slice(2);
-const opts = {};
-for (let i = 0; i < args.length; i += 2) {
-  opts[args[i].replace('--', '')] = args[i + 1];
-}
-
-const htmlPath = path.resolve(opts.html);
-const outputDir = path.resolve(opts.output);
-const duration = parseFloat(opts.duration);
-const fps = parseInt(opts.fps || '30');
-const width = parseInt(opts.width || '1080');
-const height = parseInt(opts.height || '1920');
-const totalFrames = Math.ceil(duration * fps);
-
-fs.mkdirSync(outputDir, { recursive: true });
-
-(async () => {
-  const browser = await puppeteer.launch({
-    headless: 'new',
-    args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-web-security', '--allow-file-access-from-files']
-  });
-  const page = await browser.newPage();
-  await page.setViewport({ width, height, deviceScaleFactor: 1 });
-
-  await page.goto('file://' + htmlPath, { waitUntil: 'networkidle0', timeout: 30000 });
-  await page.evaluate(() => document.fonts.ready);
-
-  console.log('Capturando ' + totalFrames + ' frames...');
-
-  for (let frame = 0; frame < totalFrames; frame++) {
-    const t = frame / fps;
-    await page.evaluate(function(time) {
-      if (window._tl) window._tl.seek(time, false);
-    }, t);
-
-    const framePath = path.join(outputDir, 'frame_' + String(frame).padStart(5, '0') + '.png');
-    await page.screenshot({ path: framePath, omitBackground: true });
-
-    if (frame % 30 === 0) {
-      process.stdout.write('\r[' + Math.round((frame / totalFrames) * 100) + '%] frame ' + frame + '/' + totalFrames);
-    }
-  }
-
-  console.log('\nCaptura concluida.');
-  await browser.close();
-})();
-```
-
----
-
-Inicie pelo **PRE-REQUISITOS**. Verifique FFmpeg, Node.js e Puppeteer antes de pedir o video.
+Comece pelo **PASSO 0**.

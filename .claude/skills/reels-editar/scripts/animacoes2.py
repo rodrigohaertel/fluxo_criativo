@@ -13,6 +13,7 @@
 #                trecho entre eles que acende em dourado e selo com a diferença.
 #
 # Os tempos das marcas chegam em segundos a partir do início do cartão (como no animacoes.py).
+import math
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
@@ -829,7 +830,7 @@ def _tres_frente(fontes, w, h, n, item):
     passo_v = tam_v * 1.1
     y = h / 2 - passo_v * (len(val) - 1) / 2
     for v in val:
-        dr.text((w - 34, y), v, font=fv, fill=VERMELHO, anchor="rm"); y += passo_v
+        dr.text((w - 34, y), v, font=fv, fill=VERDE if item.get("cor") == "verde" else VERMELHO, anchor="rm"); y += passo_v  # RM001: resultado positivo em verde
     # rótulo à esquerda (até duas linhas)
     rot = item.get("rotulo", "").upper().split("|")
     larg_r = w - 34 - larg_v - 30 - (30 + 2 * r + 24)
@@ -924,20 +925,27 @@ def _peca_calendario(fontes, t, c):
 
 
 def _peca_lista(fontes, t, c):
-    """Bilhete pautado: cada linha de texto senta na sua linha da pauta (pedido do Rodrigo em 05/11)."""
-    w, h, P, topo = 310, 470, 50, 70  # passo da pauta e altura da primeira linha
+    """Bilhete pautado: cada linha de texto senta na sua linha da pauta (pedido do Rodrigo em 05/11).
+    A56 (18/11): o bilhete tem só as linhas que os itens usam (sobravam seis linhas vazias) e o rótulo encolhe
+    até caber na largura ("COM O CUSTO REAL:" cortava o "REAL")."""
+    P, topo = 50, 70  # passo da pauta e altura da primeira linha
+    slots = sum(len(i.lstrip("~").split("|")) for i in c.get("itens", [])) or 6
+    w, h = c.get("largura", 310), topo + slots * P + 26
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); dr = ImageDraw.Draw(im)
     dr.rounded_rectangle([0, 0, w - 1, h - 1], radius=14, fill=PAPEL, outline=LINHA_PAPEL, width=3)
-    dr.text((24, 32), c.get("rotulo", "SÓ EU SEI FAZER:"), font=_fonte(fontes, "Montserrat-Black.ttf", 27), fill=VERMELHO, anchor="lm")
+    rot = c.get("rotulo", "SÓ EU SEI FAZER:")
+    dr.text((24, 32), rot, font=_fonte(fontes, "Montserrat-Black.ttf", _cabe(fontes, "Montserrat-Black.ttf", rot, w - 48, 27)),
+            fill=VERMELHO, anchor="lm")
     dr.line([20, 60, w - 20, 60], fill=VERMELHO, width=3)
-    for k in range(1, (h - topo - 20) // P + 1):
+    for k in range(1, slots + 1):
         dr.line([20, topo + k * P, w - 20, topo + k * P], fill=LINHA_PAPEL, width=2)
     f = _fonte(fontes, "Montserrat-ExtraBold.ttf", 28)
     risca = c.get("_marcas", {}).get("some")
     slot = 1
     for k, item in enumerate(c.get("itens", [])):
         t_k = c.get("_itens_t", [0] * 9)[k]
-        linhas = item.upper().split("|")
+        riscado = item.startswith("~")  # A55, 16/11: item com "~" na frente entra e é riscado sozinho ("VOCÊ" na lista do mês)
+        linhas = item.lstrip("~").upper().split("|")
         if t >= t_k:
             a = _ease((t - t_k) / 0.3)
             camada = Image.new("RGBA", (w, h), (0, 0, 0, 0)); dc = ImageDraw.Draw(camada)
@@ -948,6 +956,9 @@ def _peca_lista(fontes, t, c):
                 if risca is not None and t >= risca + 0.25 * k:  # "vai parar": cada item é riscado, um depois do outro
                     p = _ease((t - risca - 0.25 * k) / 0.3)
                     dc.line([22, base - 10, 22 + (dc.textlength(txt, font=f) + 4) * p, base - 10], fill=VERMELHO, width=6)
+                elif riscado and t >= t_k + 0.45:
+                    p = _ease((t - t_k - 0.45) / 0.35)
+                    dc.line([22, base - 10, 22 + (dc.textlength(txt, font=f) + 4) * p, base - 10], fill=VERMELHO, width=6)
             camada.putalpha(camada.getchannel("A").point(lambda v: int(v * a)))
             im.alpha_composite(camada, (int(-20 * (1 - a)), 0))
         slot += len(linhas)
@@ -955,28 +966,350 @@ def _peca_lista(fontes, t, c):
 
 
 def _peca_selo(fontes, t, c):
-    s = 320
+    """Selo dourado. Desde 16/11 (A55) cada linha do detalhe encolhe até caber na corda do círculo de dentro:
+    "DIAGNOSTICADOS" encostava no anel. c["tamanho"] aumenta o selo (padrão 320)."""
+    s = c.get("tamanho", 320)
     im = Image.new("RGBA", (s, s), (0, 0, 0, 0)); dr = ImageDraw.Draw(im)
+    anel = round(s * 0.08)
     dr.ellipse([0, 0, s - 1, s - 1], fill=OURO_ESCURO)
-    dr.ellipse([10, 10, s - 11, s - 11], fill=OURO)
-    dr.ellipse([26, 26, s - 27, s - 27], outline=OURO_CLARO, width=4)
-    dr.text((s / 2, s / 2 - 22), c.get("grande", "14%"), font=_fonte(fontes, "Montserrat-Black.ttf", 104), fill=TINTA, anchor="mm")
-    f = _fonte(fontes, "Montserrat-ExtraBold.ttf", 23)
-    for j, l in enumerate(c.get("detalhe", "DE LUCRO|OPERACIONAL").split("|")):
-        dr.text((s / 2, s / 2 + 52 + 28 * j), l, font=f, fill=TINTA, anchor="mm")
+    dr.ellipse([round(s * 0.03), round(s * 0.03), s - 1 - round(s * 0.03), s - 1 - round(s * 0.03)], fill=OURO)
+    dr.ellipse([anel, anel, s - 1 - anel, s - 1 - anel], outline=OURO_CLARO, width=4)
+    r_in = s / 2 - anel - 12  # raio útil, dentro do anel
+    linhas = c.get("detalhe", "DE LUCRO|OPERACIONAL").split("|")
+    grande = c.get("grande", "14%")
+    yg = s / 2 - (s * 0.08 if linhas else 0)
+    tg = _cabe(fontes, "Montserrat-Black.ttf", grande, r_in * 1.6, round(s * 0.33))
+    dr.text((s / 2, yg), grande, font=_fonte(fontes, "Montserrat-Black.ttf", tg), fill=TINTA, anchor="mm")
+    passo = round(s * 0.085)
+    for j, l in enumerate(linhas):
+        y = s / 2 + s * 0.14 + passo * j
+        dy = abs(y - s / 2) + passo * 0.45  # a parte da letra mais longe do centro
+        corda = 2 * math.sqrt(max(r_in ** 2 - dy ** 2, 0)) - 12
+        tam = _cabe(fontes, "Montserrat-ExtraBold.ttf", l, corda, round(s * 0.072))
+        dr.text((s / 2, y), l, font=_fonte(fontes, "Montserrat-ExtraBold.ttf", tam), fill=TINTA, anchor="mm")
     return im
+
+
+def _peca_duas(fontes, t, c):
+    """Duas colunas lado a lado, acima da cabeça (A55, 16/11): "COZINHEIRO | CONTA FIXA" em verde e
+    "VOCÊ | O QUE SOBRAR" em vermelho, cada uma entrando na palavra falada. Itens "RÓTULO|VALOR";
+    c["cores"] escolhe verde, vermelho ou ouro por coluna. Substitui a lista em duas linhas, que ficava em
+    cima da cortina."""
+    itens = c.get("itens", [])
+    cores = c.get("cores", ["verde", "vermelho"])
+    PAL = {"verde": (VERDE, (214, 240, 222, 255)), "vermelho": (VERMELHO, (255, 222, 216, 255)), "ouro": (OURO_ESCURO, OURO_CLARO)}
+    colw, alt, gap = c.get("coluna", 470), c.get("altura", 170), 20
+    w = colw * len(itens) + gap * (len(itens) - 1)
+    im = Image.new("RGBA", (w, alt), (0, 0, 0, 0))
+    for k, item in enumerate(itens):
+        t_k = c.get("_itens_t", [0] * 9)[k]
+        if t < t_k: continue
+        a = _ease((t - t_k) / 0.3)
+        rot, val = (item.upper().split("|") + [""])[:2]
+        fundo, claro = PAL[cores[k % len(cores)]]
+        col = Image.new("RGBA", (colw, alt), (0, 0, 0, 0)); d = ImageDraw.Draw(col)
+        d.rounded_rectangle([0, 0, colw - 1, alt - 1], radius=26, fill=fundo)
+        d.text((colw / 2, 46), rot, font=_fonte(fontes, "Montserrat-ExtraBold.ttf",
+               _cabe(fontes, "Montserrat-ExtraBold.ttf", rot, colw - 60, 34)), fill=claro, anchor="mm")
+        d.line([colw / 2 - 40, 76, colw / 2 + 40, 76], fill=claro, width=3)
+        d.text((colw / 2, 120), val, font=_fonte(fontes, "Montserrat-Black.ttf",
+               _cabe(fontes, "Montserrat-Black.ttf", val, colw - 50, 58)), fill=BRANCO, anchor="mm")
+        col.putalpha(col.getchannel("A").point(lambda v: int(v * a)))
+        im.alpha_composite(col, (k * (colw + gap), int(24 * (1 - a))))
+    return im
+
+
+def _check(dr, cx, cy, r, cor):
+    """Visto desenhado em traço (a Montserrat não tem o caractere ✓)."""
+    dr.ellipse([cx - r, cy - r, cx + r, cy + r], fill=cor)
+    dr.line([cx - r * 0.45, cy + r * 0.02, cx - r * 0.1, cy + r * 0.38, cx + r * 0.5, cy - r * 0.35],
+            fill=BRANCO, width=max(4, round(r * 0.22)), joint="curve")
+
+
+def _peca_extrato(fontes, t, c):
+    """Extrato do banco (RM003, 18/11): cartão branco com cabeçalho esmeralda e uma linha por item.
+    Itens "RÓTULO|MARCA": marca "ok" desenha o visto verde, "?" mostra o ponto de interrogação em amarelo.
+    Cada item entra na palavra (palavras_itens). Na marca "troca", o "?" vira c["troca_texto"] (JUNTOS) numa
+    pílula verde, com um pequeno pulo. Rótulo com "/" quebra em duas linhas ("MERCADORIA/NA VENDA")."""
+    itens = c.get("itens", [])
+    w, cab, linha = c.get("largura", 380), 74, 112
+    h = cab + linha * len(itens) + 16
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); dr = ImageDraw.Draw(im)
+    dr.rounded_rectangle([0, 0, w - 1, h - 1], radius=26, fill=BRANCO, outline=CINZA_CLARO, width=4)
+    dr.rounded_rectangle([0, 0, w - 1, cab], radius=26, fill=ESMERALDA)
+    dr.rectangle([0, cab - 30, w - 1, cab], fill=ESMERALDA)
+    dr.text((w / 2, cab / 2 + 2), c.get("rotulo", "EXTRATO"), font=_fonte(fontes, "Montserrat-Black.ttf", 36), fill=BRANCO, anchor="mm")
+    troca = c.get("_marcas", {}).get("troca")
+    f_rot = _fonte(fontes, "Montserrat-ExtraBold.ttf", 27)
+    col = w - 78  # centro da coluna da marca
+    for k, item in enumerate(itens):
+        t_k = c.get("_itens_t", [0] * 9)[k] if k < len(c.get("_itens_t", [])) else 0
+        if t < t_k: continue
+        a = _ease((t - t_k) / 0.3)
+        y0 = cab + 8 + k * linha
+        camada = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(camada)
+        if k: d.line([22, y0, w - 22, y0], fill=PALIDO, width=3)
+        rot, marca = (item.split("|") + ["ok"])[:2]
+        rot, marca = rot.upper(), marca.strip().lower()
+        partes = rot.split("/")
+        trocado = marca == "?" and troca is not None and t >= troca
+        f_pil = _fonte(fontes, "Montserrat-Black.ttf", 26)
+        larg_pil = d.textlength(c.get("troca_texto", "JUNTOS"), font=f_pil) + 36
+        larg_rot = (w - 26 - larg_pil - 22 - 26) if trocado else (col - 60)
+        for j, p in enumerate(partes):
+            yy = y0 + linha / 2 + (j - (len(partes) - 1) / 2) * 32
+            tam = _cabe(fontes, "Montserrat-ExtraBold.ttf", p, larg_rot, 27)
+            d.text((26, yy), p, font=_fonte(fontes, "Montserrat-ExtraBold.ttf", tam), fill=TINTA, anchor="lm")
+        cy = y0 + linha / 2
+        if marca == "ok":
+            _check(d, col, cy, 26, VERDE)
+        elif not trocado:
+            d.rounded_rectangle([col - 32, cy - 34, col + 32, cy + 34], radius=16, fill=AMARELO)
+            d.text((col, cy + 2), "?", font=_fonte(fontes, "Montserrat-Black.ttf", 50), fill=TINTA, anchor="mm")
+        else:
+            p = _ease((t - troca) / 0.35)
+            esc = 1 + 0.18 * math.sin(min((t - troca) / 0.35, 1) * math.pi)
+            txt = c.get("troca_texto", "JUNTOS")
+            f = _fonte(fontes, "Montserrat-Black.ttf", round(26 * esc))
+            tw = d.textlength(txt, font=f)
+            cxp = w - 22 - larg_pil / 2
+            pil = Image.new("RGBA", (w, h), (0, 0, 0, 0)); dp = ImageDraw.Draw(pil)
+            dp.rounded_rectangle([cxp - tw / 2 - 18, cy - 28 * esc, cxp + tw / 2 + 18, cy + 28 * esc], radius=18, fill=VERDE)
+            dp.text((cxp, cy + 1), txt, font=f, fill=BRANCO, anchor="mm")
+            pil.putalpha(pil.getchannel("A").point(lambda v: int(v * p)))
+            camada.alpha_composite(pil)
+        camada.putalpha(camada.getchannel("A").point(lambda v: int(v * a)))
+        im.alpha_composite(camada, (int(-20 * (1 - a)), 0))
+    return im
+
+
+def _pessoa(dr, cx, cy, cor, esc=1.0):
+    """Bonequinho de pessoa: cabeça redonda e ombros arredondados."""
+    r = 19 * esc
+    dr.ellipse([cx - r, cy - 52 * esc, cx + r, cy - 52 * esc + 2 * r], fill=cor)
+    dr.rounded_rectangle([cx - 29 * esc, cy - 6 * esc, cx + 29 * esc, cy + 44 * esc], radius=round(24 * esc), fill=cor)
+
+
+def _peca_gente(fontes, t, c):
+    """Régua de gente (A56, 18/11): cartão esmeralda com cinco pessoas brancas que entram uma a uma na primeira
+    palavra; na segunda (palavras_itens[1]) entra a sexta, amarela, com o "+1" em cima, e o rodapé
+    c["detalhe"] aparece. Substitui o selo "+1", que o Rodrigo reprovou por já ter sido usado."""
+    w, h = c.get("largura", 600), 300
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); dr = ImageDraw.Draw(im)
+    dr.rounded_rectangle([0, 0, w - 1, h - 1], radius=28, fill=ESMERALDA)
+    rot = c.get("rotulo", "A CADA 5 COLABORADORES")
+    dr.text((w / 2, 44), rot, font=_fonte(fontes, "Montserrat-ExtraBold.ttf", _cabe(fontes, "Montserrat-ExtraBold.ttf", rot, w - 60, 32)),
+            fill=BRANCO, anchor="mm")
+    its = c.get("_itens_t", [0, 1.2])
+    t0, t1 = its[0], (its[1] if len(its) > 1 else its[0] + 1.2)
+    passo = 84
+    x0 = w / 2 - passo * 2.5
+    cy = 170
+    for k in range(6):
+        tk = t0 + 0.13 * k if k < 5 else t1
+        if t < tk: continue
+        a = _ease((t - tk) / 0.28)
+        camada = Image.new("RGBA", (w, h), (0, 0, 0, 0)); dc = ImageDraw.Draw(camada)
+        _pessoa(dc, x0 + passo * k, cy + 18 * (1 - a), AMARELO if k == 5 else BRANCO)
+        if k == 5:
+            dc.text((x0 + passo * k, cy - 84), "+1", font=_fonte(fontes, "Montserrat-Black.ttf", 40), fill=AMARELO, anchor="mm")
+        camada.putalpha(camada.getchannel("A").point(lambda v: int(v * a)))
+        im.alpha_composite(camada)
+    if t >= t1 + 0.15 and c.get("detalhe"):
+        a = _ease((t - t1 - 0.15) / 0.3)
+        camada = Image.new("RGBA", (w, h), (0, 0, 0, 0)); dc = ImageDraw.Draw(camada)
+        dc.text((w / 2, 262), c["detalhe"], font=_fonte(fontes, "Montserrat-Black.ttf", 34), fill=AMARELO, anchor="mm")
+        camada.putalpha(camada.getchannel("A").point(lambda v: int(v * a)))
+        im.alpha_composite(camada)
+    return im
+
+
+def _peca_dez(fontes, t, c):
+    """Nove em dez (A56, 18/11): cartão branco com dez pessoas em duas filas. Entram cinzas e, uma a uma, nove
+    ficam vermelhas; a décima fica verde. Título c["grande"] em cima e c["detalhe"] ("NÃO SABEM O|CUSTO REAL")
+    embaixo. Substitui o selo dourado, que o Rodrigo achou feio."""
+    w = c.get("largura", 310)
+    h = 372
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); dr = ImageDraw.Draw(im)
+    dr.rounded_rectangle([0, 0, w - 1, h - 1], radius=26, fill=BRANCO, outline=CINZA_CLARO, width=4)
+    tit = c.get("grande", "9 EM CADA 10")
+    dr.text((w / 2, 46), tit, font=_fonte(fontes, "Montserrat-Black.ttf", _cabe(fontes, "Montserrat-Black.ttf", tit, w - 40, 44)),
+            fill=TINTA, anchor="mm")
+    marcados = c.get("marcados", 9)
+    passo = (w - 40) / 5
+    for k in range(10):
+        tk = 0.04 * k
+        if t < tk: continue
+        a = _ease((t - tk) / 0.25)
+        cx = 20 + passo * (k % 5 + 0.5)
+        cy = 150 + 88 * (k // 5)
+        tv = 0.55 + 0.11 * k
+        if k < marcados:
+            cor = VERMELHO if t >= tv else CINZA_CLARO
+        else:
+            cor = VERDE if t >= 0.55 + 0.11 * marcados else CINZA_CLARO
+        camada = Image.new("RGBA", (w, h), (0, 0, 0, 0)); dc = ImageDraw.Draw(camada)
+        _pessoa(dc, cx, cy, cor, esc=0.72)
+        camada.putalpha(camada.getchannel("A").point(lambda v: int(v * a)))
+        im.alpha_composite(camada)
+    linhas = c.get("detalhe", "NÃO SABEM O|CUSTO REAL").split("|")
+    if t >= 0.55 + 0.11 * marcados:
+        a = _ease((t - 0.55 - 0.11 * marcados) / 0.3)
+        camada = Image.new("RGBA", (w, h), (0, 0, 0, 0)); dc = ImageDraw.Draw(camada)
+        for j, l in enumerate(linhas):
+            dc.text((w / 2, 300 + 34 * j), l, font=_fonte(fontes, "Montserrat-Black.ttf",
+                    _cabe(fontes, "Montserrat-Black.ttf", l, w - 40, 30)), fill=VERMELHO, anchor="mm")
+        camada.putalpha(camada.getchannel("A").point(lambda v: int(v * a)))
+        im.alpha_composite(camada)
+    return im
+
+
+def _peca_vagas(fontes, t, c):
+    """Três vagas (A56, 18/11): cartão branco com a faixa esmeralda "3 VAGAS" e três círculos verdes numerados
+    que entram um a um, com o rodapé c["detalhe"] (POR SEMANA). Substitui o calendário de dias riscados,
+    repetido de outras peças."""
+    n = c.get("quantas", 3)
+    w, h = c.get("largura", 420), 310
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); dr = ImageDraw.Draw(im)
+    dr.rounded_rectangle([0, 0, w - 1, h - 1], radius=28, fill=BRANCO, outline=CINZA_CLARO, width=4)
+    dr.rounded_rectangle([0, 0, w - 1, 86], radius=28, fill=ESMERALDA)
+    dr.rectangle([0, 56, w - 1, 86], fill=ESMERALDA)
+    dr.text((w / 2, 45), c.get("grande", "3 VAGAS"), font=_fonte(fontes, "Montserrat-Black.ttf", 50), fill=AMARELO, anchor="mm")
+    passo = min(120, (w - 60) / n); r, cy = min(46, passo * 0.4), 168
+    x0 = w / 2 - passo * (n - 1) / 2
+    for k in range(n):
+        tk = 0.15 + 0.28 * k
+        if t < tk: continue
+        a = _ease((t - tk) / 0.3)
+        esc = 0.6 + 0.4 * a
+        camada = Image.new("RGBA", (w, h), (0, 0, 0, 0)); dc = ImageDraw.Draw(camada)
+        cx = x0 + passo * k
+        dc.ellipse([cx - r * esc, cy - r * esc, cx + r * esc, cy + r * esc], fill=VERDE)
+        dc.text((cx, cy + 2), str(k + 1), font=_fonte(fontes, "Montserrat-Black.ttf", round(52 * esc)), fill=BRANCO, anchor="mm")
+        camada.putalpha(camada.getchannel("A").point(lambda v: int(v * a)))
+        im.alpha_composite(camada)
+    dr.text((w / 2, 262), c.get("detalhe", "POR SEMANA"), font=_fonte(fontes, "Montserrat-ExtraBold.ttf", 32), fill=TINTA, anchor="mm")
+    return im
+
+
+TERRACOTA = (185, 83, 47, 255)
+
+
+def _peca_porta(fontes, t, c):
+    """Papel de porta (R041, 19/11/2026): papel creme pendurado por um cordão num prego, escrito à mão com a
+    Permanent Marker. Entra balançando e assenta. Cada linha aparece como se fosse escrita (da esquerda para a
+    direita), na palavra falada: c["linhas"] é uma lista de grupos, um por item de palavras_itens; cada grupo é
+    "TEXTO|TEXTO" (as linhas do grupo saem uma depois da outra). c["cores"] dá a cor de cada grupo
+    (vermelho, tinta, verde, terracota). c["cheio"]: true mostra tudo escrito desde o início (a volta no CTA).
+    Use com "inclina": 0, porque o balanço já vem daqui."""
+    w = c.get("largura", 300)
+    grupos = [g.split("|") for g in c.get("linhas", ["FECHADO PARA|DESCANSO", "VOLTAMOS DIA|12 DE JANEIRO"])]
+    cores_nome = c.get("cores", ["vermelho", "verde"])
+    paleta = {"vermelho": VERMELHO, "tinta": TINTA, "verde": VERDE, "terracota": TERRACOTA}
+    tam = c.get("tamanho_letra", 40)
+    f = _fonte(fontes, "PermanentMarker-Regular.ttf", tam)
+    alt_linha, sep = round(tam * 1.32), 34
+    n_lin = sum(len(g) for g in grupos)
+    h = 44 + n_lin * alt_linha + sep * (len(grupos) - 1) + 30
+    corda = 70
+    W, H = w + 90, corda + h + 40
+    px, py = W / 2, 14  # o prego: o papel gira em volta dele
+    papel = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dr = ImageDraw.Draw(papel)
+    x0, y0 = (W - w) / 2, corda
+    # cordão do prego até os dois furos do papel
+    dr.line([px, py, x0 + 36, y0 + 22], fill=(120, 96, 60, 255), width=4)
+    dr.line([px, py, x0 + w - 36, y0 + 22], fill=(120, 96, 60, 255), width=4)
+    dr.rounded_rectangle([x0, y0, x0 + w, y0 + h], radius=10, fill=PAPEL, outline=LINHA_PAPEL, width=3)
+    for fx in (x0 + 36, x0 + w - 36):
+        dr.ellipse([fx - 7, y0 + 15, fx + 7, y0 + 29], fill=(150, 130, 95, 255))
+    itens_t = c.get("_itens_t") or [0.0] * len(grupos)
+    y = y0 + 44
+    for g, linhas in enumerate(grupos):
+        cor = paleta.get(cores_nome[g] if g < len(cores_nome) else "tinta", TINTA)
+        t_g = 0.0 if c.get("cheio") else (itens_t[g] if g < len(itens_t) else 0.0)
+        for j, l in enumerate(linhas):
+            fl = _fonte(fontes, "PermanentMarker-Regular.ttf", _cabe(fontes, "PermanentMarker-Regular.ttf", l, w - 36, tam))
+            t_l = t_g + 0.38 * j
+            if c.get("cheio") or t >= t_l:
+                p = 1.0 if c.get("cheio") else _ease_io((t - t_l) / 0.45)  # a caneta escreve em 0,45 s
+                camada = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+                ImageDraw.Draw(camada).text((W / 2, y + alt_linha / 2), l, font=fl, fill=cor, anchor="mm")
+                lw = ImageDraw.Draw(camada).textlength(l, font=fl)
+                corte = int(W / 2 - lw / 2 + (lw + 6) * p)
+                mascara = Image.new("L", (W, H), 0); ImageDraw.Draw(mascara).rectangle([0, 0, corte, H], fill=255)
+                camada.putalpha(Image.composite(camada.getchannel("A"), Image.new("L", (W, H), 0), mascara))
+                papel.alpha_composite(camada)
+            y += alt_linha
+        if g < len(grupos) - 1:
+            yy = y + sep / 2 - 4
+            for xx in range(int(x0 + 30), int(x0 + w - 30), 22):  # risco tracejado entre os grupos
+                dr.line([xx, yy, xx + 11, yy], fill=LINHA_PAPEL, width=3)
+            y += sep
+    # prego por cima do cordão
+    dr.ellipse([px - 9, py - 9, px + 9, py + 9], fill=(90, 90, 90, 255))
+    # balanço amortecido em volta do prego, a partir da entrada
+    ang = c.get("balanco", 7.0) * math.exp(-t * 2.0) * math.sin(t * 6.5)
+    if abs(ang) > 0.05:
+        papel = papel.rotate(ang, resample=Image.BICUBIC, center=(px, py))
+    return papel
+
+
+def _fora_do_rosto(c, cx, cy, peca):
+    """Regra do Rodrigo (20/11/2026): motion nunca vai em cima do rosto. c["_rosto"] = [cx, cy, meia-largura,
+    meia-altura] da cabeça no quadro final (o editar_reel.py preenche, já com o maior zoom). Empurra a peça para
+    o lado livre e, se ela não couber entre a cabeça e a borda, encolhe. Devolve (cx, escala)."""
+    r = c.get("_rosto")
+    if not r: return cx, 1.0
+    rx, ry, rw, rh = r
+    caixa = peca.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox()
+    if not caixa: return cx, 1.0
+    l, t, rr, b = caixa
+    meia_l, meia_a = (rr - l) / 2, (b - t) / 2
+    centro_y = cy - peca.height / 2 + (t + b) / 2
+    if centro_y + meia_a < ry - rh or centro_y - meia_a > ry + rh: return cx, 1.0  # acima ou abaixo da cabeça
+    folga, borda = 24, 12
+    desloc = (l + rr) / 2 - peca.width / 2  # o desenho nem sempre está centrado no PNG
+    if cx >= rx:  # lado direito
+        livre_ini, livre_fim = rx + rw + folga, 1080 - borda
+    else:
+        livre_ini, livre_fim = borda, rx - rw - folga
+    livre = livre_fim - livre_ini
+    esc = min(1.0, livre / (2 * meia_l)) if livre > 0 else 0.5
+    centro = cx + desloc
+    centro = min(max(centro, livre_ini + meia_l * esc), livre_fim - meia_l * esc)
+    return centro - desloc * esc, esc
+
+
+def confere_rosto(pasta, rosto, passo=6):
+    """Conta quantos pixels de motion caem dentro da elipse da cabeça (quadro a quadro, a cada `passo`).
+    Devolve (maior quantidade, tempo do quadro em que aconteceu, em quadros)."""
+    if not rosto: return 0, None
+    rx, ry, rw, rh = rosto
+    elipse = Image.new("L", (1080, 1920), 0)
+    ImageDraw.Draw(elipse).ellipse([rx - rw, ry - rh, rx + rw, ry + rh], fill=255)
+    pior, onde = 0, None
+    for k, arq in enumerate(sorted(Path(pasta).glob("*.png"))):
+        if k % passo: continue
+        a = Image.open(arq).getchannel("A").point(lambda v: 255 if v > 60 else 0)
+        n = sum(Image.composite(a, Image.new("L", a.size, 0), elipse).histogram()[255:])
+        if n > pior: pior, onde = n, k
+    return pior, onde
 
 
 def quadros_lado(pasta, c, marcas, fps, fontes):
     c = dict(c); c["_marcas"] = marcas
     forma = c.get("forma", "selo")
-    desenha = {"calendario": _peca_calendario, "lista": _peca_lista, "selo": _peca_selo}[forma]
-    cx = 185 if c.get("lado", "esquerda") == "esquerda" else 895
+    desenha = {"calendario": _peca_calendario, "lista": _peca_lista, "selo": _peca_selo, "duas": _peca_duas,
+               "extrato": _peca_extrato, "gente": _peca_gente, "vagas": _peca_vagas, "dez": _peca_dez,
+               "porta": _peca_porta}[forma]
+    lado = c.get("lado", "esquerda")
+    larg = desenha(fontes, 99.0, c).width + 60  # largura com a sombra: peça maior não sai pela borda
+    cx = 540 if lado == "centro" else (max(185, larg // 2 + 10) if lado == "esquerda" else min(895, 1080 - larg // 2 - 10))
+    cx = c.get("x", cx)  # R041: posição exata quando a peça tem folga de giro (o papel de porta)
     cy = c.get("y", 640)
-    inclina = c.get("inclina", -3 if c.get("lado", "esquerda") == "esquerda" else 3)
+    inclina = c.get("inclina", 0 if lado == "centro" else (-3 if lado == "esquerda" else 3))
     dura = c["dura"]
-    for q in range(int(round(dura * fps))):
-        t = q / fps
+    def monta(t):
         peca = desenha(fontes, t, c)
         sombra = Image.new("RGBA", (peca.width + 60, peca.height + 60), (0, 0, 0, 0))
         msk = peca.getchannel("A").point(lambda v: int(v * 0.45))
@@ -984,9 +1317,204 @@ def quadros_lado(pasta, c, marcas, fps, fontes):
         sombra = sombra.filter(ImageFilter.GaussianBlur(14))
         sombra.alpha_composite(peca, (30, 30))
         if inclina: sombra = sombra.rotate(inclina, resample=Image.BICUBIC, expand=True)
-        esc = _pop(t, 0.35, 0.12)
+        return sombra
+    cx, encaixe = _fora_do_rosto(c, cx, cy, monta(99.0))  # 20/11: nunca em cima do rosto
+    for q in range(int(round(dura * fps))):
+        t = q / fps
+        sombra = monta(t)
+        esc = _pop(t, 0.35, 0.12) * encaixe
         alfa = 1.0 if t < dura - 0.3 else max((dura - t) / 0.3, 0.0)  # sai em 0,3 s
         im = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
         _colar(im, sombra, cx, cy, max(esc, 0.01), alfa)
         im.save(pasta / f"{q:04d}.png", compress_level=1)
+    return pasta
+
+
+# ----------------------------------------------------------------------------------------------------
+# 8. Palavras na parede (RM003, 18/11/2026, escolhido pelo Rodrigo entre três propostas): etiquetas que
+#    entram na parede em volta da cabeça, cada uma na palavra falada, em tela cheia por cima do vídeo.
+#    c["pecas"]: lista de etiquetas {texto, estilo (branco|amarelo|verde), x, y, ang, tam, ok (visto verde),
+#    entra (índice em palavras_itens, ou o nome de uma marca: "troca", "some"...), anima (pop|cai|slam),
+#    atraso (s depois da entrada), apaga (marca em que fica clara e menor), sai (marca em que some)}.
+# ----------------------------------------------------------------------------------------------------
+_ESTILOS_PAREDE = {"branco": ((255, 255, 255, 244), TINTA), "amarelo": (AMARELO, TINTA), "verde": (VERDE, BRANCO)}
+
+
+def _etiqueta(fontes, txt, estilo, tam, ok=False):
+    fundo, cor = _ESTILOS_PAREDE[estilo]
+    f = _fonte(fontes, "Montserrat-Black.ttf", tam)
+    tw = ImageDraw.Draw(Image.new("RGBA", (1, 1))).textlength(txt, font=f)
+    extra = int(tam * 1.15) if ok else 0
+    w, h = int(tw + 2 * round(tam * .55) + extra), int(tam * 1.75)
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); dr = ImageDraw.Draw(im)
+    dr.rounded_rectangle([0, 0, w - 1, h - 1], radius=round(h * .26), fill=fundo)
+    dr.text((round(tam * .55), h / 2 + 1), txt, font=f, fill=cor, anchor="lm")
+    if ok:
+        r = tam * .42; cx = w - round(tam * .55) - r; cy = h / 2
+        dr.ellipse([cx - r, cy - r, cx + r, cy + r], fill=VERDE)
+        dr.line([cx - r * .45, cy + r * .02, cx - r * .1, cy + r * .38, cx + r * .5, cy - r * .35], fill=BRANCO,
+                width=max(4, round(r * .24)), joint="curve")
+    return im
+
+
+def quadros_parede(pasta, c, marcas, fps, fontes):
+    itens_t = c.get("_itens_t", [])
+    def momento(v, padrao=None):
+        if v is None: return padrao
+        if isinstance(v, int): return itens_t[v] if v < len(itens_t) else 0.0
+        if isinstance(v, (float,)): return v
+        return marcas.get(v, padrao)
+    pecas = []
+    for p in c.get("pecas", []):
+        base = _etiqueta(fontes, p["texto"], p.get("estilo", "branco"), p.get("tam", 54), p.get("ok", False))
+        if p.get("ang"): base = base.rotate(p["ang"], resample=Image.BICUBIC, expand=True)
+        sombra = Image.new("RGBA", (base.width + 70, base.height + 70), (0, 0, 0, 0))
+        sombra.paste((0, 0, 0, 255), (35, 47), base.getchannel("A").point(lambda v: int(v * .42)))
+        sombra = sombra.filter(ImageFilter.GaussianBlur(14)); sombra.alpha_composite(base, (35, 35))
+        t0 = momento(p.get("entra", 0), 0.0) + p.get("atraso", 0.0)
+        pecas.append((p, sombra, t0, momento(p.get("apaga")), momento(p.get("sai"))))
+    dura = c["dura"]
+    for q in range(int(round(dura * fps))):
+        t = q / fps
+        im = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
+        for p, peca, t0, t_apaga, t_sai in pecas:
+            if t < t0: continue
+            u = t - t0
+            anima = p.get("anima", "pop")
+            x, y = p["x"], p["y"]
+            if anima == "cai":  # cai de cima e assenta com um quique curto
+                dur = 0.45
+                if u < dur:
+                    k = u / dur
+                    y = y - 170 * (1 - k) ** 2 + (14 * math.sin(k * math.pi) if k > .6 else 0)
+                esc, alfa = 1.0, min(u / 0.15, 1.0)
+            elif anima == "slam":  # entra grande e bate no lugar
+                k = min(u / 0.28, 1.0)
+                esc, alfa = 1.0 + 0.55 * (1 - _ease(k)), min(u / 0.12, 1.0)
+            else:
+                esc, alfa = max(_pop(u, 0.32, 0.12), 0.01), min(u / 0.15, 1.0)
+            if t_apaga is not None and t >= t_apaga:
+                k = _ease(min((t - t_apaga) / 0.3, 1.0))
+                esc *= 1 - 0.15 * k; alfa *= 1 - 0.5 * k
+            if t_sai is not None and t >= t_sai:
+                k = min((t - t_sai) / 0.22, 1.0)
+                esc *= 1 - 0.25 * k; alfa *= 1 - k
+            if t > dura - 0.3: alfa *= max((dura - t) / 0.3, 0.0)
+            if alfa <= 0: continue
+            _colar(im, peca, x, y, esc, alfa)
+        im.save(pasta / f"{q:04d}.png", compress_level=1)
+    return pasta
+
+
+# ----------------------------------------------------------------------------------------------------
+# 9. Semanas que enchem (R041, 19/11/2026): cartão da tela dividida (1000 × 580) com quatro colunas,
+#    SEMANA 1 a SEMANA 4, que enchem de verde uma depois da outra (dinheiro guardado em quatro pedaços).
+#    Marcas: "preenche" (palavra em que a última coluna termina de encher; padrão 2,4 s) e "selo" (palavra
+#    em que o carimbo bate por cima das quatro). c["rotulo"] (padrão DEZEMBRO), c["carimbo"] (padrão PAGO),
+#    c["colunas"] (padrão 4) e c["prefixo_coluna"] (padrão SEMANA).
+# ----------------------------------------------------------------------------------------------------
+def quadros_semanas(pasta, c, marcas, fps, fontes):
+    n = c.get("colunas", 4)
+    fim_enche = marcas.get("preenche", 2.4)
+    t_selo = marcas.get("selo")
+    f_col = _fonte(fontes, "Montserrat-ExtraBold.ttf", 28)
+    f_car = _fonte(fontes, "Montserrat-Black.ttf", 150)
+    larg, vao = 180, 40
+    xa = 500 - (n * larg + (n - 1) * vao) / 2
+    topo, base = 116, 440
+    carimbo = c.get("carimbo", "PAGO")
+    med = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
+    cw = int(med.textlength(carimbo, font=f_car)) + 110
+    selo = Image.new("RGBA", (cw, 220), (0, 0, 0, 0)); ds = ImageDraw.Draw(selo)
+    ds.rounded_rectangle([6, 6, cw - 6, 214], radius=24, outline=TERRACOTA, width=14, fill=(255, 250, 240, 250))
+    ds.text((cw / 2, 112), carimbo, font=f_car, fill=TERRACOTA, anchor="mm")
+    selo = selo.rotate(-8, resample=Image.BICUBIC, expand=True)
+    for q in range(int(round(c["dura"] * fps))):
+        t = q / fps
+        im = Image.new("RGBA", (1000, 580), (0, 0, 0, 0)); dr = ImageDraw.Draw(im)
+        _base(dr, fontes, c.get("rotulo", "DEZEMBRO"))
+        for k in range(n):
+            x = xa + k * (larg + vao)
+            ini, fim = fim_enche * k / n, fim_enche * (k + 1) / n
+            p = _ease_io((t - ini) / max(fim - ini, 0.01))
+            dr.rounded_rectangle([x, topo, x + larg, base], radius=22, fill=PALIDO, outline=CINZA_CLARO, width=5)
+            if p > 0:
+                ytopo = base - (base - topo) * p
+                camada = Image.new("RGBA", (1000, 580), (0, 0, 0, 0)); dc = ImageDraw.Draw(camada)
+                dc.rounded_rectangle([x, topo, x + larg, base], radius=22, fill=VERDE)
+                mascara = Image.new("L", (1000, 580), 0); ImageDraw.Draw(mascara).rectangle([0, ytopo, 1000, 580], fill=255)
+                camada.putalpha(Image.composite(camada.getchannel("A"), Image.new("L", (1000, 580), 0), mascara))
+                im.alpha_composite(camada)
+            if p >= 1:
+                a = _ease((t - fim) / 0.25)
+                camada = Image.new("RGBA", (1000, 580), (0, 0, 0, 0)); dc = ImageDraw.Draw(camada)
+                r = 34 * (0.6 + 0.4 * a)
+                dc.ellipse([x + larg / 2 - r, (topo + base) / 2 - r, x + larg / 2 + r, (topo + base) / 2 + r], fill=BRANCO)
+                cx, cy = x + larg / 2, (topo + base) / 2
+                dc.line([cx - r * 0.45, cy + r * 0.02, cx - r * 0.1, cy + r * 0.38, cx + r * 0.5, cy - r * 0.35],
+                        fill=VERDE, width=max(4, round(r * 0.22)), joint="curve")
+                camada.putalpha(camada.getchannel("A").point(lambda v: int(v * a)))
+                im.alpha_composite(camada)
+            dr.text((x + larg / 2, base + 46), f'{c.get("prefixo_coluna", "SEMANA")} {k + 1}', font=f_col,
+                    fill=VERDE if p >= 1 else CINZA, anchor="mm")
+        if t_selo is not None and t >= t_selo:
+            u = t - t_selo
+            k = min(u / 0.28, 1.0)
+            _colar(im, selo, 500, 290, 1.0 + 0.6 * (1 - _ease(k)), min(u / 0.12, 1.0))
+        im = _entrada(im, t)
+        im.save(pasta / f"{q:04d}.png", compress_level=1)
+    return pasta
+
+
+# ----------------------------------------------------------------------------------------------------
+# 10. Barras por mês (A59, 30/11/2026): cartão da tela dividida (1000 × 580) com uma barra por item, que
+#     sobem uma depois da outra, e uma linha de referência fixa. Nada pisca nem pulsa.
+#     Marcas: "preenche" (palavra em que a última barra termina de subir; padrão 1,8 s) e "destaque"
+#     (palavra em que a última barra muda para terracota). c["itens"] = ["MAI|39", ...], c["linha"]
+#     (valor da linha; padrão 50), c["linha_texto"], c["rotulo"] e c["credito"] (lista com até duas linhas).
+# ----------------------------------------------------------------------------------------------------
+def quadros_meses(pasta, c, marcas, fps, fontes):
+    itens = [(a, float(b)) for a, b in (i.split("|") for i in c["itens"])]
+    n, ref = len(itens), float(c.get("linha", 50))
+    ini, fim = 0.25, max(marcas.get("preenche", 1.8), 0.6)
+    t_luz = marcas.get("destaque")
+    y_ref, base, vao = 160, 408, 26
+    larg = min(120, (850 - (n - 1) * vao) / n)
+    xa = 500 - (n * larg + (n - 1) * vao) / 2
+    escala = (base - y_ref) / ref
+    mont = "Montserrat-ExtraBold.ttf"
+    f_num, f_mes, f_ref = _fonte(fontes, "Montserrat-Black.ttf", 62), _fonte(fontes, mont, 32), _fonte(fontes, mont, 25)
+    rot = c.get("rotulo", "").upper()  # a largura conta também o espaço entre as letras, para o título não sair do cartão
+    f_rot = _fonte(fontes, mont, _cabe(fontes, mont, rot, 870 - 2 * max(len(rot) - 1, 0), 34))
+    cred = c.get("credito") or []
+    cred = [cred] if isinstance(cred, str) else cred
+    f_cred = [_fonte(fontes, "Montserrat-Bold.ttf", _cabe(fontes, "Montserrat-Bold.ttf", x, 880, 25)) for x in cred]
+    for q in range(int(round(c["dura"] * fps))):
+        t = q / fps
+        im = Image.new("RGBA", (1000, 580), (0, 0, 0, 0)); dr = ImageDraw.Draw(im)
+        _base(dr, fontes, "")
+        if rot: _espacado(dr, 500, 62, rot, f_rot, 2, VERDE)
+        for k, (nome, valor) in enumerate(itens):
+            x = xa + k * (larg + vao)
+            passo = (fim - ini) / n
+            p = _ease_io((t - ini - k * passo) / max(passo, 0.01))
+            luz = _ease((t - t_luz) / 0.3) if k == n - 1 and t_luz is not None and t >= t_luz else 0.0
+            cor = tuple(int(round(a + (b - a) * luz)) for a, b in zip(VERDE, TERRACOTA))
+            alt = valor * escala * p
+            if alt > 2:
+                dr.rounded_rectangle([x, base - alt, x + larg, base], radius=min(14, alt / 2), fill=cor)
+            a_num = min(max((p - 0.6) / 0.4, 0.0), 1.0)
+            if a_num > 0:
+                _texto_escalado(im, x + larg / 2, base - valor * escala + 52, f"{valor:g}".replace(".", ","),
+                                f_num, BRANCO, 1.0, int(255 * a_num))
+            dr.text((x + larg / 2, base + 26), nome, font=f_mes, fill=cor if luz else TINTA, anchor="mm")
+        xi, xf = xa - 16, xa + n * larg + (n - 1) * vao + 16
+        px = xi
+        while px < xf:
+            dr.line([px, y_ref, min(px + 18, xf), y_ref], fill=TINTA, width=5); px += 31
+        if c.get("linha_texto"):
+            dr.text((xf, y_ref - 22), c["linha_texto"], font=f_ref, fill=TINTA, anchor="rm")
+        for k, x in enumerate(cred[:2]):
+            dr.text((500, 486 + k * 31), x, font=f_cred[k], fill=CINZA, anchor="mm")
+        _entrada(im, t).save(pasta / f"{q:04d}.png", compress_level=1)
     return pasta

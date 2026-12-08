@@ -469,14 +469,14 @@ footer{margin-top:var(--sp-700);padding-top:var(--sp-400);border-top:1px solid v
       <div class="tool-icon green">N</div>
       <div class="tool-title">
         <h3>Node.js</h3>
-        <div class="sub">Ambiente técnico que permite rodar scripts de vídeo, automações e algumas integrações do workshop. O Claude Code desktop já vem com tudo que precisa, mas o Node libera funcionalidades extras como geração de vídeo com Remotion.</div>
+        <div class="sub">Ambiente técnico que permite rodar scripts de vídeo, automações e algumas integrações do workshop. O Claude Code desktop já vem com tudo que precisa, mas o Node libera funcionalidades extras como efeitos e vídeo animado com a HyperFrames.</div>
       </div>
       <label class="checkbox-big" data-item="node"><input type="checkbox"><span class="check-box"></span>Feito</label>
     </div>
     <div class="tool-meta">
       <div class="meta"><div class="meta-label">Status</div><div class="meta-value"><span class="tag tag-freemium">Recomendada</span></div></div>
       <div class="meta"><div class="meta-label">Custo</div><div class="meta-value ok">Gratuito</div></div>
-      <div class="meta"><div class="meta-label">Usada por</div><div class="meta-value">/video-remotion, scripts avançados</div></div>
+      <div class="meta"><div class="meta-label">Usada por</div><div class="meta-value">/video-efeitos, scripts avançados</div></div>
     </div>
     <div class="tool-section">
       <h4><i class="ph ph-download-simple"></i>Passo a passo</h4>

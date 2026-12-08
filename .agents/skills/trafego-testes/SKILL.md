@@ -37,7 +37,7 @@ Toda escrita segue a seção "GATE EM CAMADA DE CHAT ANTES DE OPERAÇÕES DE ESC
 | Criar campanha, conjunto e anúncio do teste | `ads_create_campaign` / `ads_create_ad_set` / `ads_create_ad` | `POST /act_<id>/campaigns`, `/adsets`, `/ads` |
 | Aplicar a variação na cópia | `ads_update_entity` (ver limite da segmentação abaixo) | `POST /<id>` |
 | Subir imagem de arquivo | URL pública no criativo (`ads_create_creative` com `image_url`) ou passo manual guiado (biblioteca de mídia do Gerenciador) | `POST /act_<id>/adimages` |
-| Subir vídeo novo | passo manual guiado (biblioteca de mídia do Gerenciador) e depois `ads_get_ad_videos` | `POST https://graph-video.facebook.com/v25.0/act_<id>/advideos` |
+| Subir vídeo novo | envio de mídia da lacuna L1 da `trafego-conexao` e depois `ads_get_ad_videos` | `POST https://graph-video.facebook.com/v25.0/act_<id>/advideos` |
 | Teste A/B oficial da Meta (opcional) | `ads_experiment_check_eligibility`, `ads_experiment_abtest_create_test` | Gerenciador → Testes A/B (passo manual guiado) |
 | Ativar entidades depois de revisar | `ads_update_entity` ou `ads_activate_entity` | `POST /<id>` com `status` |
 
@@ -56,7 +56,7 @@ Toda escrita segue a seção "GATE EM CAMADA DE CHAT ANTES DE OPERAÇÕES DE ESC
    - **Faz:** criar campanha, conjunto e anúncio; copiar conjunto e anúncio de um existente (`source_*_id`); aplicar mudanças com `ads_update_entity`; listar imagens e vídeos da biblioteca; ler métricas; teste A/B oficial.
    - **Não lê a segmentação do conjunto:** `ads_get_ad_entities` não devolve `targeting`, `age_min`, `age_max` nem `promoted_object` (responde `Unsupported field(s)`). Por isso o "ler e recriar" da seção "Lições de campo" da `ab-generico.md` só funciona no App. No MCP: copiar pelo `source_*_id` e, se falhar, duplicação guiada no Gerenciador (o aluno duplica, a skill confere).
    - **Mudar a segmentação de uma cópia pelo MCP** (idade, público, posicionamento): só pelo `ads_update_entity` se o schema aceitar mudar o campo sozinho, sem reenviar a segmentação inteira (que o conector não lê). Se exigir a segmentação completa, a mudança vai pelo Gerenciador, com passo a passo.
-   - **Subir vídeo novo:** não existe no MCP. Passo manual guiado (biblioteca de mídia do Gerenciador) e depois a skill usa o vídeo pela `ads_get_ad_videos`.
+   - **Subir vídeo novo (e imagem do computador):** desde 20/11/2026, pelo envio de mídia da lacuna L1 da `trafego-conexao` (envio direto pela skill; se a Meta ainda não liberou, janela do conector com `ads_creative_upload_media` `LOCAL_FILE`; Gerenciador só como última reserva). Depois a skill usa o vídeo pela `ads_get_ad_videos` (até `ready`).
    - **Buscar interesse por nome:** não existe no MCP. No A/B de audiência, preferir públicos e semelhantes que já existem, ou as bases salvas pela `/trafego-publicos`. Para interesse específico, passo manual guiado (ver `trafego-publicos/sub-skills/bases-niveis.md`).
 4. **Herança por delegação:** a `campanha-remarketing` delega a `/trafego-publicos` e a `/trafego-criar-campanha` e herda o Passo 0 e o roteamento delas. Não duplica lógica nem chama `curl` por conta própria.
 
@@ -116,7 +116,7 @@ A `ab-generico.md` tem a tabela de cada `dimensao`: nível (anúncio, conjunto, 
 - "Aumenta o orçamento dos 3 melhores" → **`/trafego-escalar`** (escala, não é teste)
 - "Cria uma campanha do zero" → **`/trafego-criar-campanha`**
 - "Cria só o público de remarketing, sem campanha" → **`/trafego-publicos`**
-- "Escreve os anúncios do teste" → **`/copy-anuncio`**, **`/criativo-estatico`**, **`/mandala-de-anuncios`** (vídeo: **`/video-heygen`**, **`/video-remotion`**, **`/video-editar`**)
+- "Escreve os anúncios do teste" → **`/copy-anuncio`**, **`/criativo-estatico`**, **`/mandala-de-anuncios`** (vídeo: **`/video-heygen`**, **`/video-efeitos`**, **`/video-editar`**)
 
 ---
 

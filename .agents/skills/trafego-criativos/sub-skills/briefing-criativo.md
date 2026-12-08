@@ -35,7 +35,7 @@ Se rodado isoladamente (fora da completa), buscar as métricas mínimas para ger
 | Ganchos de um tipo específico da Mandala (12 ideias para escolher) | `/mandala-de-anuncios` |
 | Peça em imagem (estático, feed ou stories) | `/criativo-estatico` |
 | Vídeo novo com avatar | `/video-heygen` |
-| Vídeo novo para Meta Ads (animado) | `/video-remotion` |
+| Vídeo novo para Meta Ads (animado) | `/video-efeitos` |
 | Reaproveitar um vídeo que já existe (trocar só o gancho, cortar o meio, novo CTA no fim) | `/video-editar` |
 | Rodar o A/B da peça nova contra a atual | `/trafego-testes` |
 
@@ -112,7 +112,7 @@ Critério de sucesso: Hold Rate > 40% com 3.000+ p25 em 5 dias
 Critério de morte: Hold Rate < 25% com 3.000+ p25
 Dados mínimos: 5 dias, 3.000 visualizações p25
 
-Produção: /video-editar (reeditar o meio), /video-remotion ou
+Produção: /video-editar (reeditar o meio), /video-efeitos ou
 /video-heygen (nova versão); roteiro: /copy-anuncio
 Teste: /trafego-testes (A/B de criativo)
 ```
@@ -238,6 +238,6 @@ briefing_criativo:
       criterio_sucesso: "<condição>"
       criterio_morte: "<condição>"
       dados_minimos: "<tempo + volume>"
-      producao: "/copy-anuncio | /mandala-de-anuncios | /criativo-estatico | /video-heygen | /video-remotion | /video-editar"
+      producao: "/copy-anuncio | /mandala-de-anuncios | /criativo-estatico | /video-heygen | /video-efeitos | /video-editar"
       teste: "/trafego-testes"
 ```

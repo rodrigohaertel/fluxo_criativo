@@ -1,5 +1,7 @@
 # O conselho da peça
 
+> **Desde 26/11/2026, o conselho vale só para o anúncio e o remarketing.** O Reel e o carrossel saíram dele e seguem a criação em conversa (SKILL.md e `inegociaveis-da-linha.md`), porque as peças da linha que passaram pelo conselho ficaram mais caras por seguidor e o carrossel não teve comentário.
+
 > **Versão 5 na linha editorial, de 23/11/2026** (Reel e carrossel; o anúncio e o remarketing seguem a versão 4). Nasceu da mega análise da linha (`meus-produtos/linha-editorial/trafego/analise/mega-analise-linha-editorial-2026-11-23.html`) e do pedido do Rodrigo: "o roteiro e o conselho estão piorando a qualidade dos Reels"; "esquecer os trending tópicos e focar nas Urgências Ocultas e nos desejos dos donos, usando principalmente as gravações das Sessões Estratégicas e das mentorias". O que a análise mostrou: os seis Reels que fazem seguidor mais barato (R027 a R$ 0,30, R031, R028, R037, R016 e R013 a R$ 0,72) nasceram antes do conselho; os que passaram por ele ficaram no fim (R039 a R$ 1,86; R040 a R$ 1,15, em andamento), e o tempo do brief à aprovação foi de 160 a 1.208 minutos, contra a meta de 90. Três causas dentro do próprio conselho:
 > 1. **O modelo estava errado.** A fala de referência era o R009, que abre com "Se você tem restaurante" (proibido desde 24/09), e as "parecidas" que o `conselho.py falas` entregava eram o R039 e o R038, os piores de novembro. O R027, o R028 e o R031 nem apareciam (não tinham o bloco `versao-publicada`).
 > 2. **A base vinha sem ordem de fonte**, e a escrita "a partir da fala de um dono" virou abertura com citação ("um dono me disse", R034 e R039), o padrão mais caro do ranking.
@@ -109,6 +111,8 @@ Chamados pela ferramenta de agentes, `subagent_type` padrão, os dois na mesma m
 | **O dono leigo cego** | Só a fala, como seria ouvida, e o prompt fixo da seção 8. Nada sobre o tema, a fonte, o público ou o Rodrigo | A recontagem com as palavras dele (o que aconteceu, com quem, o que o Rodrigo pediu) e toda frase em que pensou "como assim?" ou "qual?". Errou o fato, precisou adivinhar o mecanismo ou trouxe um "como assim?": reprova |
 | **O guardião do método** | A fala inteira, a lista "conferir" do script, a lista de julgamento da seção 5, `regras-do-anuncio.md` ou `regras-da-linha.md`, `regras-do-revisor.md` do produto, as três falas de `conselho.py falas` e o índice de memórias do Rodrigo | Cada frase conferida: causa certa, terminologia, número com origem, fato da operação, o "qual?", uma promessa só, frase que se liga à anterior, frase que não soa como ele. A frase corrigida e **liberada** ou **não liberada** |
 
+**No Reel e no carrossel, desde 28/11/2026, o dono leigo roda sozinho e no fim:** depois de o Rodrigo aprovar o texto, sem guardião, sem árbitro e sem volta, como diz "O dono leigo no fim" na `SKILL.md`. Esta seção e as seções 7 e 9 seguem valendo para o anúncio e o remarketing.
+
 **No Reel (versão 5, 23/11/2026), o guardião não é chamado à parte:** a lista dele (a desta tabela e a da seção 5) vai para o árbitro, que decide numa passada só. Carrossel, anúncio e remarketing seguem com os dois avaliadores.
 
 O painel de donos simulados (`meus-produtos/dono-14/entregas/criativos/conselho-donos-reais.md`) não entra mais na peça. Fica como consulta da rodada 0 quando o Rodrigo pedir.
@@ -154,6 +158,8 @@ O guardião e o árbitro começam por: "Você avalia {um anúncio em vídeo | um
 
 **O dono leigo cego (fixo, sem nada além da fala):**
 > Você é dono de restaurante (no Reel com a dona no centro: "Você é dona de restaurante") e terminou o ensino médio. Está rolando o Instagram e vai ouvir a fala abaixo uma vez só, sem voltar. Conte com as suas palavras, em até cinco frases: o que aconteceu, com quem, e o que a pessoa do vídeo pediu para você fazer. Depois, liste toda frase em que você pensou "como assim?" ou "qual?". Não tente adivinhar o que o autor quis dizer: diga só o que você entendeu. Responda em português do Brasil.
+
+No carrossel, a mesma pergunta com a leitura no lugar da escuta: "Está rolando o Instagram e vai passar as lâminas abaixo uma vez só, na ordem, sem voltar. Cada lâmina traz o texto e, entre colchetes, o que a foto mostra." Depois da lista do "como assim?", mais uma linha: "Diga também se alguma foto pareceu contar outra história que não a do texto."
 
 **O guardião:** a lista de arquivos para ler (seção 6), a lista "conferir" do script e os seis testes (o "qual?", língua do dono, soa como ele, método e verdade, uma promessa só, fio).
 
@@ -202,7 +208,7 @@ O script não deixa a peça passar para `programada` sem `hipotese.texto`.
 | Trilha | Métrica principal (`hipotese.metrica`) | Como se escreve o alvo |
 |---|---|---|
 | Reel | `custo_por_seguidor` (turbinado), com comentários e salvamentos ao lado | "abaixo de R$ 0,60 porque abre com a esposa no caixa e deixa a decisão com ele, como o R027 (R$ 0,30)" |
-| Carrossel | `salvamentos` e `compartilhamentos` por post, pela tela de insights do post (o zero do relatório diário é real: conferido em 18/11 no C012, C013 e C014; os salvamentos da semana vêm dos Reels e dos anúncios) | "8 ou mais salvamentos porque traz a conta pronta para usar" |
+| Carrossel | `comentarios` por post (desde 26/11/2026, `regras-da-linha.md` seção 16), somando o orgânico (tela de insights do post) e o pago da leva da base (campanha de relacionamento, conjunto de carrosséis); curtidas por mil alcançados, compartilhamentos e salvamentos ao lado. Até 25/11 a métrica era salvamento, e deu zero do C010 ao C019 | "3 ou mais comentários porque a capa traz a fala de um dono e o fim pergunta como é no restaurante dele" |
 | Anúncio | `cpl_perfil` e `cadastros_perfil` em 7 dias de teste, depois Sessão e venda pelo banco | "CPL de perfil até R$ 170 com 5 ou mais cadastros de perfil" |
 | Remarketing | `sessoes` marcadas por quem estava no público | "uma Sessão por semana no conjunto A" |
 

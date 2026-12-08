@@ -133,7 +133,7 @@ Aplicar as réguas e regras do produto carregadas no Passo 0 (palavras proibidas
 | 9 | CTA da fase, uma ação, ligado à dor | Pela tabela de fases, dentro do teto de promessa, repetindo a tensão |
 | 10 | Dentro do tempo | Vídeo: até o teto, 1; até 10% acima, 0,5; acima, 0. Estático: legenda até 2.200 caracteres e headline até 40 |
 
-Faixas: **9 ou mais, grava ou publica como está. 8 a 8,9, grava ajustando o ponto mais fraco. Abaixo de 8, reescreve.** Cada linha da nota leva o "por quê" em uma frase. A nota mede a peça antes de ir ao ar; quem julga de verdade é a métrica depois (CTR, custo por lead, venda).
+Faixas: **9 ou mais, grava ou publica como está. 8 a 8,9, grava ajustando o ponto mais fraco. Abaixo de 8, reescreve.** Quando a régua do produto tiver faixa própria, ela vence (no Dono 14%, abaixo de 9 reescreve). Cada linha da nota leva o "por quê" em uma frase. A nota mede a peça antes de ir ao ar; quem julga de verdade é a métrica depois (CTR, custo por lead, venda).
 
 ---
 

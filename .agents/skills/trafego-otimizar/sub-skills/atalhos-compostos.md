@@ -64,7 +64,7 @@ Atalhos que orquestram múltiplas skills em uma única operação. Pensados para
    e dos Decorados do resumo do produto
 3. /copy-anuncio escreve a copy dos 3 ângulos
 4. /criativo-estatico gera a imagem de cada um
-   (vídeo: /video-heygen, /video-remotion ou /video-editar)
+   (vídeo: /video-heygen, /video-efeitos ou /video-editar)
 5. /trafego-testes opção [1] cria A/B com 1 dos 3 novos vs criativo atual
 6. Sinaliza para pausar o criativo atual após D+7 se ele perder
 ```

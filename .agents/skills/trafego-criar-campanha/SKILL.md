@@ -34,7 +34,7 @@ Esta skill executa operações que **modificam estado** na conta Meta Ads. Antes
 | Criar criativo | `ads_create_creative` | POST /act_<id>/adcreatives |
 | Criar anúncio | `ads_create_ad` | POST /act_<id>/ads |
 | Subir imagem (arquivo local) | lacuna L5: Biblioteca de mídia (padrão) ou token só de mídia (reserva), Fase 7.1; imagem por URL entra direto no criativo | POST /act_<id>/adimages |
-| Subir vídeo novo | lacuna L1: passo manual guiado, depois usa o vídeo da biblioteca | POST graph-video /act_<id>/advideos |
+| Subir vídeo novo | lacuna L1: envio de mídia pelo conector (direto ou janela de envio), depois usa o vídeo da biblioteca | POST graph-video /act_<id>/advideos |
 | Ativar campanha (com os conjuntos e anúncios dela, seção 7.6) | `ads_activate_entity` ou `ads_update_entity` | POST /<id> status=ACTIVE |
 | Arquivar campanha órfã (falha) | `ads_update_entity` status=ARCHIVED | POST /<id> status=ARCHIVED |
 
@@ -499,7 +499,7 @@ Pergunta (3 opções, nesta ordem):
 Se o aluno ainda não tem criativo, indicar as skills do projeto antes de seguir (ou seguir pela opção 2 e voltar depois):
 - Copy e roteiro do anúncio: `/copy-anuncio` (Mandala da Criatividade, 18 tipos) ou a base `/mandala-de-anuncios`.
 - Imagem: `/criativo-estatico` (gera a imagem via API ou prompt para ferramenta externa) ou `/img-anuncio` (edita uma imagem de referência).
-- Vídeo: `/video-heygen` (avatar), `/video-remotion` (vídeo para Meta Ads) ou `/video-editar` (editar vídeo que já existe).
+- Vídeo: `/video-heygen` (avatar), `/video-efeitos` (vídeo animado para Meta Ads ou efeitos sobre vídeo gravado) ou `/video-editar` (editar vídeo que já existe).
 
 **7.1. Upload de novos (opção 1)**
 
@@ -528,11 +528,11 @@ Os uploads entram no lote do gate (um único `sim` para campanha + conjuntos + a
 - **`MCP_CONECTOR`:**
   - **Imagem já numa URL pública** (ex.: a imagem já publicada na página de vendas): sem upload, o `ads_create_creative` aceita `image_url`. Pedir a URL e seguir.
   - **Imagem só no computador:** lacuna L5 (ver `trafego-conexao`, seção "Lacunas do MCP"), resolvida aqui, antes do preview, para todas as imagens de uma vez:
-    1. **Padrão:** o aluno sobe todas as imagens na Biblioteca de mídia do Gerenciador e a skill pega o `image_hash` de cada uma pelo conector (caminho 1 da L5).
-    2. **Reserva**, se o conector não listar imagens com o hash: token só de mídia (`FB_TOKEN_MIDIA` temporário, ou `FB_ACCESS_TOKEN_PERMANENTE` se existir) e um único `POST /adimages` com todos os arquivos, no passo 0 da seção 4 (caminho 2 da L5). O token é gravado antes do preview, sem o aluno abrir o `.env`; o upload só acontece depois do `sim` do lote, e o token temporário é apagado no fim.
+    1. **Padrão (desde 20/11/2026):** envio de mídia da lacuna L1 da `trafego-conexao` (envio direto pela skill; se a Meta ainda não liberou, janela do conector com `ads_creative_upload_media` `LOCAL_FILE`; Gerenciador só como última reserva); depois a skill pega o `image_hash` de cada uma com `ads_get_ad_images`, pelo nome do arquivo.
+    2. **Última reserva**, se os caminhos de envio falharem: token só de mídia (`FB_TOKEN_MIDIA` temporário, ou `FB_ACCESS_TOKEN_PERMANENTE` se existir) e um único `POST /adimages` com todos os arquivos, no passo 0 da seção 4 (caminho 2 da L5). O token é gravado antes do preview, sem o aluno abrir o `.env`; o upload só acontece depois do `sim` do lote, e o token temporário é apagado no fim.
     3. **Último recurso**, se o aluno não quiser nenhum dos dois: imagem por URL pública ou anúncio criado à mão pelo Gerenciador, dentro do conjunto já criado (fica `pendente: true`, fora do lote).
   - **Vídeo já na biblioteca da conta:** listar com `ads_get_ad_videos`, confirmar `Nome (ID)` e usar o `video_id`.
-  - **Vídeo novo:** lacuna L1 (ver `trafego-conexao`, seção "Lacunas do MCP"). Conduzir o passo manual guiado aqui, antes do preview: o aluno sobe o vídeo na Biblioteca de mídia do Gerenciador e avisa "subi"; a skill localiza o vídeo com `ads_get_ad_videos` e segue pelo conector. O criativo precisa do `video_id`, então o vídeo tem que estar na biblioteca antes da criação.
+  - **Vídeo novo:** lacuna L1 (ver `trafego-conexao`, seção "Lacunas do MCP"). Resolver aqui, antes do preview, pelo envio de mídia da lacuna L1 da `trafego-conexao` (envio direto pela skill; se a Meta ainda não liberou, janela do conector com `ads_creative_upload_media` `LOCAL_FILE`; Gerenciador só como última reserva); a skill localiza o vídeo com `ads_get_ad_videos` pelo nome, espera `ready` e segue pelo conector. O criativo precisa do `video_id`, então o vídeo tem que estar na biblioteca antes da criação.
   - **Miniatura do vídeo:** o erro `1443226` também acontece no conector. Conferir no schema da tool de criativo o campo de miniatura e preencher com a miniatura do vídeo da biblioteca.
   - Nunca tentar `POST /adimages` ou `/advideos` no modo MCP, exceto pela reserva da L5 com o token só de mídia. Nunca rodar `GET /adimages` (nem outro GET) com esse token: a resposta traz `paging.next` com o token na URL.
 
@@ -1001,7 +1001,7 @@ A skill lê `META_AUTH_MODO` no `.env` e roteia **cada operação** por uma de d
 | Imagem do criativo (URL pública) | 7.1 | `image_url` no criativo | `POST /act_<id>/adimages` | não |
 | **Imagem do computador** | 7.1 | Biblioteca de mídia + listagem pelo conector (L5); reserva: `POST /adimages` com token só de mídia | `POST /act_<id>/adimages` | **sim** |
 | Vídeo da biblioteca | 7.1 / 7.3 | `ads_get_ad_videos` + `video_id` no criativo | `GET /act_<id>/advideos` | não |
-| **Subir vídeo novo** | 7.1 | (sem tool: passo manual L1) | `POST graph-video /act_<id>/advideos` | **sim** |
+| **Subir vídeo novo** | 7.1 | envio de mídia da L1 (`ads_create_upload_url` + `ads_finalize_upload`, ou `ads_creative_upload_media` `LOCAL_FILE`) | `POST graph-video /act_<id>/advideos` | **sim** |
 | Criar criativo | 4 / 7.6 | dentro do `ads_create_ad` quando o schema aceitar; senão `ads_create_creative` sem `placement_customizations` | `POST /act_<id>/adcreatives` | não |
 | Criar campanha | 4 | `ads_create_campaign` | `POST /act_<id>/campaigns` | não |
 | Criar conjunto | 4 | `ads_create_ad_set` | `POST /act_<id>/adsets` | não |

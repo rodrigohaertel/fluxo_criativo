@@ -9,6 +9,18 @@
         "C:\\Users\\rodri\\OneDrive\\DOCUME~2\\Claude\\Projects\\FLUXO-~1\\DOCUST~1"
       ],
       "port": 8080
+    },
+    {
+      "name": "palestra",
+      "runtimeExecutable": "py",
+      "runtimeArgs": ["-3", "-m", "http.server", "8791", "--bind", "127.0.0.1", "--directory", "palestra-fluxo-copia-e-cola"],
+      "port": 8791
+    },
+    {
+      "name": "onboarding-dono14",
+      "runtimeExecutable": "py",
+      "runtimeArgs": ["-3", "-m", "http.server", "8792", "--bind", "127.0.0.1", "--directory", "meus-produtos/dono-14/entregas/onboarding"],
+      "port": 8792
     }
   ]
 }

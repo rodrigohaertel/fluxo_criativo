@@ -104,6 +104,9 @@ Estimativas iniciais de 05/11/2026, derivadas das operações parecidas desta ta
 |----------|----------------|---------|
 | Ler o brief da peça nas Diretrizes e os últimos Reels publicados | cerca de 20 segundos | segundos |
 | Propor os três ângulos da peça | cerca de 60 segundos | segundos |
+| Montar as opções da linha principal da peça (rodada 0 do conselho: Mandala, desempenho, Urgências Ocultas e base; estimativa de 17/11/2026, calibrar) | 2 a 3 minutos | minutos |
+| Passar o roteiro pelo conselho (conferência automática, avaliadores, árbitro e uma volta de conferência; estimativa de 17/11/2026, calibrar) | 3 a 5 minutos | minutos |
+| Conferir a peça pronta com o dono leigo (Reel ou carrossel, depois da aprovação do texto; medido no C021 em 27/11/2026) | cerca de 60 segundos | segundos |
 | Escrever o roteiro em HTML com nota, legenda, capa e textos do YouTube | 3 a 5 minutos | minutos |
 | Montar a capa em HTML e exportar o PNG (vertical, ou vertical e YouTube) | cerca de 60 segundos | segundos |
 | Montar as telas em HTML de uma aula | 2 a 3 minutos | minutos |
@@ -114,6 +117,7 @@ Estimativas iniciais de 05/11/2026, derivadas das operações parecidas desta ta
 | Gerar os fundos do carrossel no Gemini pelo Chrome (6 a 8 fotos) | 5 a 8 minutos | minutos |
 | Exportar as lâminas em PNG e montar a prévia (laminas.py) | cerca de 30 segundos | segundos |
 | Programar o carrossel no Planner pelo Chrome (lâminas, legenda, data) | 3 a 5 minutos | minutos |
+| Programar o carrossel como post de imagens no YouTube pelo Chrome (medido no C025 e no C026 em 04/12/2026) | cerca de 90 segundos | segundos |
 | Ler o brief do anúncio na leva e as peças recentes da conta | cerca de 20 segundos | segundos |
 | Propor os três ângulos de um anúncio | cerca de 60 segundos | segundos |
 | Escrever o roteiro do anúncio (nota, prova, legenda da Meta, capa, plano de edição) | 3 a 5 minutos | minutos |
@@ -135,6 +139,21 @@ Medido num notebook comum, só com o processador (sem placa de vídeo).
 | Refazer a análise com ajustes (reaproveita a transcrição) | cerca de 5 segundos | segundos |
 | Gerar o vídeo editado com cortes e legenda (vídeo final de até 1 minuto) | cerca de 45 segundos | segundos |
 | Gerar o vídeo editado com cortes e legenda (vídeo final de 3 a 5 minutos) | 2 a 3 minutos | minutos |
+
+---
+
+## Efeitos e vídeo animado (/video-efeitos, HyperFrames)
+
+Medido em 07/12/2026 nos testes do A52 (computador com pouca memória livre). Os tempos de montagem são estimativas; calibrar nos primeiros usos.
+
+| Operação | Tempo estimado | Unidade |
+|----------|----------------|---------|
+| Conferir as ferramentas e desligar a telemetria (primeira vez) | cerca de 30 segundos | segundos |
+| Montar 1 a 3 efeitos sobre o vídeo, a partir de blocos prontos | 3 a 5 minutos | minutos |
+| Conferir o projeto (lint, check e fotos dos momentos-chave) | cerca de 30 segundos | segundos |
+| Gravar o vídeo com os efeitos (trecho de até 10 segundos; medido: 56 e 57 s) | cerca de 60 segundos | segundos |
+| Gravar o vídeo com os efeitos (vídeo de 30 a 60 segundos) | 3 a 6 minutos | minutos |
+| Vídeo animado do zero (cenas, conferência e gravação, depois do roteiro aprovado) | 8 a 12 minutos | minutos |
 
 ---
 
@@ -208,6 +227,7 @@ Medido num notebook comum, só com o processador (sem placa de vídeo).
 | Teste A/B na campanha inteira | 2 a 3 minutos | minutos |
 | Campanha de remarketing completa | 2 a 3 minutos | minutos |
 | Ler o resultado do teste | cerca de 60 segundos | segundos |
+| Leitura do Ultron (Jarvis, caderno e direção) | 2 a 3 minutos | minutos |
 
 ---
 

@@ -143,6 +143,45 @@ def coletar_instagram(fontes):
     return res.get("perfis", []), res.get("tags", []), round(custo, 3), perfis
 
 
+def saldo_do_apify():
+    """Confere o crédito do mês no Apify antes de rodar. Devolve (tem_saldo, motivo).
+
+    No plano gratuito, quando o uso do ciclo passa do teto, toda execução volta com
+    erro 403. Melhor nem chamar e seguir só com o Google Notícias. Se a consulta
+    falhar, tenta rodar mesmo assim.
+    """
+    try:
+        d = json.loads(http(f"{APIFY}/users/me/limits", params={"token": TOKEN}, timeout=30))["data"]
+        teto = d["limits"]["maxMonthlyUsageUsd"]
+        usado = d["current"]["monthlyUsageUsd"]
+    except Exception:
+        return True, None
+    if usado < teto - 0.40:  # 0,40 = custo de uma leitura, com folga
+        return True, None
+    volta = datetime.fromisoformat(d["monthlyUsageCycle"]["endAt"].replace("Z", "+00:00")) + timedelta(seconds=1)
+    valores = f"US$ {usado:.2f} de US$ {teto:.2f}".replace(".", ",")
+    return False, f"crédito do Apify esgotado neste ciclo ({valores}); volta em {volta.strftime('%d/%m')}"
+
+
+def dia_de_instagram(fontes, hoje):
+    """Diz se hoje o Instagram é lido e qual janela de horas usar.
+
+    Desde `instagram_dias_desde`, o Apify só roda nos dias da semana de
+    `instagram_dias` (0 = segunda ... 6 = domingo). Antes dessa data, roda todo dia.
+    Num dia de leitura, a janela cobre tudo desde o último dia de leitura (terça lê
+    desde sexta, 96h), para nenhum post do fim de semana ficar de fora.
+    """
+    janela = fontes.get("janela_horas", 48)
+    dias = fontes.get("instagram_dias")
+    desde = fontes.get("instagram_dias_desde")
+    if not dias or (desde and hoje < date.fromisoformat(desde)):
+        return True, janela
+    if hoje.weekday() not in dias:
+        return False, janela
+    atras = next(n for n in range(1, 8) if (hoje - timedelta(days=n)).weekday() in dias)
+    return True, max(janela, atras * 24)
+
+
 def atualizar_historico(posts):
     hist = json.loads(HISTORICO.read_text(encoding="utf-8")) if HISTORICO.exists() else {}
     corte = (date.today() - timedelta(days=DIAS_HISTORICO)).isoformat()
@@ -200,21 +239,29 @@ def main():
     hoje = date.today().isoformat()
     (PASTA / "coleta").mkdir(parents=True, exist_ok=True)
 
-    posts, tags, custo, perfis = coletar_instagram(fontes)
-    medianas = atualizar_historico(posts)
+    ler_instagram, janela_ig = dia_de_instagram(fontes, date.today())
+    motivo_sem_instagram = None if ler_instagram else "hoje não é dia de leitura (economia do Apify)"
+    if ler_instagram:
+        ler_instagram, motivo_sem_instagram = saldo_do_apify()
+    if ler_instagram:
+        posts, tags, custo, perfis = coletar_instagram(fontes)
+        medianas = atualizar_historico(posts)
+    else:
+        # Dia sem Apify (economia de cota ou crédito esgotado): só Google Notícias.
+        posts, tags, custo, perfis, medianas = [], [], 0.0, [], {}
 
     recentes, sem_post = [], []
     for u in perfis:
         dos_perfil = [p for p in posts if p.get("ownerUsername") == u]
         novos = [p for p in dos_perfil if (data_post(p) or datetime.min.replace(tzinfo=timezone.utc))
-                 >= datetime.now(timezone.utc) - timedelta(hours=janela)]
+                 >= datetime.now(timezone.utc) - timedelta(hours=janela_ig)]
         if not novos:
             sem_post.append(u)
         recentes += [dict(resumir(p, medianas.get(u)), grupo="mídia" if u in fontes["midia"] else "criador") for p in novos]
     recentes.sort(key=lambda x: (x["forca"] or 0, x["comentarios"]), reverse=True)
 
     tags_ok = [resumir(p, None) for p in tags
-               if (data_post(p) or datetime.min.replace(tzinfo=timezone.utc)) >= datetime.now(timezone.utc) - timedelta(hours=janela)]
+               if (data_post(p) or datetime.min.replace(tzinfo=timezone.utc)) >= datetime.now(timezone.utc) - timedelta(hours=janela_ig)]
     tags_ok.sort(key=lambda x: x["comentarios"], reverse=True)
 
     noticias = coletar_noticias(fontes.get("noticias", []), janela)
@@ -223,6 +270,9 @@ def main():
         "data": hoje,
         "gerado_em": datetime.now().strftime("%d/%m/%Y %H:%M"),
         "janela_horas": janela,
+        "instagram_lido_hoje": ler_instagram,
+        "motivo_sem_instagram": motivo_sem_instagram,
+        "janela_instagram_horas": janela_ig if ler_instagram else None,
         "custo_apify_usd": custo,
         "perfis_lidos": len(perfis),
         "posts_lidos": len(posts),
@@ -235,8 +285,11 @@ def main():
     destino = PASTA / "coleta" / f"{hoje}.json"
     destino.write_text(json.dumps(saida, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"Coleta salva em {destino}")
-    print(f"Instagram: {len(posts)} posts lidos, {len(recentes)} nas últimas {janela}h, "
-          f"{len(tags_ok)} de hashtag. Notícias: {len(noticias)}. Custo Apify: US$ {custo}.")
+    if ler_instagram:
+        print(f"Instagram: {len(posts)} posts lidos, {len(recentes)} nas últimas {janela_ig}h, "
+              f"{len(tags_ok)} de hashtag. Notícias: {len(noticias)}. Custo Apify: US$ {custo}.")
+    else:
+        print(f"Instagram: não lido, {motivo_sem_instagram}. Notícias: {len(noticias)}.")
     for e in erros:
         print("ALERTA:", e)
     return 0 if (posts or noticias) else 1

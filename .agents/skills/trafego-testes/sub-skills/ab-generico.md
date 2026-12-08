@@ -137,7 +137,7 @@ Toda opção de [1] a [8] do menu da `/trafego-testes` cai aqui:
 | `criativo_b` | sim | Idem |
 | `headline`, `texto_principal`, `cta` | iguais nos 2 | Para isolar o criativo |
 
-Aceita `tipo_mandala_a` e `tipo_mandala_b` (nome do tipo, conforme `.claude/skills/mandala-de-anuncios/SKILL.md`) para registrar qual ângulo da Mandala está em teste. A skill só registra; o criativo vem pronto. Se o aluno não tiver o criativo B, encaminhar para `/criativo-estatico`, `/copy-anuncio` ou `/mandala-de-anuncios` (vídeo: `/video-heygen`, `/video-remotion`, `/video-editar`) e voltar com ele.
+Aceita `tipo_mandala_a` e `tipo_mandala_b` (nome do tipo, conforme `.claude/skills/mandala-de-anuncios/SKILL.md`) para registrar qual ângulo da Mandala está em teste. A skill só registra; o criativo vem pronto. Se o aluno não tiver o criativo B, encaminhar para `/criativo-estatico`, `/copy-anuncio` ou `/mandala-de-anuncios` (vídeo: `/video-heygen`, `/video-efeitos`, `/video-editar`) e voltar com ele.
 
 ### `headline`
 | Input | Obrigatório | Descrição |

@@ -86,6 +86,8 @@ def quadros_troca(pasta, c, marcas, fps, fontes):
     f_preco = _fonte(fontes, "Montserrat-Black.ttf", tam)
     f_selo = _fonte(fontes, "Montserrat-Black.ttf", 36)
     XE, XD, YP = 262, 738, 285
+    # RM002 (16/11): valor novo pior que o antigo (custo de verdade acima do achado) vai em vermelho, não em verde
+    NOVO, NOVO_FUNDO = (VERMELHO, (250, 226, 222, 255)) if c.get("cor") == "vermelho" else (VERDE, VERDE_CLARO)
     for q in range(int(round(dura * fps))):
         t = q / fps
         im = Image.new("RGBA", (1000, 580), (0, 0, 0, 0)); dr = ImageDraw.Draw(im)
@@ -97,7 +99,7 @@ def quadros_troca(pasta, c, marcas, fps, fontes):
         if rt > 0:
             a = _ease(rt / 0.25)
             dr.rounded_rectangle([XD - 205, 148, XD + 205, 370], radius=22,
-                                 fill=VERDE_CLARO[:3] + (int(255 * a),))
+                                 fill=NOVO_FUNDO[:3] + (int(255 * a),))
         # coluna da esquerda: o preço de sempre
         _espacado(dr, xe, 178, antes["titulo"].upper(), f_tit, 2.5, CINZA)
         cor_e = TINTA if rt <= 0 else tuple(int(TINTA[i] + (CINZA_CLARO[i] - TINTA[i]) * _ease(rt / 0.3)) for i in range(3)) + (255,)
@@ -116,12 +118,12 @@ def quadros_troca(pasta, c, marcas, fps, fontes):
             p = _ease((t - t_meio) / 0.35)
             dx = int(60 * (1 - p)); alfa = int(255 * p)
             camada = Image.new("RGBA", (1000, 580), (0, 0, 0, 0)); dc = ImageDraw.Draw(camada)
-            _espacado(dc, XD, 178, depois["titulo"].upper(), f_tit, 2.5, VERDE if rt > 0 else CINZA)
+            _espacado(dc, XD, 178, depois["titulo"].upper(), f_tit, 2.5, NOVO if rt > 0 else CINZA)
             if rt <= 0:
-                _texto_escalado(camada, XD, YP, "R$ ?", f_preco, CINZA_CLARO, 1.0)
+                _texto_escalado(camada, XD, YP, c.get("oculto", "R$ ?"), f_preco, CINZA_CLARO, 1.0)  # R045: "? g" quando o valor é peso
             else:
-                _texto_escalado(camada, XD, YP, "R$ ?", f_preco, CINZA_CLARO, 1.0, int(255 * (1 - _ease(rt / 0.12))))
-                _texto_escalado(camada, XD, YP, depois["valor"], f_preco, VERDE, max(_pop(rt, 0.32, 0.14), 0.01))
+                _texto_escalado(camada, XD, YP, c.get("oculto", "R$ ?"), f_preco, CINZA_CLARO, 1.0, int(255 * (1 - _ease(rt / 0.12))))
+                _texto_escalado(camada, XD, YP, depois["valor"], f_preco, NOVO, max(_pop(rt, 0.32, 0.14), 0.01))
             if alfa < 255:
                 camada.putalpha(camada.getchannel("A").point(lambda v: v * alfa // 255))
             im.alpha_composite(camada, (dx, 0))
@@ -147,27 +149,30 @@ def quadros_conta(pasta, c, marcas, fps, fontes, numero_br):
     dura = c["dura"]
     t_res = marcas.get("resultado", 1.0)
     termos = c["termos"]                      # ex.: ["R$ 8,00", "400 kg"]
-    linha = "  ×  ".join(termos)
+    sinal = c.get("sinal", "×")  # R041 (23/11/2026): "+" para somar palavras (ALUGUEL + LUZ + EQUIPE)
+    itens_t = c.get("_itens_t") or []  # R041: cada termo entra na palavra falada (palavras_itens), não a cada 0,3 s
+    linha = f"  {sinal}  ".join(termos)
     tam = _cabe(fontes, "Montserrat-Black.ttf", linha, 820, 92)
     f_termo = _fonte(fontes, "Montserrat-Black.ttf", tam)
-    ate, casas, pre, suf = c["ate"], c.get("casas", 0), c.get("prefixo", ""), c.get("sufixo", "")
-    final = pre + numero_br(ate, casas) + suf
+    ate, casas, pre, suf = c.get("ate", 0), c.get("casas", 0), c.get("prefixo", ""), c.get("sufixo", "")
+    texto_res = c.get("texto_resultado")  # R041: resultado em texto ("÷ 2 = DUAS SEMANAS"), sem contagem
+    final = texto_res or (pre + numero_br(ate, casas) + suf)
     tam_r = _cabe(fontes, "Montserrat-Black.ttf", final, 820, 136)
     subida = c.get("subida", 0.9)
     med = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
     larguras = [med.textlength(x, font=f_termo) for x in termos]
-    lx = med.textlength("  ×  ", font=f_termo)
+    lx = med.textlength(f"  {sinal}  ", font=f_termo)
     total = sum(larguras) + lx * (len(termos) - 1)
     for q in range(int(round(dura * fps))):
         t = q / fps
         im = Image.new("RGBA", (1000, 580), (0, 0, 0, 0)); dr = ImageDraw.Draw(im)
         _base(dr, fontes, c.get("rotulo"))
         x = 500 - total / 2
-        for k, termo in enumerate(termos):  # cada termo entra 0,3 s depois do anterior
-            p = _ease((t - 0.3 * k) / 0.3)
+        for k, termo in enumerate(termos):  # cada termo entra 0,3 s depois do anterior (ou na palavra falada)
+            p = _ease((t - (itens_t[k] if k < len(itens_t) else 0.3 * k)) / 0.3)
             if k:
                 xm = x + lx / 2
-                _texto_escalado(im, xm, 172, "×", f_termo, OURO, max(p, 0.01), int(255 * p))
+                _texto_escalado(im, xm, 172, sinal, f_termo, OURO, max(p, 0.01), int(255 * p))
                 x += lx
             _texto_escalado(im, x + larguras[k] / 2 + 40 * (1 - p), 172, termo, f_termo, TINTA, 1.0, int(255 * p))
             x += larguras[k]
@@ -177,11 +182,12 @@ def quadros_conta(pasta, c, marcas, fps, fontes, numero_br):
             dr.rounded_rectangle([200, 258, 200 + 600 * pl, 268], radius=5, fill=OURO)
         if rt > 0:
             pr = min(rt / subida, 1.0); e = _ease(pr)
-            v = ate * e
-            txt = final if pr >= 1 else pre + numero_br(v, casas) + suf
+            v = (ate or 0) * e
+            txt = final if (pr >= 1 or texto_res) else pre + numero_br(v, casas) + suf
             pulso = 1.0
             if 0 <= rt - subida < 0.3: pulso = 1 + 0.06 * (1 - abs((rt - subida) / 0.15 - 1))
-            _texto_escalado(im, 500, 362, txt, _fonte(fontes, "Montserrat-Black.ttf", tam_r * pulso), VERDE, 1.0)
+            _texto_escalado(im, 500, 362, txt, _fonte(fontes, "Montserrat-Black.ttf", tam_r * pulso),
+                            VERMELHO if c.get("cor") == "vermelho" else VERDE, 1.0)  # RM002: perda em vermelho
             if c.get("detalhe") and rt > subida:
                 a = int(255 * min((rt - subida) / 0.3, 1.0))
                 dr.text((500, 470), c["detalhe"], font=_fonte(fontes, "Montserrat-Bold.ttf", 30), fill=CINZA[:3] + (a,), anchor="mm")

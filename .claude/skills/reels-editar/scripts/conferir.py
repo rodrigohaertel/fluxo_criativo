@@ -65,4 +65,19 @@ lufs = re.findall(r"I:\s+(-?[\d.]+) LUFS", med)[-1]
 pico = re.findall(r"Peak:\s+(-?[\d.]+) dBFS", med)[-1]
 print(r.strip())
 print(f"volume integrado {lufs} LUFS (alvo -14), pico {pico} dBFS (limite -1,5)")
+# R044 (30/11/2026): o ar aparece antes das frases, entre -50 e -60 dB. Medir só o pico das pausas não mostra.
+import numpy as np
+from respiracao import DURACAO_AR_MS, LIMITE_AR_DB, ar_antes_das_frases
+_raw = subprocess.run(["ffmpeg", "-v", "error", "-i", saida, "-vn", "-ac", "1", "-ar", "48000", "-f", "f32le", "-"],
+                      capture_output=True).stdout
+comecos, medidas = ar_antes_das_frases(np.frombuffer(_raw, np.float32))
+ar = sorted((m for m in medidas if m[3] >= DURACAO_AR_MS), reverse=True)
+print(f"respiração antes das frases: {comecos} começos de frase, {len(medidas)} com pausa que dá para medir, "
+      f"{len(ar)} com ar acima de {LIMITE_AR_DB:.0f} dB por {DURACAO_AR_MS} ms ou mais" + ("" if ar else " (ok)"))
+for db, t_som, t_frase, ms in ar:
+    print(f"  REPROVADO: {db:.0f} dB aos {t_som:.2f} s, por {ms} ms (a frase começa em {t_frase:.2f} s)")
+if ar:
+    print("  corrigir com respiracao_extra (tempo do bruto), renderizar de novo e medir outra vez")
+if len(medidas) < comecos:
+    print(f"  {comecos - len(medidas)} pausa(s) curta(s) demais para medir: conferir de ouvido")
 print(f"folha de conferência: {trab / 'conferencia.jpg'}")

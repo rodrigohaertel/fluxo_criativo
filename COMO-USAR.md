@@ -177,9 +177,9 @@ Cria roteiro e aciona o HeyGen via API para gerar video com avatar IA.
 
 Resultado: `meus-produtos/{ativo}/entregas/videos/`
 
-### /video-remotion
+### /video-efeitos
 
-Cria video animado para Meta Ads usando Remotion (requer Node.js).
+Coloca motion graphics num vídeo gravado (número que sobe, gráfico, notificações no celular, conversa de WhatsApp, legenda animada) ou cria um vídeo animado do zero para Meta Ads. Usa a HyperFrames, grátis (requer Node.js). Substitui o antigo /video-remotion.
 
 ### /video-editar
 

@@ -43,7 +43,7 @@ Distribuição empacotada para alunos. O instalador (`instalador/script-windows.
 |---|---|
 | **Vercel CLI** | `/pagina-vercel` (publicar páginas) |
 | **FFmpeg** | `/video-editar` (legenda automática, corte de erros e de silêncios, compressão) |
-| **Remotion** | `/video-remotion` (vídeo animado para Ads) |
+| **HyperFrames** (plugin grátis da HeyGen) | `/video-efeitos` (efeitos sobre vídeo gravado e vídeo animado para Ads) |
 | **whisper.cpp** | `/video-editar` (transcrição para a legenda e o corte de erros; roda só no processador, instalado sob demanda em `.claude/tools/whisper/`) |
 
 ### APIs (todas opcionais. O toolkit funciona 100% sem nenhuma)
@@ -166,7 +166,7 @@ workshop_inteligente/
 │           ├── conteudo-social/ Posts, carrosséis, Reels
 │           ├── criativos/       Prompts de imagem e referências
 │           ├── comercial/       Scripts de venda 1:1 (HTML, exportável para PDF)
-│           ├── videos/          HeyGen, Remotion, roteiros
+│           ├── videos/          HeyGen, HyperFrames, roteiros
 │           └── produto/         E-book, checklist, mini-curso final
 │
 └── (build/, dist-electron/, assets/, node_modules/ — output e dependências, ignorados)
@@ -209,9 +209,8 @@ Toda copy passa obrigatoriamente pela skill `revisora` (Manual da Copy + 4 bloco
 - `/gerar-furadeira`. Gera a Furadeira (método do produto) no `perfil.md` aplicando uma das 6 mecânicas (Fases, Lógica Condicional, Enquadramento, Listas, Empecilhos, Dinâmica de Entrega), escolhida automaticamente conforme o nicho.
 - `/furadeira-visual`. Gera a imagem PNG da Furadeira a partir do que já está escrito no `perfil.md`. Decide o layout sozinho conforme mecânica + nicho, monta prompt em inglês para o aluno colar no ChatGPT, recebe a imagem de volta e salva no projeto + painel de entregas.
 - `/video-heygen`. Vídeo com avatar IA via HeyGen, múltiplas cenas, avatares rotacionados, backgrounds variados, direção baseada em dados reais (Apify/dashboard) ou Urgências Ocultas.
-- `/video-remotion`. Vídeo animado para Meta Ads via Remotion.
 - `/video-editar`. Edita vídeos existentes com FFmpeg. A edição automática da fala coloca a legenda, tira as frases com erro (fica a última tomada) e corta as pausas longas, tudo no computador do aluno, sem placa de vídeo. Também corta, junta, redimensiona e comprime.
-- `/video-efeitos`. Aplica efeitos visuais em vídeo (transições, scrub, otimização).
+- `/video-efeitos`. Motion graphics com a HyperFrames: efeitos sobre vídeo gravado (número que sobe, gráfico, notificações, conversa, nome e cargo, legenda animada) ou vídeo animado do zero para Meta Ads (substitui o antigo `/video-remotion`).
 
 ### Carrossel
 - `/carrossel`. Gera carrosséis virais para Instagram em 9 estilos (Nunca, Sempre, Odeio, Erros, Amo, Ninguém Conta, Notícia da semana, Curiosidade, Editorial). Inclui 3 caminhos de geração de imagem (manual, Claude in Chrome, API paralela).

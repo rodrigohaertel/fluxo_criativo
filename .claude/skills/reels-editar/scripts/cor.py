@@ -61,3 +61,15 @@ def filtro_cor(quadros, rosto, acabamento=True, quente=0.0, exposicao=True, esfr
                 ganho_r=round(ganho_r, 3), ganho_b=round(ganho_b, 3),
                 preto=round(lo, 3), branco=round(hi, 3), gama=round(gama, 3))
     return ",".join(f), info
+
+# ---------- cor "original" e ajustes de acabamento (R040, 19/11/2026) ----------
+# Desde o R032 a cor padrão é a do bruto com acabamento leve. Os ajustes abaixo vão por cima de qualquer cor
+# ("cor_ajuste" no JSON de edição) e são os mesmos que a folha de cores (folhas.py) mostra para o Rodrigo escolher.
+ORIGINAL = "curves=all='0/0 0.25/0.24 0.5/0.5 0.75/0.76 1/1',eq=saturation=1.03,unsharp=5:5:0.35:5:5:0"
+AJUSTES = {
+    "frio":   "colorchannelmixer=rr=0.96:bb=1.05",
+    "quente": "colorchannelmixer=rr=1.04:bb=0.95",
+    "claro":  "eq=gamma=1.10",
+    "sobrio": "eq=contrast=1.06:saturation=0.90",
+    "vivo":   "eq=contrast=1.04:saturation=1.14",
+}

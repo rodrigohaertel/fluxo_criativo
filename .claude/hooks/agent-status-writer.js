@@ -118,7 +118,8 @@ process.stdin.on('end', () => {
       // Vídeo
       'copy-roteiro':              { agent: 'video-maker', task: 'escrevendo roteiro de video' },
       'video-heygen':              { agent: 'video-maker', task: 'criando video com avatar' },
-      'video-remotion':            { agent: 'video-maker', task: 'criando video com Remotion' },
+      'video-remotion':            { agent: 'video-maker', task: 'criando video animado' },
+      'video-efeitos':             { agent: 'video-maker', task: 'colocando efeitos no video' },
       'video-editar':              { agent: 'video-maker', task: 'editando video' },
       'vsl-video-vendas':          { agent: 'video-maker', task: 'escrevendo VSL' },
       'video-avancado':            { agent: 'video-maker', task: 'consultando formatos de video' },

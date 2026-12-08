@@ -82,7 +82,7 @@ Use esta tabela de mapeamento como referência:
 | Criar anúncio Meta/Google | skill `copy-anuncio` ou agente `criador-de-campanhas` |
 | Gerar imagem para anúncio | skill `criativo-estatico` |
 | Produzir vídeo com avatar IA | skill `video-heygen` |
-| Produzir vídeo animado Meta Ads | skill `video-remotion` |
+| Produzir vídeo animado Meta Ads ou efeitos sobre vídeo gravado | skill `video-efeitos` |
 | Editar vídeo existente | skill `video-editar` |
 | Criar carrossel para Instagram | skill `copy-carrossel` |
 | Criar variações de um post existente | skill `copy-variacao-post` |

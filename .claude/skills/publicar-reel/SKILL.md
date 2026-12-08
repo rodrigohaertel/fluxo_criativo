@@ -40,10 +40,12 @@ py -3 .claude/skills/publicar-reel/scripts/extrair.py R018
 
 Devolve JSON com vídeo, capa, duração, formato do YouTube (short até 3 min, normal acima), legenda, título e descrição do YouTube **já no padrão** (cabeçalho da Sessão + rodapé de redes, ver memória `youtube-descricao-padrao`) e `alertas`.
 
-**Dois formatos (aula de quarta, desde 07/10/2026):** quando a pasta tem um vídeo horizontal (16:9) e um vertical (9:16), o `extrair.py` separa sozinho. `youtube_video` e `youtube_capa` são o horizontal com a capa 16:9 (vai ao YouTube como vídeo normal, nunca Short), e `video` e `capa` são o vertical (Instagram + Facebook). Arquivo com "bruta" ou "bruto" no nome é ignorado. Na ficha, mostre os dois vídeos e as duas capas, cada um no seu canal, e no Passo 5 peça ao Rodrigo o **vertical** e a capa **vertical**, avisando para não pegar o horizontal.
+**Pasta só com três arquivos (regra do Rodrigo de 23/11/2026).** Antes da publicação, a raiz da pasta do Reel tem só o HTML (`Reels_0XX_*.html`), a capa aprovada (`CAPA_R0XX_*.png`) e o vídeo aprovado (`R0XX_editado.mp4`); o resto (bruto, `_edicao_R0XX.json`, folhas, prévias, foto da capa) está na subpasta `Edicao/`. O `extrair.py` pega vídeo, capa e HTML só da raiz (nada de `Edicao/` vai ao ar) e lê o `_edicao_R0XX.json` de `Edicao/` para saber qual é o final. No Planner, o Rodrigo escolhe os arquivos na raiz da pasta. A cópia comprimida para o Instagram (abaixo) vai para `Edicao/`.
 
-**Vertical acima de 1 GB: comprimir antes do Planner (obrigatório).** O vertical do R023 (1,25 GB, 1440x2560, 8 min) foi programado, o Facebook saiu, mas o Instagram ficou parado na fila sem erro, e nem o "Publicar agora" destravou (14/10/2026). Refeito só no Instagram com uma cópia 1080x1920 de 383 MB, saiu na hora. O R020 (921 MB) tinha saído normal. Regra: se `video_mb` passar de 900, gere antes da ficha uma cópia ao lado do original e peça ao Rodrigo essa cópia no Passo 5:
-`ffmpeg -i "<vertical>.mp4" -vf "scale=1080:1920" -c:v libx264 -preset medium -b:v 6M -maxrate 8M -bufsize 16M -pix_fmt yuv420p -r 30 -c:a aac -b:a 128k -ar 48000 -movflags +faststart "<vertical> - INSTAGRAM 1080.mp4"`
+**Dois formatos (aula em 16:9, usada nas quartas de 07/10 a 11/11/2026; desde 14/11 a quarta é Reel de descoberta, e isto só vale quando o Rodrigo pedir uma aula):** quando a pasta tem um vídeo horizontal (16:9) e um vertical (9:16), o `extrair.py` separa sozinho. `youtube_video` e `youtube_capa` são o horizontal com a capa 16:9 (vai ao YouTube como vídeo normal, nunca Short), e `video` e `capa` são o vertical (Instagram + Facebook). Arquivo com "bruta" ou "bruto" no nome é ignorado. Na ficha, mostre os dois vídeos e as duas capas, cada um no seu canal, e no Passo 5 peça ao Rodrigo o **vertical** e a capa **vertical**, avisando para não pegar o horizontal.
+
+**Vertical acima de 1 GB: comprimir antes do Planner (obrigatório).** O vertical do R023 (1,25 GB, 1440x2560, 8 min) foi programado, o Facebook saiu, mas o Instagram ficou parado na fila sem erro, e nem o "Publicar agora" destravou (14/10/2026). Refeito só no Instagram com uma cópia 1080x1920 de 383 MB, saiu na hora. O R020 (921 MB) tinha saído normal. Regra: se `video_mb` passar de 900, gere antes da ficha uma cópia em `Edicao/` e peça ao Rodrigo essa cópia no Passo 5:
+`ffmpeg -i "<vertical>.mp4" -vf "scale=1080:1920" -c:v libx264 -preset medium -b:v 6M -maxrate 8M -bufsize 16M -pix_fmt yuv420p -r 30 -c:a aac -b:a 128k -ar 48000 -movflags +faststart "Edicao/<vertical> - INSTAGRAM 1080.mp4"`
 Isso leva alguns minutos. Na ficha, mostre o tamanho da cópia. A Meta exibe o Reel em 1080x1920 de qualquer forma.
 
 **Depois do horário, confira o Instagram pela API** (`/{ig_user}/media?limit=1`). O card do Planner continua "programado" quando o post trava, e só a API mostra se o Reel existe.
@@ -122,7 +124,7 @@ Carregue as ferramentas do Chrome em uma chamada ToolSearch (`tabs_context_mcp, 
 - Instagram e Facebook: Reel no Planner
 ```
 
-Sugira: *"Depois que sair, confira a capa no grid do Instagram. Quando quiser, eu movo a pasta do {código} para Publicados/."* (Mover só com o ok dele.)
+Sugira: *"Depois que sair, confira a capa no grid do Instagram. Quando quiser, eu mando a pasta de edição do {código} para a lixeira e movo a pasta para Publicados/."* (Só com o ok dele, pelo `peca.py fechar {código} --confirmar` da `/peca`, que exige a publicação registrada no estado.)
 
 ---
 

@@ -65,7 +65,7 @@ Regra dura: **nunca agrupar 2 ou mais inputs na mesma mensagem**.
 
 1. **Público.** Antes de listar, oferecer as 5 receitas (R1 a R5) numeradas. O aluno escolhe uma ou descreve outro público.
 2. **Objetivo** (1. Vendas, 2. Leads). Padrão: Vendas.
-3. **Criativo.** "Helper: escolha de criativos" da [ab-generico.md](./ab-generico.md) (biblioteca, arquivo do computador ou código direto; nunca hash ou ID digitado). Sem criativo pronto: encaminhar para `/criativo-estatico`, `/copy-anuncio` ou `/mandala-de-anuncios` (vídeo: `/video-heygen`, `/video-remotion`, `/video-editar`) e voltar. Vídeo novo no MCP: passo manual guiado (biblioteca de mídia do Gerenciador).
+3. **Criativo.** "Helper: escolha de criativos" da [ab-generico.md](./ab-generico.md) (biblioteca, arquivo do computador ou código direto; nunca hash ou ID digitado). Sem criativo pronto: encaminhar para `/criativo-estatico`, `/copy-anuncio` ou `/mandala-de-anuncios` (vídeo: `/video-heygen`, `/video-efeitos`, `/video-editar`) e voltar. Vídeo novo no MCP: passo manual guiado (biblioteca de mídia do Gerenciador).
 
    **Criativo com vários vídeos ou imagens (Advantage+ Creative):** simplificar para 1 criativo (`object_story_spec.video_data` ou `link_data`), como no passo 2 da Montagem da `ab-generico.md`. Raro em remarketing, mas vale conferir.
 4. **Headline.**

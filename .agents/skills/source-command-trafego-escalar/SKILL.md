@@ -190,7 +190,7 @@ Quantos criativos saudáveis (CTR ≥ saudável) estão ativos no conjunto
 hoje? Preciso de no mínimo 2 (ou 3 se a velocidade for agressiva).
 ```
 
-Se faltar backup, sugerir produzir antes: copy em `/copy-anuncio`, imagem em `/criativo-estatico`, vídeo em `/video-heygen`, `/video-remotion` ou `/video-editar`.
+Se faltar backup, sugerir produzir antes: copy em `/copy-anuncio`, imagem em `/criativo-estatico`, vídeo em `/video-heygen`, `/video-efeitos` ou `/video-editar`.
 
 ---
 

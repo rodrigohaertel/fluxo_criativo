@@ -373,7 +373,7 @@ Outras skills conforme o gargalo identificado:
 - Diagnóstico aprofundado de pixel: /trafego-pixel
 - Montar teste A/B: /trafego-testes
 - Entender por que o criativo não vende: /trafego-criativos
-- Criar criativos novos: /copy-anuncio + /criativo-estatico (vídeo: /video-heygen, /video-remotion)
+- Criar criativos novos: /copy-anuncio + /criativo-estatico (vídeo: /video-heygen, /video-efeitos)
 - Diagnosticar gargalo de página, oferta ou checkout: /trafego-oferta-funil
 - Corrigir a página: /feedback-pagina (low ticket: /feedback-low-ticket) ou /pagina-performance
 - Corrigir o checkout: /pagina-checkout

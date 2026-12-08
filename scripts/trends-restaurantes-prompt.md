@@ -16,6 +16,7 @@ O Rodrigo Haertel (@rodrigohaertel, o engenheiro do cardápio) quer chegar às 0
    - `comentarios_recentes`: o que as pessoas estão escrevendo. É a melhor prova de debate.
    - `hashtags_recentes`: sinal fraco, quase sempre fornecedor vendendo ferramenta. Use só como reforço.
    - `noticias`: Google Notícias das últimas 48h.
+   - `instagram_lido_hoje`: desde 01/12/2026 o Instagram só é lido às terças, quintas e sextas (economia do Apify). Quando vier `false`, hoje não houve leitura do Instagram de propósito: escolha os tópicos pelas notícias e pelo que o Instagram mostrou na coleta mais recente que tiver `instagram_lido_hoje: true` (ou sem esse campo), só se o assunto continuar vivo nas notícias. Isso não é falha: não ponha em `saude.alertas`. Na terça a janela do Instagram é de 96h (desde sexta), indicada em `janela_instagram_horas`. O campo `motivo_sem_instagram` diz por que não houve leitura; quando ele falar em crédito do Apify esgotado, escreva em `saude.alertas` só uma linha com esse motivo e a data de volta, sem tratar como erro da rotina.
 3. Leia os arquivos dos 7 dias anteriores em `meus-produtos/linha-editorial/trends/` (`AAAA-MM-DD.json`), se existirem, para saber o que já foi apontado.
 4. Liste as pastas de `meus-produtos/linha-editorial/entregas/reels/Publicados/` e de `meus-produtos/linha-editorial/entregas/reels/` para saber se o Rodrigo já falou do assunto.
 
@@ -66,7 +67,7 @@ Grave `meus-produtos/linha-editorial/trends/AAAA-MM-DD.json` (data de hoje), JSO
       "caixa": "por que mexe no caixa: 2 frases, com a conta quando houver",
       "lacuna": "o que ninguém está dizendo: a conta, o número, o efeito no lucro operacional",
       "gancho": "1 ou 2 frases na voz do Rodrigo, prontas para abrir um Reel",
-      "formato": "Reel de notícia na segunda | Story hoje | carrossel | aula de quarta",
+      "formato": "Reel de notícia (segunda, quarta ou sexta) | Story hoje | carrossel",
       "ja_falou": "cite o código do Reel se ele já falou do assunto (ex.: R034), ou 'Ainda não falou disso.'",
       "cuidado": "tema tributário, prazo que ainda pode mudar, número não confirmado; ou null"
     }
@@ -86,7 +87,7 @@ Grave `meus-produtos/linha-editorial/trends/AAAA-MM-DD.json` (data de hoje), JSO
 - Linguagem do dono, simples e concreta: "quanto sai do seu bolso", "o que fica no caixa". Nada de termo de consultor.
 - Use "para", nunca "pra". "Em um", nunca "num".
 - Diga sempre "lucro operacional", nunca "lucro líquido". "Sobra" só em sentido negativo.
-- Gancho: afirmação, nunca pergunta. Sem "mesmo que", sem "sem precisar", sem a estrutura "não é X, é Y". Fale com o dono de restaurante logo na primeira frase.
+- Gancho: afirmação, nunca pergunta. Sem "mesmo que", sem "sem precisar", sem a estrutura "não é X, é Y". A primeira frase precisa deixar claro que é com o dono de restaurante, mas pelo contexto da cena ("o salão do seu restaurante", "a escala da sua casa"); o vocativo "Dono de restaurante," é só uma das formas, e não pode abrir os 3 ganchos do dia.
 - **Imposto e tributário estão fora do domínio do Rodrigo.** Quando o assunto for imposto, reforma tributária ou Simples, o ângulo é só o efeito no preço e no caixa, e o cuidado diz: "levar a pergunta ao contador, não orientar regime".
 - Frase entre aspas só se for literal.
 

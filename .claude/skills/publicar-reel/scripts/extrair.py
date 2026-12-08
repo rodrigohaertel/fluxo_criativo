@@ -99,14 +99,18 @@ def main() -> None:
 
     # Material bruto não é vídeo final
     # Arquivo de edição (_edicao_*.json) manda: "saida" é o vídeo final e "bruto" é a gravação sem edição
+    # Regra de 23/11/2026: antes da publicação, a pasta fica só com o HTML, a capa aprovada e o vídeo aprovado;
+    # o resto (bruto, _edicao_*.json, folhas, prévias) mora em Edicao/. Vídeo, capa e HTML são lidos só da raiz
+    # (nada de Edicao/ entra na publicação); o _edicao_*.json é lido de Edicao/ e, na peça antiga, da raiz.
     final_edicao, brutos = None, set()
-    for ed in pasta.glob("_edicao_*.json"):
+    jsons_edicao = sorted((pasta / "Edicao").glob("_edicao_*.json")) if (pasta / "Edicao").is_dir() else []
+    for ed in jsons_edicao + sorted(pasta.glob("_edicao_*.json")):
         try:
             cfg = json.loads(ed.read_text(encoding="utf-8"))
         except ValueError:
             continue
         if cfg.get("bruto"): brutos.add(Path(cfg["bruto"]).name)
-        if cfg.get("saida") and (pasta / Path(cfg["saida"]).name).exists():
+        if final_edicao is None and cfg.get("saida") and (pasta / Path(cfg["saida"]).name).exists():
             final_edicao = pasta / Path(cfg["saida"]).name
     # Fora: material bruto, rascunhos com "_" na frente e cópias antigas
     todos = [f for f in pasta.glob("*.mp4")
@@ -128,7 +132,8 @@ def main() -> None:
         alertas.append(f"Mais de um vídeo horizontal na pasta; usei o maior: {video_h.name}")
 
     capas = [f for f in pasta.iterdir()
-             if f.suffix.lower() in (".png", ".jpg", ".jpeg") and re.search(r"capa", f.name, re.I)]
+             if f.suffix.lower() in (".png", ".jpg", ".jpeg") and re.search(r"capa", f.name, re.I)
+             and not f.name.startswith("_")]  # "_" = folha de opções ou versão antiga (R041: _CAPAS_R041.jpg virou capa do YouTube)
     recentes = lambda fs: sorted(fs, key=lambda f: f.stat().st_mtime, reverse=True)
     cdims = {f: dimensoes(f) for f in capas}
     capas_v = recentes([f for f in capas if cdims[f][1] >= cdims[f][0]])

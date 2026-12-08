@@ -18,7 +18,7 @@ Criativos em video: Reels, Stories, YouTube Ads, UGC. Para anuncios estaticos (i
 - Videos UGC (User Generated Content)
 - Anuncios com avatar IA (HeyGen)
 - Videos com cenas reais (stock footage ou filmagem propria)
-- Videos de motion/animacao (Remotion, CapCut, Canva)
+- Videos de motion/animacao (HyperFrames pelo /video-efeitos, CapCut, Canva)
 - Videos hibridos (avatar + b-roll intercalado)
 - Qualquer anuncio que envolva MOVIMENTO e/ou AUDIO
 
@@ -38,7 +38,7 @@ Ideal para: Reels, YouTube, Cenas Reais, UGC.
 
 **Caminho 3 — Direcao criativa para editor**
 O sistema entrega: roteiro + shot list + paleta HEX + sugestao de musica + referencias visuais por cena + instrucoes de montagem.
-Ideal para: producoes mais elaboradas, producoes terceirizadas, Motion/Remotion.
+Ideal para: producoes mais elaboradas, producoes terceirizadas, Motion (HyperFrames pelo /video-efeitos).
 
 ## Os 18 Tipos de Anuncios VTSD (Aplicados a Video)
 
@@ -360,7 +360,7 @@ O aluno que mais trava raramente e o que sabe menos. Isso acontece porque ele ap
 | **Reels gravado** | Pessoa real ou roteiro para camera propria | Caminho 2 |
 | **UGC** | Estilo organico, pessoa real, iluminacao natural | Caminho 2 |
 | **Cenas reais + stock** | Narrativa com imagens/clips de stock footage | Caminho 2 ou 3 |
-| **Motion / Animacao** | Remotion, CapCut, Canva animado | Caminho 3 |
+| **Motion / Animacao** | HyperFrames (/video-efeitos), CapCut, Canva animado | Caminho 3 |
 | **Hibrido** | Avatar + b-roll intercalado | Caminho 1 ou 3 |
 | **YouTube Pre-Roll** | 15-30s, gancho forte nos 5 primeiros segundos | Caminho 2 ou 3 |
 

@@ -1,5 +1,7 @@
 # Regras da linha. O que vale para toda peça
 
+> **Desde 26/11/2026 este arquivo é consulta, não checklist.** A regra da criação do Reel e do carrossel é `inegociaveis-da-linha.md` (uma página). Aqui se busca o detalhe quando surge a dúvida (capa, grade, tela, legenda, publicação).
+
 > Consolidado em 05/11/2026 a partir das decisões do Rodrigo registradas de junho a novembro de 2026. Antes desta data, estas regras viviam só na memória do assistente e dependiam de serem lembradas; aqui elas ficam versionadas. Quando o Rodrigo reprovar algo ou pedir um padrão novo, a regra entra aqui na mesma sessão, com a data.
 >
 > As réguas detalhadas continuam nos arquivos delas e esta página só aponta: nota (`entregas/reels/REGUA-NOTA-REELS.md`), texto na tela (`REGUA-TEXTO-NA-TELA.md`), capas e grade (`REGUA-CAPAS-E-GRADE.md`), checklist Light Copy (`.claude/rules/copy/checklist-light-copy.md`).
@@ -44,7 +46,7 @@
 | Dia | Papel | Formato | Pedido no fim |
 |---|---|---|---|
 | Segunda, quarta e sexta | **Descoberta**, público frio, turbinado no app | Uma coisa do restaurante dele no presente (pessoa ou objeto, com "seu" ou "sua"), tirada de uma Sessão ou da mentoria, e uma decisão que ele toma nesta semana (seção 15). Perto de 70 s, teto 80 s. Nunca abre com conta, lista de autoridade, frase de outro dono, jogo abstrato ou trend | **"me segue"**, na fórmula de três tempos |
-| Terça, quinta, sábado, domingo | Carrossel às 16h, didático, um assunto | 8 lâminas, capa de número | **"salva"** e uma pergunta de uma palavra |
+| Terça, quinta, sábado, domingo | Carrossel às 16h, **relacionamento com a base** (seção 16) | 6 a 8 lâminas, modelo do dia, capa de número ou de rosto | A conversa que o modelo pede (uma palavra, A ou B, a experiência dele); "salva" só na ferramenta |
 
 **Quarta deixou de ser aula (decisão do Rodrigo em 14/11/2026, valendo na programação a partir do R039, 18/11).** São três Reels de topo de funil por semana, todos com "me segue", turbinados no app. A régua da aula (4 a 6 minutos, 16:9, resposta da capa em 20 segundos) só volta se ele pedir uma aula de novo.
 
@@ -231,3 +233,31 @@
 **Territórios em 23/11/2026.** Com espaço: família no restaurante (só o R027 até agora), compras e fornecedor (só o R028), movimento e dia fraco (só o R016), o prato que volta e o desperdício que o dono vê (R024). Saturados: salário do dono (desde 19/11) e 6x1 e escala (desde 24/11, até o fato novo de 16/12). O catálogo vivo fica na memória de temas e saturação.
 
 **Distribuição** (o turbinado é do Rodrigo, no app): Reel que fechar 48 h e R$ 15 abaixo de R$ 0,70 por seguidor, pela tela do post, segue com R$ 10 por dia até passar de R$ 1,30, sem corte no 5º dia. O R027, o R028 e o R016 são perenes e podem voltar como fixos. Reel novo só é julgado depois de 48 h e R$ 15, porque o custo cai com o tempo (o R027 abriu a R$ 0,33 e fechou a R$ 0,30).
+
+## 16. O carrossel de relacionamento com a base (26/11/2026; vale por cima das seções 4, 11 e 13 no que for carrossel)
+
+> Fonte: dez carrosséis seguidos (C010 ao C019) com zero salvamento no orgânico e, na leva paga para a base (L02, R$ 38,82, cerca de 1.200 seguidores alcançados), 1 salvamento, nenhum comentário e 43 curtidas. A base vê e não conversa: o problema é o papel e a capa, não a distribuição. Entra pelo caminho de dado de resultado (conselho, seção 13) e substitui o carrossel didático "para salvar".
+
+**O papel.** O carrossel é para quem já segue: conhecer o Rodrigo, aprender, interagir, comentar. Constrói autoridade. Não é ponte para a Sessão (a Sessão é outro funil e outro fluxo). Continuam quatro por semana, porque mantêm o perfil vivo todo dia e dão menos trabalho que o Reel.
+
+**O repertório (oito modelos) e o rodízio.**
+
+| Dia | Função | Modelos |
+|---|---|---|
+| Terça | Interagir | **Dilema** (situação real de Sessão com dois caminhos; o dono escolhe A ou B e a resposta vem no story ou no carrossel seguinte) ou **Opinião** (estilos Odeio e Amo da skill `carrossel`: uma posição do Rodrigo, defendida; CONCORDO ou DISCORDO) |
+| Quinta | Aprender | **Caso de Sessão** (um dono real, sem nome, número por número) ou **Mito do setor** (o que todo mundo repete contra o que a conta mostra) |
+| Sábado | Aprender | **Ferramenta** (a conta, a régua, a ficha; aqui o pedido pode ser "salva") ou **Você perguntou** (pergunta real do direct ou dos comentários, respondida em lâminas) |
+| Domingo | Te conhecer | **Jornada** (um capítulo da história dele, no passado: a rede de 18 lojas, o lucro abaixo de 5%, a virada para 14%, a venda da rede, o Empretec) ou **A semana dele** (fotos reais de Sessão, palestra, caderno, Painel do Dono; pouco texto) |
+
+**A capa (onde mais errávamos: as capas do C013 ao C019 tinham de 25 a 40 palavras, nenhuma pessoa e o tema da aula no lugar da tensão).**
+1. Uma frase de **até 8 palavras** e no máximo uma linha de apoio. Sem fonte, sem segundo bloco e sem "arraste" na capa. A tag "DONO DE RESTAURANTE" continua, pequena.
+2. **Pessoa na capa** nos modelos de interagir e de te conhecer: o rosto do Rodrigo (de preferência um quadro das gravações dos Reels, que já existem) ou a mão e o objeto da operação. Carrossel com pessoa na capa conta como capa de rosto na grade.
+3. A frase é um **pensamento do dono** (como ele diria, de preferência literal da base) ou uma **posição do Rodrigo**, nunca o nome da aula ("Três erros na conta da escala" é nome de aula).
+4. **Teste do feed:** reduzida a um quarto do tamanho, a capa se lê em um segundo.
+5. O estilo da skill `carrossel` é inspiração, nunca molde (corrigido em 26/11/2026: o molde "Ninguém te conta" seguido à risca deixou o C020 repetindo a mesma ideia em cinco lâminas).
+
+**As lâminas.** De 6 a 8, no número que o molde do estilo pede. A **lâmina 2 é o segundo gancho**, porque o Instagram pode mostrar o carrossel de novo a partir da lâmina que a pessoa pulou. Uma ideia por lâmina. O carrossel não precisa caber em uma conta: história, opinião e bastidor valem tanto quanto número.
+
+**O fim.** O pedido varia com o modelo: uma palavra no comentário, A ou B, "conta como é no seu", a pergunta no direct, marcar o sócio. Pergunta fácil de responder, sobre a vida dele. O Rodrigo responde os comentários no mesmo dia (para relacionamento, conta tanto quanto o post).
+
+**A medida.** Comentários, somando o orgânico do post e o pago da leva da base, e as curtidas por mil pessoas alcançadas; compartilhamento e salvamento ao lado. Ponto de partida em 26/11: zero comentário por carrossel. Meta inicial: 3 ou mais comentários por carrossel. Leitura em quatro semanas (até 24/12/2026): qual modelo conversa mais.

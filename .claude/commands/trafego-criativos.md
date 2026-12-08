@@ -14,7 +14,7 @@ A especificação técnica completa está em `.claude/skills/trafego-criativos/S
 
 **Diferença vs outras skills:**
 - `/trafego-analise` output [3]: foto rápida dos criativos (tier, fadiga, Gap Finder da Mandala). Esta skill não repete isso.
-- `/copy-anuncio`, `/criativo-estatico`, `/mandala-de-anuncios`, `/video-heygen`, `/video-remotion`, `/video-editar`: produzem a peça. Esta skill diz o que produzir e por quê.
+- `/copy-anuncio`, `/criativo-estatico`, `/mandala-de-anuncios`, `/video-heygen`, `/video-efeitos`, `/video-editar`: produzem a peça. Esta skill diz o que produzir e por quê.
 
 ---
 
@@ -121,7 +121,7 @@ Registrar a linha no `meus-produtos/{ativo}/entregas/trafego/criativos/INDEX.md`
 
 | Achado | Próximo passo |
 |--------|---------------|
-| Briefing de teste pronto | Produzir: `/copy-anuncio`, `/mandala-de-anuncios`, `/criativo-estatico`; vídeo: `/video-heygen`, `/video-remotion`, `/video-editar`. Depois testar com `/trafego-testes` |
+| Briefing de teste pronto | Produzir: `/copy-anuncio`, `/mandala-de-anuncios`, `/criativo-estatico`; vídeo: `/video-heygen`, `/video-efeitos`, `/video-editar`. Depois testar com `/trafego-testes` |
 | Criativo com falha confirmada | "Quer pausar ou ajustar via `/trafego-otimizar`?" |
 | Vencedor confirmado (régua de vencedor da seção 10 do SKILL, não o piso de leitura de 15 vendas) | "Antes de escalar, rodo o falso vencedor da `/trafego-diagnostico`? Depois, `/trafego-escalar`." |
 | Problema na página, não no criativo (`falha_pos_clique`) | `/trafego-oferta-funil` |

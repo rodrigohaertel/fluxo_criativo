@@ -346,7 +346,7 @@ Se qualquer item estiver descoberto: adicionar a seção correspondente antes de
 | Dispositivo perdedor com gasto > 15% do total | "trafego-testes": A/B de posicionamento excluindo dispositivo |
 | Anúncio com CPA WoW > +50% e freq ≥ 4 | "trafego-testes": A/B de criativo com nova Urgência Oculta |
 | Anúncio com CPA WoW > +50% e freq < 4 | "trafego-otimizar": pausar anúncio específico |
-| Hold Rate < 8% em Reels | "copy-anuncio": reescrever criativo adaptado para formato vertical curto com Decorados nos primeiros 10s (vídeo: "video-editar" ou "video-remotion") |
+| Hold Rate < 8% em Reels | "copy-anuncio": reescrever criativo adaptado para formato vertical curto com Decorados nos primeiros 10s (vídeo: "video-editar" ou "video-efeitos") |
 | Produto de consideração sem retargeting | "trafego-publicos" (criar audience de visitantes) + "trafego-testes" (campanha de remarketing) |
 | Connect Rate < 70% | "pagina-performance": auditar velocidade, link e redirecionamento do anúncio ("trafego-oferta-funil" para conferir a congruência anúncio x página), antes de mexer no anúncio |
 | CPC alto + Connect Rate baixo | "pagina-performance" (velocidade) e output [2] (CPM do leilão): problemas distintos |

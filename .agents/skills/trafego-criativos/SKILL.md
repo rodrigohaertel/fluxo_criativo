@@ -549,7 +549,7 @@ Todo número, gráfico e classificação no output DEVE ter texto explicativo em
 
 | Situação | Handoff para |
 |----------|-------------|
-| Briefing de novo teste pronto (gancho, narrativa ou oferta criativa) | Produzir a peça: `/copy-anuncio` (copy do anúncio pela Mandala), `/mandala-de-anuncios` (ganchos de um tipo específico da Mandala), `/criativo-estatico` (imagem); vídeo: `/video-heygen` (avatar), `/video-remotion` (vídeo para Meta Ads), `/video-editar` (reeditar um vídeo que já existe, ex.: trocar só o gancho) |
+| Briefing de novo teste pronto (gancho, narrativa ou oferta criativa) | Produzir a peça: `/copy-anuncio` (copy do anúncio pela Mandala), `/mandala-de-anuncios` (ganchos de um tipo específico da Mandala), `/criativo-estatico` (imagem); vídeo: `/video-heygen` (avatar), `/video-efeitos` (vídeo para Meta Ads), `/video-editar` (reeditar um vídeo que já existe, ex.: trocar só o gancho) |
 | Peça produzida, pronta para o A/B | `/trafego-testes` (teste A/B de criativo) |
 | Criativo com falha de gancho, sustentação ou qualificação confirmada | `/trafego-otimizar` (pausar ou ajustar) |
 | Criativo com `falha_pos_clique` (problema na página, NÃO no criativo) | NÃO pausar. `/trafego-oferta-funil` para ler a página e diagnosticar a oferta |

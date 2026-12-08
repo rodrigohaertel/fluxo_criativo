@@ -2,7 +2,7 @@
 name: video-avancado
 description: >
   Base de conhecimento para os formatos avancados de video: Cenas Reais (stock footage + filmagem propria),
-  Motion/Animacao (Remotion, CapCut, Canva) e Hibrido (avatar + b-roll intercalado). Consultada pelo
+  Motion/Animacao (HyperFrames pelo /video-efeitos, CapCut, Canva) e Hibrido (avatar + b-roll intercalado). Consultada pelo
   comando /roteiro-de-video ao escolher os formatos 5, 6 ou 7.
 ---
 
@@ -121,14 +121,14 @@ Vídeo criado com elementos animados — textos, ícones, dados, gráficos em mo
 
 | Ferramenta | Perfil | Gratuito? | Melhor para |
 |---|---|---|---|
-| **Remotion** | Código React, controle total | Sim (open source) | Programadores, vídeos complexos com dados |
+| **HyperFrames** (`/video-efeitos`) | HTML animado gravado em MP4, biblioteca de cerca de 450 blocos e conferência da área segura | Sim (open source, roda no computador) | Efeitos sobre vídeo gravado e vídeo animado do zero, sem editor |
 | **CapCut** | App mobile e desktop, templates prontos | Sim (plano gratuito) | Qualquer produtor, edição rápida, Reels |
 | **Canva Animado** | Templates de apresentação/vídeo | Sim (plano gratuito) | Conteúdo educativo, carrossel animado |
 | **Adobe Express** | Templates profissionais, export em vídeo | Sim (versão free limitada) | Criativos de marca, anúncios estáticos animados |
 
 ### Animation Brief — Estrutura Padrão
 
-Tabela de componentes para entregar ao editor ou usar no Remotion:
+Tabela de componentes para entregar ao editor ou montar no `/video-efeitos`:
 
 | # | Componente | Entrada | Duração na tela | Saída | Conteúdo | Observações |
 |---|---|---|---|---|---|---|
@@ -139,32 +139,13 @@ Tabela de componentes para entregar ao editor ou usar no Remotion:
 | 5 | Etapa 3 do método | Slide right | 4s | Permanece | Ícone + texto da etapa | Fechamento da sequência |
 | 6 | CTA final | Zoom in suave | 5s | Loop ou permanece | Chamada para ação + botão | Cor de contraste alto no CTA |
 
-### Especificações Remotion
+### Especificações HyperFrames (/video-efeitos)
 
-```javascript
-// Parâmetros base para vídeo de 30s a 30fps
-const FPS = 30;
-const DURATION_IN_FRAMES = 900; // 30s x 30fps
-
-// Dimensão padrão (Reels/Stories vertical)
-const WIDTH = 1080;
-const HEIGHT = 1920;
-
-// Para YouTube/horizontal
-const WIDTH_YT = 1920;
-const HEIGHT_YT = 1080;
-
-// Props típicos por componente
-interface SlideProps {
-  text: string;           // conteúdo textual
-  delay: number;          // frame de entrada
-  duration: number;       // frames visível
-  color: string;          // HEX da cor
-  animation: 'fadeIn' | 'slideRight' | 'scaleUp' | 'slideBottom';
-}
-```
-
-Biblioteca recomendada para animações prontas no Remotion: `@remotion/transitions` e `remotion-animated`.
+- Vertical 1080x1920 a 30 quadros por segundo (horizontal: 1920x1080).
+- Cada componente da tabela acima vira um bloco com hora de entrada e duração, preso à palavra da narração que o diz.
+- Antes de desenhar à mão, procurar bloco pronto na biblioteca (títulos, contadores, gráficos, notificações, legendas, transições).
+- Conferência automática antes de gravar: texto fora da área segura, letra abaixo de 28 px e elementos encavalados.
+- O passo a passo completo está no `/video-efeitos` (modo 2).
 
 ### Especificações CapCut (modo desktop)
 

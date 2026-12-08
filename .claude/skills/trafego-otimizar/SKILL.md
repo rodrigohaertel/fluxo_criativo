@@ -822,7 +822,7 @@ Qualquer das condições, após gasto mínimo:
 - Frequência ≥ 4 e métrica-norte acima do target
 - Conversão do anúncio entre os piores 20% da conta nos últimos 14 dias
 
-Antes de pausar o **último criativo** de um conjunto, alertar o aluno e sugerir preparar o substituto primeiro: copy do anúncio em `/copy-anuncio` (ângulo novo da Mandala em `/mandala-de-anuncios`), imagem em `/criativo-estatico`, vídeo em `/video-heygen`, `/video-remotion` ou `/video-editar`. Com o criativo pronto, subir como A/B contra o atual pelo `/trafego-testes`.
+Antes de pausar o **último criativo** de um conjunto, alertar o aluno e sugerir preparar o substituto primeiro: copy do anúncio em `/copy-anuncio` (ângulo novo da Mandala em `/mandala-de-anuncios`), imagem em `/criativo-estatico`, vídeo em `/video-heygen`, `/video-efeitos` ou `/video-editar`. Com o criativo pronto, subir como A/B contra o atual pelo `/trafego-testes`.
 
 ### 7.2 Pausar **conjunto**
 Qualquer:

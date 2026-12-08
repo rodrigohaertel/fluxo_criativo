@@ -1,40 +1,525 @@
 {
   "_sobre": "Conferência automática da língua do dono (a antiga tabela 3.1 do conselho.md, versão 2, e a seção 5 de regras-da-linha.md; o que é julgamento fica na seção 5 do conselho.md, versão 3). Lida por scripts/conselho.py lingua. tipo 'proibido' reprova a fala; tipo 'conferir' só aponta, e quem decide é o guardião. trilhas: R (Reel), C (carrossel), A (anúncio), RM (remarketing). Toda correção nova do Rodrigo que for troca de palavra entra aqui no mesmo turno, com a origem.",
   "regras": [
-    {"id": "conta-de-casa", "padrao": "\\bcontas? (de|da) casa\\b", "tipo": "proibido", "trilhas": ["R", "C", "A", "RM"], "troca": "as contas da sua família", "motivo": "No setor, casa também é o restaurante", "origem": "A55, 11/11"},
-    {"id": "casa-sozinha", "padrao": "\\bcasa\\b(?! cheia)", "tipo": "conferir", "trilhas": ["R", "C", "A", "RM"], "troca": "deixar claro se é o restaurante ou a família", "motivo": "Casa sozinha deixa o dono perguntar qual casa", "origem": "A55, 11/11"},
-    {"id": "fornecedor-dia", "padrao": "(fornecedor\\b.{0,40}\\bdia (\\d+|dez|cinco|quinze|vinte)\\b|\\bdia (\\d+|dez|cinco|quinze|vinte),? o fornecedor)", "tipo": "proibido", "trilhas": ["R", "C", "A", "RM"], "troca": "toda semana, o fornecedor", "motivo": "Fornecedor se paga toda semana", "origem": "A55, 11/11"},
-    {"id": "dezessete", "padrao": "\\b(dezessete|17) restaurantes\\b|\\bcatorze dos dezessete\\b", "tipo": "proibido", "trilhas": ["R", "C", "A", "RM"], "troca": "os donos que eu diagnostiquei", "motivo": "Os 17 do CRM são amostra; os diagnósticos passam de 40", "origem": "A55, 11/11"},
-    {"id": "contagem-que-cresce", "padrao": "\\bmais de (quarenta|cinquenta|sessenta|40|50|60) (restaurantes|donos|diagnósticos)\\b", "tipo": "proibido", "trilhas": ["A", "RM"], "troca": "os donos que eu diagnostiquei, sem número", "motivo": "A contagem muda todo dia e o anúncio roda por meses", "origem": "RM003, 17/11"},
-    {"id": "contagem-que-cresce-linha", "padrao": "\\bmais de (quarenta|cinquenta|sessenta|40|50|60) (restaurantes|donos|diagnósticos)\\b", "tipo": "conferir", "trilhas": ["R", "C"], "troca": "conferir se o número está atual", "motivo": "A contagem muda todo dia", "origem": "RM003, 17/11"},
-    {"id": "percentual-na-fala", "padrao": "\\b\\w+ por cento\\b|\\d+([,.]\\d+)?\\s?%", "tipo": "conferir", "trilhas": ["R", "A", "RM"], "troca": "a mercadoria em palavras, ou o percentual só quando é dado de fonte (Abrasel, IBGE)", "motivo": "Percentual de mercadoria não é língua de qualquer dono", "origem": "A55, 11/11"},
-    {"id": "culpar-a-cozinha", "padrao": "\\b(estraga|estragou|lixo|porç[aã]o maior|porç[aã]o a mais|furto|roubo|roubando)\\b", "tipo": "proibido", "trilhas": ["A", "RM"], "troca": "a causa de conta ou de controle: a mercadoria subiu e o preço não acompanhou, prato sem ficha técnica, falta de controle", "motivo": "Acusar roubo ou erro da equipe gera repúdio nas Sessões (\"não posso acusar roubo ou erro\")", "origem": "A55, 11/11"},
-    {"id": "desperdicio-perda-anuncio", "padrao": "\\b(desperd[ií]cios?|perdas?)\\b", "tipo": "conferir", "trilhas": ["A", "RM"], "troca": "liberado como consequência de prato sem ficha técnica e de falta de controle; nunca como culpa da cozinha ou da equipe", "motivo": "Liberado pelo Rodrigo em 17/11/2026, a partir da correção do A57 (ficha técnica: prato sem ficha, perda, desperdício, falta de controle)", "origem": "A57, 13/11; decisão de 17/11"},
-    {"id": "culpar-a-cozinha-linha", "padrao": "\\b(desperd[ií]cio|estraga|lixo|porç[aã]o maior|porç[aã]o a mais|furto|roubo)\\b", "tipo": "conferir", "trilhas": ["R", "C"], "troca": "pode entrar como porta do papel contra o caixa, nunca como culpa da equipe", "motivo": "Na Linha Editorial o papel contra o caixa inclui desperdício e furto (regras-da-linha, 5 e 11)", "origem": "C010, 05/11"},
-    {"id": "preco-velho", "padrao": "\\bpreço velho\\b|\\ba parte do dono\\b", "tipo": "proibido", "trilhas": ["R", "C", "A", "RM"], "troca": "o preço do cardápio; o salário do dono", "motivo": "O teste do qual: o dono ouve uma vez e não pode perguntar qual", "origem": "A55, 11/11"},
-    {"id": "qual-conversa-prato", "padrao": "\\ba conversa\\b|\\bo prato\\b", "tipo": "conferir", "trilhas": ["R", "C", "A", "RM"], "troca": "dizer qual: eu converso com você trinta minutos; os pratos; o prato que mais vende", "motivo": "O teste do qual", "origem": "A55, 11/11"},
-    {"id": "conta-como-calculo", "padrao": "\\ba conta do prato\\b|\\b(fazer|faz|fiz|faça|fazendo) a conta\\b|\\bpela conta\\b|\\bpelo número\\b", "tipo": "proibido", "trilhas": ["R", "C", "A", "RM"], "troca": "o custo do prato calculado; o que o dono ganha de concreto", "motivo": "Conta no sentido de cálculo é proibida; conta fixa (a despesa) pode. Jargão abolido em 29/10", "origem": "A55, 11/11 e regras-da-linha 2"},
-    {"id": "o-nem", "padrao": "\\bnem quanto\\b|\\bnão sabe nem\\b", "tipo": "proibido", "trilhas": ["R", "C", "A", "RM"], "troca": "não sabe quanto vai tirar", "motivo": "O nem soa como dedo na cara", "origem": "A55, 11/11"},
-    {"id": "por-video", "padrao": "\\bpor v[ií]deo\\b", "tipo": "proibido", "trilhas": ["A", "RM"], "troca": "por videochamada", "motivo": "Vídeo pode ser ouvido como aula gravada", "origem": "A55, 11/11"},
-    {"id": "conjuge-socio-frio", "padrao": "\\b(esposa|esposo|marido|c[oô]njuge|s[oó]cios?|venha com)\\b", "tipo": "proibido", "trilhas": ["A"], "troca": "a família como argumento só no remarketing", "motivo": "Venha com ela soa terapia de casal para quem não te conhece", "origem": "A55, 11/11"},
-    {"id": "fica-para-voce", "padrao": "\\bo que (fica|sobra) para (você|o senhor)\\b", "tipo": "proibido", "trilhas": ["R", "C", "A", "RM"], "troca": "o seu lucro", "motivo": "O teste do qual: fica de quê?", "origem": "A56, 13/11"},
-    {"id": "cliente-do-dia", "padrao": "\\bo cliente d[aoe] (segunda|terça|quarta|quinta|sexta|sábado|domingo)\\b", "tipo": "proibido", "trilhas": ["R", "C", "A", "RM"], "troca": "o seu cliente", "motivo": "O reajuste afeta a mesa em qualquer dia; o recorte estreita a dor", "origem": "A56, 13/11"},
-    {"id": "periodo-passado", "padrao": "\\b(janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|ano|natal|ano-novo|réveillon) passad[oa]\\b|\\bano-novo de \\d{4}\\b", "tipo": "proibido", "trilhas": ["R", "C", "A", "RM"], "troca": "o mesmo período do ano anterior com o ano escrito: fim de dezembro de 2025", "motivo": "Passado deixa o qual", "origem": "C015, 17/11"},
-    {"id": "ganhou-x-sobrou", "padrao": "\\bganh(ou|ei|amos|aram)\\b", "tipo": "conferir", "trilhas": ["R", "C"], "troca": "sobrou, quando é venda menos mercadoria, imposto e cartão", "motivo": "Termo do Rodrigo para esse racional", "origem": "C015, 17/11"},
-    {"id": "margem-na-lamina", "padrao": "\\bmargem\\b", "tipo": "conferir", "trilhas": ["C"], "troca": "o quanto esses dias ajudaram a pagar as contas, quando a lâmina é de conta", "motivo": "Racional na linguagem do balcão", "origem": "C015, 17/11"},
-    {"id": "pra-pro-num", "padrao": "\\b(pra|pro|pros|pras|num|numa)\\b", "tipo": "proibido", "trilhas": ["R", "C", "A", "RM"], "troca": "para, para o, em um, em uma", "motivo": "Regra de linguagem da linha", "origem": "regras-da-linha 5"},
-    {"id": "te-paga", "padrao": "\\bte paga\\b|\\bmais te paga\\b", "tipo": "proibido", "trilhas": ["R", "C", "A", "RM"], "troca": "o quanto o prato ajuda a pagar as contas; margem", "motivo": "Proibido desde outubro", "origem": "regras-da-linha 5"},
-    {"id": "lucro-liquido", "padrao": "\\blucro líquido\\b", "tipo": "proibido", "trilhas": ["R", "C", "A", "RM"], "troca": "lucro operacional", "motivo": "Restaurante tem lucro operacional", "origem": "regras-da-linha 5"},
-    {"id": "metodo-14", "padrao": "\\bmétodo (dos )?14\\s?%|\\bde dono para dono\\b", "tipo": "proibido", "trilhas": ["R", "C", "A", "RM"], "troca": "método Do Custo ao Lucro; de quem já viveu isso", "motivo": "14% é a meta; o Rodrigo não é dono hoje", "origem": "regras-da-linha 1"},
-    {"id": "minha-loja", "padrao": "\\bminha loja\\b|\\bmeu restaurante\\b", "tipo": "conferir", "trilhas": ["R", "C", "A", "RM"], "troca": "a jornada no passado (quando eu tinha a rede), ou só em citação de dono", "motivo": "O Rodrigo não tem loja hoje", "origem": "regras-da-linha 1"},
-    {"id": "se-voce-tem-restaurante", "padrao": "\\bse você tem restaurante\\b", "tipo": "proibido", "trilhas": ["R", "C", "A", "RM"], "troca": "outra forma de filtro (cena, objeto, gente da operação)", "motivo": "Virou fórmula em 24/09", "origem": "regras-da-linha 3"},
-    {"id": "tempo-real", "padrao": "\\bao vivo\\b|\\btempo real\\b", "tipo": "proibido", "trilhas": ["R", "C", "A", "RM"], "troca": "projeta com os dados que o dono informou", "motivo": "O Painel do Dono não é tempo real", "origem": "regras-da-linha 5"},
-    {"id": "treze-solto", "padrao": "(?<![\\d.,])\\b13\\b(?!º)", "tipo": "proibido", "trilhas": ["R", "C", "A", "RM"], "troca": "décimo terceiro (fala) ou 13º (tela)", "motivo": "O 13 nunca sozinho", "origem": "regras-da-linha 5"},
-    {"id": "sessao-uma-hora", "padrao": "\\buma hora\\b|\\bsessenta minutos\\b", "tipo": "conferir", "trilhas": ["R", "C", "A", "RM"], "troca": "trinta minutos", "motivo": "A Sessão Estratégica tem 30 minutos", "origem": "regras-da-linha 1"},
-    {"id": "blend", "padrao": "\\bblend\\b", "tipo": "proibido", "trilhas": ["R", "C", "A", "RM"], "troca": "carne de hambúrguer", "motivo": "Língua do dono", "origem": "regras-da-linha 6"},
-    {"id": "travessao-exclamacao", "padrao": "—|!", "tipo": "proibido", "trilhas": ["R", "C", "A", "RM"], "troca": "ponto, vírgula ou dois pontos", "motivo": "Checklist Light Copy", "origem": "checklist-light-copy 1 e 2"},
-    {"id": "mesmo-que", "padrao": "\\bmesmo que\\b|\\bsem precisar\\b", "tipo": "proibido", "trilhas": ["R", "C", "A", "RM"], "troca": "argumento direto", "motivo": "Checklist Light Copy", "origem": "checklist-light-copy 6"},
-    {"id": "lucro-de-cada-100", "padrao": "\\b(\\d+|três|quatro|cinco|catorze|quatorze) de cada 100( reais)?( vendidos)?\\b", "tipo": "conferir", "trilhas": ["R", "C", "A", "RM"], "troca": "o lucro em reais no fechamento do mês, e a meta como 14% de lucro operacional comparada no fechamento do mês", "motivo": "O lucro é sempre o fechamento do mês; a comparação é em cima do fechamento, não de cada 100 vendidos", "origem": "C018, 19/11"},
-    {"id": "frase-de-efeito-em-par", "padrao": "\\bpor fora,.{0,40}\\bpor dentro\\b|\\bno papel,.{0,40}\\bna prática\\b", "tipo": "conferir", "trilhas": ["R", "C", "A", "RM"], "troca": "dizer o mecanismo em palavras", "motivo": "Frase de efeito em par soa escrita (R039)", "origem": "R039, 17/11"}
+    {
+      "id": "conta-de-casa",
+      "padrao": "\\bcontas? (de|da) casa\\b",
+      "tipo": "proibido",
+      "trilhas": [
+        "R",
+        "C",
+        "A",
+        "RM"
+      ],
+      "troca": "as contas da sua família",
+      "motivo": "No setor, casa também é o restaurante",
+      "origem": "A55, 11/11"
+    },
+    {
+      "id": "casa-sozinha",
+      "padrao": "\\bcasa\\b(?! cheia)",
+      "tipo": "conferir",
+      "trilhas": [
+        "R",
+        "C",
+        "A",
+        "RM"
+      ],
+      "troca": "deixar claro se é o restaurante ou a família",
+      "motivo": "Casa sozinha deixa o dono perguntar qual casa",
+      "origem": "A55, 11/11"
+    },
+    {
+      "id": "fornecedor-dia",
+      "padrao": "(fornecedor\\b.{0,40}\\bdia (\\d+|dez|cinco|quinze|vinte)\\b|\\bdia (\\d+|dez|cinco|quinze|vinte),? o fornecedor)",
+      "tipo": "proibido",
+      "trilhas": [
+        "R",
+        "C",
+        "A",
+        "RM"
+      ],
+      "troca": "toda semana, o fornecedor",
+      "motivo": "Fornecedor se paga toda semana",
+      "origem": "A55, 11/11"
+    },
+    {
+      "id": "dezessete",
+      "padrao": "\\b(dezessete|17) restaurantes\\b|\\bcatorze dos dezessete\\b",
+      "tipo": "proibido",
+      "trilhas": [
+        "R",
+        "C",
+        "A",
+        "RM"
+      ],
+      "troca": "os donos que eu diagnostiquei",
+      "motivo": "Os 17 do CRM são amostra; os diagnósticos passam de 40",
+      "origem": "A55, 11/11"
+    },
+    {
+      "id": "contagem-que-cresce",
+      "padrao": "\\bmais de (quarenta|cinquenta|sessenta|40|50|60) (restaurantes|donos|diagnósticos)\\b",
+      "tipo": "proibido",
+      "trilhas": [
+        "A",
+        "RM"
+      ],
+      "troca": "os donos que eu diagnostiquei, sem número",
+      "motivo": "A contagem muda todo dia e o anúncio roda por meses",
+      "origem": "RM003, 17/11"
+    },
+    {
+      "id": "contagem-que-cresce-linha",
+      "padrao": "\\bmais de (quarenta|cinquenta|sessenta|40|50|60) (restaurantes|donos|diagnósticos)\\b",
+      "tipo": "conferir",
+      "trilhas": [
+        "R",
+        "C"
+      ],
+      "troca": "conferir se o número está atual",
+      "motivo": "A contagem muda todo dia",
+      "origem": "RM003, 17/11"
+    },
+    {
+      "id": "percentual-na-fala",
+      "padrao": "\\b\\w+ por cento\\b|\\d+([,.]\\d+)?\\s?%",
+      "tipo": "conferir",
+      "trilhas": [
+        "A",
+        "RM"
+      ],
+      "troca": "a mercadoria em palavras, ou o percentual só quando é dado de fonte (Abrasel, IBGE)",
+      "motivo": "Percentual de mercadoria não é língua de qualquer dono. Fora da linha editorial desde 26/11 (R043): no Reel e no carrossel, o CMV do restaurante vai em percentual",
+      "origem": "A55, 11/11"
+    },
+    {
+      "id": "culpar-a-cozinha",
+      "padrao": "\\b(estraga|estragou|lixo|porç[aã]o maior|porç[aã]o a mais|furto|roubo|roubando)\\b",
+      "tipo": "proibido",
+      "trilhas": [
+        "A",
+        "RM"
+      ],
+      "troca": "a causa de conta ou de controle: a mercadoria subiu e o preço não acompanhou, prato sem ficha técnica, falta de controle",
+      "motivo": "Acusar roubo ou erro da equipe gera repúdio nas Sessões (\"não posso acusar roubo ou erro\")",
+      "origem": "A55, 11/11"
+    },
+    {
+      "id": "desperdicio-perda-anuncio",
+      "padrao": "\\b(desperd[ií]cios?|perdas?)\\b",
+      "tipo": "conferir",
+      "trilhas": [
+        "A",
+        "RM"
+      ],
+      "troca": "liberado como consequência de prato sem ficha técnica e de falta de controle; nunca como culpa da cozinha ou da equipe",
+      "motivo": "Liberado pelo Rodrigo em 17/11/2026, a partir da correção do A57 (ficha técnica: prato sem ficha, perda, desperdício, falta de controle)",
+      "origem": "A57, 13/11; decisão de 17/11"
+    },
+    {
+      "id": "culpar-a-cozinha-linha",
+      "padrao": "\\b(desperd[ií]cio|estraga|lixo|porç[aã]o maior|porç[aã]o a mais|furto|roubo)\\b",
+      "tipo": "conferir",
+      "trilhas": [
+        "R",
+        "C"
+      ],
+      "troca": "pode entrar como porta do papel contra o caixa, nunca como culpa da equipe",
+      "motivo": "Na Linha Editorial o papel contra o caixa inclui desperdício e furto (regras-da-linha, 5 e 11)",
+      "origem": "C010, 05/11"
+    },
+    {
+      "id": "preco-velho",
+      "padrao": "\\bpreço velho\\b|\\ba parte do dono\\b",
+      "tipo": "proibido",
+      "trilhas": [
+        "R",
+        "C",
+        "A",
+        "RM"
+      ],
+      "troca": "o preço do cardápio; o salário do dono",
+      "motivo": "O teste do qual: o dono ouve uma vez e não pode perguntar qual",
+      "origem": "A55, 11/11"
+    },
+    {
+      "id": "qual-conversa-prato",
+      "padrao": "\\ba conversa\\b|\\bo prato\\b",
+      "tipo": "conferir",
+      "trilhas": [
+        "R",
+        "C",
+        "A",
+        "RM"
+      ],
+      "troca": "dizer qual: eu converso com você trinta minutos; os pratos; o prato que mais vende",
+      "motivo": "O teste do qual",
+      "origem": "A55, 11/11"
+    },
+    {
+      "id": "conta-como-calculo",
+      "padrao": "\\ba conta do prato\\b|\\b(fazer|faz|fiz|faça|fazendo) a conta\\b|\\bpela conta\\b|\\bpelo número\\b",
+      "tipo": "proibido",
+      "trilhas": [
+        "R",
+        "C",
+        "A",
+        "RM"
+      ],
+      "troca": "o custo do prato calculado; o que o dono ganha de concreto",
+      "motivo": "Conta no sentido de cálculo é proibida; conta fixa (a despesa) pode. Jargão abolido em 29/10",
+      "origem": "A55, 11/11 e regras-da-linha 2"
+    },
+    {
+      "id": "o-nem",
+      "padrao": "\\bnem quanto\\b|\\bnão sabe nem\\b",
+      "tipo": "proibido",
+      "trilhas": [
+        "R",
+        "C",
+        "A",
+        "RM"
+      ],
+      "troca": "não sabe quanto vai tirar",
+      "motivo": "O nem soa como dedo na cara",
+      "origem": "A55, 11/11"
+    },
+    {
+      "id": "por-video",
+      "padrao": "\\bpor v[ií]deo\\b",
+      "tipo": "proibido",
+      "trilhas": [
+        "A",
+        "RM"
+      ],
+      "troca": "por videochamada",
+      "motivo": "Vídeo pode ser ouvido como aula gravada",
+      "origem": "A55, 11/11"
+    },
+    {
+      "id": "conjuge-socio-frio",
+      "padrao": "\\b(esposa|esposo|marido|c[oô]njuge|s[oó]cios?|venha com)\\b",
+      "tipo": "proibido",
+      "trilhas": [
+        "A"
+      ],
+      "troca": "a família como argumento só no remarketing",
+      "motivo": "Venha com ela soa terapia de casal para quem não te conhece",
+      "origem": "A55, 11/11"
+    },
+    {
+      "id": "fica-para-voce",
+      "padrao": "\\bo que (fica|sobra) para (você|o senhor)\\b",
+      "tipo": "proibido",
+      "trilhas": [
+        "R",
+        "C",
+        "A",
+        "RM"
+      ],
+      "troca": "o seu lucro",
+      "motivo": "O teste do qual: fica de quê?",
+      "origem": "A56, 13/11"
+    },
+    {
+      "id": "cliente-do-dia",
+      "padrao": "\\bo cliente d[aoe] (segunda|terça|quarta|quinta|sexta|sábado|domingo)\\b",
+      "tipo": "proibido",
+      "trilhas": [
+        "R",
+        "C",
+        "A",
+        "RM"
+      ],
+      "troca": "o seu cliente",
+      "motivo": "O reajuste afeta a mesa em qualquer dia; o recorte estreita a dor",
+      "origem": "A56, 13/11"
+    },
+    {
+      "id": "periodo-passado",
+      "padrao": "\\b(janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|ano|natal|ano-novo|réveillon) passad[oa]\\b|\\bano-novo de \\d{4}\\b",
+      "tipo": "proibido",
+      "trilhas": [
+        "R",
+        "C",
+        "A",
+        "RM"
+      ],
+      "troca": "o mesmo período do ano anterior com o ano escrito: fim de dezembro de 2025",
+      "motivo": "Passado deixa o qual",
+      "origem": "C015, 17/11"
+    },
+    {
+      "id": "ganhou-x-sobrou",
+      "padrao": "\\bganh(ou|ei|amos|aram)\\b",
+      "tipo": "conferir",
+      "trilhas": [
+        "R",
+        "C"
+      ],
+      "troca": "sobrou, quando é venda menos mercadoria, imposto e cartão",
+      "motivo": "Termo do Rodrigo para esse racional",
+      "origem": "C015, 17/11"
+    },
+    {
+      "id": "margem-na-lamina",
+      "padrao": "\\bmargem\\b",
+      "tipo": "conferir",
+      "trilhas": [
+        "C"
+      ],
+      "troca": "o quanto esses dias ajudaram a pagar as contas, quando a lâmina é de conta",
+      "motivo": "Racional na linguagem do balcão",
+      "origem": "C015, 17/11"
+    },
+    {
+      "id": "pra-pro-num",
+      "padrao": "\\b(pra|pro|pros|pras|num|numa)\\b",
+      "tipo": "proibido",
+      "trilhas": [
+        "R",
+        "C",
+        "A",
+        "RM"
+      ],
+      "troca": "para, para o, em um, em uma",
+      "motivo": "Regra de linguagem da linha",
+      "origem": "regras-da-linha 5"
+    },
+    {
+      "id": "te-paga",
+      "padrao": "\\bte paga\\b|\\bmais te paga\\b",
+      "tipo": "proibido",
+      "trilhas": [
+        "R",
+        "C",
+        "A",
+        "RM"
+      ],
+      "troca": "o quanto o prato ajuda a pagar as contas; margem",
+      "motivo": "Proibido desde outubro",
+      "origem": "regras-da-linha 5"
+    },
+    {
+      "id": "lucro-liquido",
+      "padrao": "\\blucro líquido\\b",
+      "tipo": "proibido",
+      "trilhas": [
+        "R",
+        "C",
+        "A",
+        "RM"
+      ],
+      "troca": "lucro operacional",
+      "motivo": "Restaurante tem lucro operacional",
+      "origem": "regras-da-linha 5"
+    },
+    {
+      "id": "metodo-14",
+      "padrao": "\\bmétodo (dos )?14\\s?%|\\bde dono para dono\\b",
+      "tipo": "proibido",
+      "trilhas": [
+        "R",
+        "C",
+        "A",
+        "RM"
+      ],
+      "troca": "método Do Custo ao Lucro; de quem já viveu isso",
+      "motivo": "14% é a meta; o Rodrigo não é dono hoje",
+      "origem": "regras-da-linha 1"
+    },
+    {
+      "id": "minha-loja",
+      "padrao": "\\bminha loja\\b|\\bmeu restaurante\\b",
+      "tipo": "conferir",
+      "trilhas": [
+        "R",
+        "C",
+        "A",
+        "RM"
+      ],
+      "troca": "a jornada no passado (quando eu tinha a rede), ou só em citação de dono",
+      "motivo": "O Rodrigo não tem loja hoje",
+      "origem": "regras-da-linha 1"
+    },
+    {
+      "id": "se-voce-tem-restaurante",
+      "padrao": "\\bse você tem restaurante\\b",
+      "tipo": "proibido",
+      "trilhas": [
+        "R",
+        "C",
+        "A",
+        "RM"
+      ],
+      "troca": "outra forma de filtro (cena, objeto, gente da operação)",
+      "motivo": "Virou fórmula em 24/09",
+      "origem": "regras-da-linha 3"
+    },
+    {
+      "id": "tempo-real",
+      "padrao": "\\bao vivo\\b|\\btempo real\\b",
+      "tipo": "proibido",
+      "trilhas": [
+        "R",
+        "C",
+        "A",
+        "RM"
+      ],
+      "troca": "projeta com os dados que o dono informou",
+      "motivo": "O Painel do Dono não é tempo real",
+      "origem": "regras-da-linha 5"
+    },
+    {
+      "id": "treze-solto",
+      "padrao": "(?<![\\d.,])\\b13\\b(?!º)",
+      "tipo": "proibido",
+      "trilhas": [
+        "R",
+        "C",
+        "A",
+        "RM"
+      ],
+      "troca": "décimo terceiro (fala) ou 13º (tela)",
+      "motivo": "O 13 nunca sozinho",
+      "origem": "regras-da-linha 5"
+    },
+    {
+      "id": "sessao-uma-hora",
+      "padrao": "\\buma hora\\b|\\bsessenta minutos\\b",
+      "tipo": "conferir",
+      "trilhas": [
+        "R",
+        "C",
+        "A",
+        "RM"
+      ],
+      "troca": "trinta minutos",
+      "motivo": "A Sessão Estratégica tem 30 minutos",
+      "origem": "regras-da-linha 1"
+    },
+    {
+      "id": "blend",
+      "padrao": "\\bblend\\b",
+      "tipo": "proibido",
+      "trilhas": [
+        "R",
+        "C",
+        "A",
+        "RM"
+      ],
+      "troca": "carne de hambúrguer",
+      "motivo": "Língua do dono",
+      "origem": "regras-da-linha 6"
+    },
+    {
+      "id": "travessao-exclamacao",
+      "padrao": "—|!",
+      "tipo": "proibido",
+      "trilhas": [
+        "R",
+        "C",
+        "A",
+        "RM"
+      ],
+      "troca": "ponto, vírgula ou dois pontos",
+      "motivo": "Checklist Light Copy",
+      "origem": "checklist-light-copy 1 e 2"
+    },
+    {
+      "id": "mesmo-que",
+      "padrao": "\\bmesmo que\\b|\\bsem precisar\\b",
+      "tipo": "proibido",
+      "trilhas": [
+        "R",
+        "C",
+        "A",
+        "RM"
+      ],
+      "troca": "argumento direto",
+      "motivo": "Checklist Light Copy",
+      "origem": "checklist-light-copy 6"
+    },
+    {
+      "id": "lucro-de-cada-100",
+      "padrao": "\\b(\\d+|três|quatro|cinco|catorze|quatorze) de cada 100( reais)?( vendidos)?\\b",
+      "tipo": "conferir",
+      "trilhas": [
+        "R",
+        "C",
+        "A",
+        "RM"
+      ],
+      "troca": "o lucro em reais no fechamento do mês, e a meta como 14% de lucro operacional comparada no fechamento do mês",
+      "motivo": "O lucro é sempre o fechamento do mês; a comparação é em cima do fechamento, não de cada 100 vendidos",
+      "origem": "C018, 19/11"
+    },
+    {
+      "id": "frase-de-efeito-em-par",
+      "padrao": "\\bpor fora,.{0,40}\\bpor dentro\\b|\\bno papel,.{0,40}\\bna prática\\b",
+      "tipo": "conferir",
+      "trilhas": [
+        "R",
+        "C",
+        "A",
+        "RM"
+      ],
+      "troca": "dizer o mecanismo em palavras",
+      "motivo": "Frase de efeito em par soa escrita (R039)",
+      "origem": "R039, 17/11"
+    },
+    {
+      "id": "percentual-em-de-cada-cem",
+      "padrao": "\\bde cada (cem|100)( reais)?\\b|\\bde cada R\\$ ?100\\b",
+      "tipo": "proibido",
+      "trilhas": [
+        "R",
+        "C",
+        "A",
+        "RM"
+      ],
+      "troca": "falar em por cento (60% da venda, o ideal fica entre 28% e 32%)",
+      "motivo": "CMV do restaurante (a conta global da mercadoria sobre a venda) se diz em percentual, como o dono e o Rodrigo falam; \"de cada cem reais\" não é assim que funciona",
+      "origem": "R043, 26/11"
+    },
+    {
+      "id": "lucro-preso",
+      "padrao": "\\blucro\\b.{0,40}\\bpreso\\b",
+      "tipo": "conferir",
+      "trilhas": [
+        "R",
+        "C",
+        "A",
+        "RM"
+      ],
+      "troca": "o lucro ficou anos parado",
+      "motivo": "\"Parado\" é melhor que \"preso\"",
+      "origem": "A58, 28/11"
+    },
+    {
+      "id": "vagas-por-isso-sao",
+      "padrao": "\\bsou eu que atendo, por isso são\\b",
+      "tipo": "conferir",
+      "trilhas": [
+        "A",
+        "RM"
+      ],
+      "troca": "Como sou eu que atendo, eu abro três vagas por semana",
+      "motivo": "\"Por isso são\" soa sem conexão; a troca parece conversa",
+      "origem": "A58, 28/11"
+    },
+    {
+      "id": "minhas-lojas",
+      "padrao": "\\b(nas )?minhas lojas\\b",
+      "tipo": "conferir",
+      "trilhas": [
+        "A",
+        "RM"
+      ],
+      "troca": "nos meus restaurantes",
+      "motivo": "Dois donos leigos estranharam \"lojas\" e o Rodrigo trocou",
+      "origem": "A58, 28/11"
+    }
   ]
 }

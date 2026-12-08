@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 FERR = Path(__file__).resolve().parent
 sys.path.insert(0, str(FERR))
-from ambiente import FONTES, TRABALHO, ambiente, deep_filter
+from ambiente import FONTES, TRABALHO, achar_na_peca, ambiente, deep_filter, pasta_da_peca
 cfg = json.load(open(sys.argv[1], encoding="utf-8"))
 # arquivos intermediários: por padrão em %LOCALAPPDATA%/reels-editar/trabalho/{código}, preenchidos pelo preparar.py
 TRAB = Path(cfg.get("trabalho") or TRABALHO / cfg["codigo"]); TRAB.mkdir(parents=True, exist_ok=True)
@@ -22,13 +22,41 @@ P_CY = cfg.get("palco_cy", P_CARD_Y + round(P_CARD_W * 0.58) + 32 + P_D // 2)  #
 P_TELA_ALT = 720  # aula no palco (R029): a tela animada entra em 1080 × 720, de y P_CARD_Y para baixo
 P_LEG_Y = cfg.get("palco_legenda_y", P_CY + P_D // 2 + 110)
 cfg.setdefault("audio16k", str(TRAB / "audio16k.wav"))
+# Preset do microfone sem fio (DJI Mic Mini 2, A57, aprovado pelo Rodrigo em 24/11/2026): áudio D com os picos
+# estourados refeitos antes da IA, aprimorar voz 75 e a respiração abaixada 40 dB entre as frases.
+# Os campos escritos no JSON continuam valendo por cima do preset.
+if cfg.get("audio") == "dji":
+    cfg.setdefault("reparar_picos", True)
+    cfg.setdefault("aprimorar_voz", 75)
+    cfg.setdefault("respiracao", "voz")
+    cfg.setdefault("respiracao_db", -40)
+# R047 (07/12/2026): a versão de áudio escolhida na folha (audio_limpo) entrava sem o preset e a respiração
+# antes das frases voltava inteira. Com audio_limpo, a respiração continua abaixada 40 dB, salvo se o JSON disser outra coisa.
+if cfg.get("audio_limpo"):
+    cfg.setdefault("respiracao", "voz")
+    cfg.setdefault("respiracao_db", -40)
 cfg.setdefault("palavras", str(TRAB / "palavras.json"))
-# bruto, capa, saída e cartões podem vir só com o nome do arquivo: valem a partir da pasta do Reel (onde fica o JSON)
-PASTA = Path(sys.argv[1]).resolve().parent
-na_pasta = lambda c: str(c if Path(c).is_absolute() else PASTA / c)
+# bruto, capa, saída e cartões podem vir só com o nome do arquivo. Regra de 23/11/2026: o JSON mora em
+# {peça}/Edicao/ com o bruto, o áudio sem eco, os cartões e o _CAPA_*.html; na pasta da peça ficam só o roteiro,
+# a capa aprovada e o vídeo final. Cada nome é procurado em Edicao/ e depois na pasta da peça (peça antiga, com
+# o JSON na raiz, continua achando tudo); a capa, na pasta da peça primeiro; a saída é gravada na pasta da peça.
+PASTA = Path(sys.argv[1]).resolve().parent  # onde está o JSON (Edicao/ ou, na peça antiga, a pasta da peça)
+PECA = pasta_da_peca(PASTA)
+EDICAO_DIR = PECA / "Edicao"
+
+
+def na_pasta(c, peca_primeiro=False):
+    if Path(c).is_absolute():
+        return str(c)
+    achado = achar_na_peca(c, PECA, peca_primeiro)
+    return str(achado or PASTA / c)  # não achou: o lugar de sempre (o erro aparece na hora de usar)
+
+
 cfg.setdefault("capa", None)
-for k in ("bruto", "capa", "saida"):
-    if cfg[k]: cfg[k] = na_pasta(cfg[k])
+if cfg["bruto"]: cfg["bruto"] = na_pasta(cfg["bruto"])
+if cfg["capa"]: cfg["capa"] = na_pasta(cfg["capa"], peca_primeiro=True)
+if cfg["saida"] and not Path(cfg["saida"]).is_absolute(): cfg["saida"] = str(PECA / cfg["saida"])
+if cfg.get("audio_limpo"): cfg["audio_limpo"] = na_pasta(cfg["audio_limpo"])  # R040: o áudio sem eco, só com o nome (Edicao/)
 for c in cfg.get("cartoes", []):
     c["arquivo"] = na_pasta(c["arquivo"])
 
@@ -269,6 +297,24 @@ for k, z in enumerate(cfg["zoom"]):
                    (e + 0.1, z["zoom"]), (e + 1.1, volta)]
 chaves.append((DUR + 1, chaves[-1][1]))
 
+# punch (R046, 04/12/2026): salto seco de zoom (padrão 1,10) a cada corte depois do título, alternando
+# (entra num corte, sai no seguinte). "punch": true, ou {"zoom": 1.1, "cortes": true, "frases": ["40 mil"]};
+# as frases dão um degrau a mais no começo da palavra. Sem "punch" no JSON, nada muda.
+_pc = cfg.get("punch")
+_pc = {} if _pc is True else (_pc or None)
+PUNCH_Z, PUNCH_T = 1.0, []
+if _pc is not None:
+    PUNCH_Z = float(_pc.get("zoom", 1.10))
+    _ta0 = cfg.get("titulo_ate", 3.0) + 0.3
+    if _pc.get("cortes", True):
+        PUNCH_T += [o for o in offs[1:] if o > _ta0]
+    PUNCH_T += [acha(fr)[0] - 0.03 for fr in _pc.get("frases", [])]
+    _pt = []
+    for x in sorted(PUNCH_T):
+        if not _pt or x - _pt[-1] > 0.8: _pt.append(x)  # dois degraus colados piscariam
+    PUNCH_T = _pt
+    print("punch:", ", ".join(f"{x:.2f}" for x in PUNCH_T))
+
 def expr_zoom(desloc):
     t = f"(it+{desloc:.3f})"
     partes = [f"{chaves[0][1]:.3f}"]
@@ -277,6 +323,8 @@ def expr_zoom(desloc):
         c = f"clip(({t}-{t0:.3f})/{t1 - t0:.3f},0,1)"
         partes.append(f"{z1 - z0:+.3f}*{c}*{c}*(3-2*{c})")
     z = "".join(partes)
+    if PUNCH_T:
+        z = f"({z})*(1+{PUNCH_Z - 1:.3f}*mod(" + "+".join(f"gte({t},{x:.3f})" for x in PUNCH_T) + ",2))"
     _sem = list(div_out()) + (list(janelas) if cfg.get("div_sem_zoom") and DIVIDIDA else [])
     if _sem:  # na tela dividida o zoom fica em 1 (div_sem_zoom: também nas janelas de cartão, R035)
         fora = "+".join(f"between({t},{a:.3f},{b:.3f})" for a, b in _sem)
@@ -402,7 +450,10 @@ for k, it in enumerate(itens):
     # R033 (05/11): frase nova começa legenda nova. A transcrição nem sempre põe o ponto, mas abre a frase com
     # maiúscula ("... há meses Casa cheia no sábado"), então a palavra seguinte em maiúscula também quebra o bloco
     nova_frase = cfg.get("quebra_frase", True) and k + 1 < len(itens) and         (re.match(r"[A-ZÁÉÍÓÚÂÊÔÃÕÇ]([a-záéíóúâêôãõç]|$)", itens[k + 1]["t"]) or k + 1 in INICIO_FRASE)
-    if not cola and (re.search(r"[.,:?!]$", it["t"]) or nova_frase or len(atual) >= 3 or sum(len(x["t"]) for x in atual) >= 15):
+    # RM002 (16/11): legenda_max_palavras e legenda_max_letras deixam o bloco ir a 4 palavras ("NÃO PRATO A PRATO"),
+    # com quebra_antes fechando uma ideia por bloco, para não sobrar palavra solta na tela
+    if not cola and (re.search(r"[.,:?!]$", it["t"]) or nova_frase or len(atual) >= cfg.get("legenda_max_palavras", 3)
+                     or sum(len(x["t"]) for x in atual) >= cfg.get("legenda_max_letras", 15)):
         blocos.append(atual); atual = []
 if atual: blocos.append(atual)
 limpa = lambda t: re.sub(r"(?<!\d)[.,]|[.,](?!\d)|[!?]", "", t).upper()  # tira pontuação, mas mantém 1.500 e 2,5
@@ -427,24 +478,58 @@ for c in contadores:
     t1 = acha(c["fim"], s0)[1] + c.get("folga", 0.4) if c.get("fim") else s0 + c.get("dura", 3.0)
     tempos_cont.append([s0, t1])
 # cartão que acaba a menos de 0,6 s do próximo fica até o próximo entrar (sem piscar o rosto cheio no meio)
-TELA_CHEIA = [c.get("tipo") in ("distancia", "veredito", "lado") for c in contadores]  # efeito de tela cheia, por cima do vídeo
+TELA_CHEIA = [c.get("tipo") in ("distancia", "veredito", "lado", "parede", "impacto", "traco", "capitulos") for c in contadores]  # efeito de tela cheia, por cima do vídeo
 _seq = sorted(tempos + [tc for tc, cheia in zip(tempos_cont, TELA_CHEIA) if not cheia])
 for a, b in zip(_seq, _seq[1:]):
     if b[0] - a[1] < 0.6: a[1] = b[0]
 for c, (t0, t1) in zip(contadores, tempos_cont):
     c["dura"] = t1 - t0
 DIVIDIDA = cfg.get("tela_dividida", True)
+# 20/11/2026 (regra do Rodrigo): motion de tela cheia nunca em cima do rosto. A cabeça no quadro final fica em
+# volta de (FX, FY) (o zoom é ancorado ali); rosto_tam = [largura, altura] da cabeça com o cabelo, sem zoom.
+_zmax = max([z.get("zoom", 1.0) for z in cfg.get("zoom", [])] + list(cfg.get("zoom_base", [1.06, 1.0]))) * PUNCH_Z
+_rw, _rh = cfg.get("rosto_tam", [480, 760])
+for c, cheia in zip(contadores, TELA_CHEIA):
+    if cheia and not c.get("sobre_rosto"):
+        c["_rosto"] = [FX * W, FY * H - 0.08 * _rh * _zmax, _rw * _zmax / 2, _rh * _zmax / 2]
+# traço à mão (R046): "alvo": "legenda" (o bloco de legenda na tela quando o traço começa) ou "palavra" (só a
+# palavra da âncora, dentro do bloco). A caixa é medida como o libass mede a fonte do estilo da legenda.
+def _caixa_legenda(t, so_palavra=False):
+    import legenda_estilos as _LE
+    from fontTools.ttLib import TTFont
+    est = _LE.estilos("&H00FFFFFF&").get(cfg.get("legenda_estilo", "contorno")) or _LE.estilos("&H00FFFFFF&")["contorno"]
+    arq = FONTES / (est[0].replace(" ", "-") + ".ttf")
+    os2 = TTFont(str(arq))["OS/2"]
+    fnt = ImageFont.truetype(str(arq), round(est[1] * 1000 / (os2.usWinAscent + os2.usWinDescent)))
+    larg = lambda s_: fnt.getlength(s_) + len(s_)
+    k_bl = max(k for k, b_ in enumerate(blocos) if b_[0]["s"] <= t + 0.02)
+    pal = [limpa(x["t"]) for x in blocos[k_bl]]
+    tw = sum(larg(x) for x in pal) + larg(" ") * (len(pal) - 1)
+    yb = cfg.get("legenda_base_y", 1516)
+    x0, x1 = W / 2 - tw / 2, W / 2 + tw / 2
+    if so_palavra:
+        wi = max(k for k, x in enumerate(blocos[k_bl]) if x["s"] <= t + 0.02)
+        x0 += sum(larg(x) + larg(" ") for x in pal[:wi]); x1 = x0 + larg(pal[wi])
+    return [round(x0), round(yb - 0.81 * est[1]), round(x1), round(yb - 0.05 * est[1])]
+for c, (t0, t1) in zip(contadores, tempos_cont):
+    if c.get("tipo") == "traco" and c.get("alvo") in ("legenda", "palavra"):
+        c["_alvo"] = _caixa_legenda(t0, c["alvo"] == "palavra")
+        print(f"traço em \"{c['palavra']}\": alvo {c['_alvo']}")
 janelas = []  # cartões e contadores colados viram uma janela só de tela dividida
 for t0, t1 in sorted(tempos + [tc for tc, cheia in zip(tempos_cont, TELA_CHEIA) if not cheia]):
     if janelas and t0 - janelas[-1][1] < 0.05: janelas[-1][1] = t1
     else: janelas.append([t0, t1])
 na_divisao = lambda t: DIVIDIDA and any(j0 - 0.01 <= t < j1 for j0, j1 in janelas)
 
-# cores da legenda: cada vídeo tem a sua cor de destaque; palavras-chave ficam coloridas o tempo todo
-CORES = {"amarelo": "&H0000E6FF&", "verde": "&H0084DC3D&", "vermelho": "&H005A5AFF&", "laranja": "&H00248CFF&",
-         "dourado": "&H005AC1E8&", "branco": "&H00FFFFFF&", "lilas": "&H00FFA8C8&", "rosa": "&H00B67AFF&", "ciano": "&H00E6E15C&"}  # cor em BGR
+# cores e estilos da legenda vêm de legenda_estilos.py (o mesmo módulo monta a folha de escolha no folhas.py)
+import legenda_estilos as LE
+CORES = LE.CORES
 mudancas = sorted((acha(m["de"])[0], CORES[m["cor"]]) for m in cfg.get("cores_legenda", []))
 COR_VIDEO = CORES[cfg.get("cor_legenda", "amarelo")]  # uma cor de destaque por vídeo, fixa do começo ao fim
+# pulso (R046): a palavra-chave dita cresce até 125% e troca para a cor do pulso. "pulso": true ou {"cor", "escala"}
+_pu = cfg.get("pulso")
+PULSO = (CORES[(_pu if isinstance(_pu, dict) else {}).get("cor", "amarelo")],
+         (_pu if isinstance(_pu, dict) else {}).get("escala", 125)) if _pu else None
 def cor_em(t):
     cor = COR_VIDEO
     for t0, c in mudancas:
@@ -455,112 +540,49 @@ for frase in cfg.get("palavras_chave", []):
     s0, e0 = acha(frase)
     chave |= {id(it) for it in itens if s0 - 0.01 <= it["s"] <= e0}
 
-CAIXA = cfg.get("legenda_estilo") == "caixa"
-if CAIXA:
-    from PIL import ImageFont as _IF
-    from fontTools.ttLib import TTFont as _TT
-    _os2 = _TT(str(FONTES / "Montserrat-ExtraBold.ttf"))["OS/2"]
-    _EM = 62 * 1000 / (_os2.usWinAscent + _os2.usWinDescent)  # o libass mede o tamanho pela altura de linha do Windows
-    _F_LEG = _IF.truetype(str(FONTES / "Montserrat-ExtraBold.ttf"), round(_EM))
-    _larg = lambda s: _F_LEG.getlength(s) + len(s)  # Spacing 1 do estilo
-    def _ret(x0, y0, x1, y1, r):  # retângulo de cantos redondos em desenho ASS
-        return (f"m {x0 + r:.0f} {y0:.0f} l {x1 - r:.0f} {y0:.0f} b {x1:.0f} {y0:.0f} {x1:.0f} {y0:.0f} {x1:.0f} {y0 + r:.0f} "
-                f"l {x1:.0f} {y1 - r:.0f} b {x1:.0f} {y1:.0f} {x1:.0f} {y1:.0f} {x1 - r:.0f} {y1:.0f} l {x0 + r:.0f} {y1:.0f} "
-                f"b {x0:.0f} {y1:.0f} {x0:.0f} {y1:.0f} {x0:.0f} {y1 - r:.0f} l {x0:.0f} {y0 + r:.0f} b {x0:.0f} {y0:.0f} {x0:.0f} {y0:.0f} {x0 + r:.0f} {y0:.0f}")
-    def caixa_eventos(bl, wi, chave, cor, a, b, yb):
-        """yb = base do texto. Camada 0: caixa; 1: pílula da palavra dita; 2: texto."""
-        pal = [limpa(x["t"]) for x in bl]
-        esp = _larg(" ")
-        tw = sum(_larg(p) for p in pal) + esp * (len(pal) - 1)
-        x0 = W / 2 - tw / 2
-        topo, base = yb - 50, yb - 14  # do topo da maiúscula até a linha de base
-        out = [f"Dialogue: 0,{ts(a)},{ts(b)},Leg,,0,0,0,,{{\\an7\\pos(0,0)\\p1\\bord0\\shad0\\1c&H12170A&\\1a&H26&}}"
-               + _ret(x0 - 30, topo - 14, x0 + tw + 30, base + 14, 26) + "{\\p0}"]
-        px = x0 + sum(_larg(p) + esp for p in pal[:wi])
-        out.append(f"Dialogue: 1,{ts(a)},{ts(b)},Leg,,0,0,0,,{{\\an7\\pos(0,0)\\p1\\bord0\\shad0\\1c{cor}\\1a&H00&}}"
-                   + _ret(px - 12, topo - 4, px + _larg(pal[wi]) + 12, base + 4, 16) + "{\\p0}")
-        txt = []
-        for k, (x, p_) in enumerate(zip(bl, pal)):
-            if k == wi: txt.append(r"{\c&H12170A&}" + p_ + r"{\c&HFFFFFF&}")
-            elif id(x) in chave: txt.append(r"{\c" + cor + "}" + p_ + r"{\c&HFFFFFF&}")
-            else: txt.append(p_)
-        out.append(f"Dialogue: 2,{ts(a)},{ts(b)},Leg,,0,0,0,,{{\\an1\\pos({x0:.0f},{yb})\\bord0\\shad0}}" + " ".join(txt))
-        return out
-
-# estilos da legenda (05/11, R034: o Rodrigo pediu mais variedade de tipo e cor). "caixa" usa caixa_eventos;
-# os outros mudam a linha de estilo do ASS e o jeito da palavra dita e das palavras-chave.
+# estilos (R034 e R040): contorno, caixa, marca, pop, faixa, suave, neon, palavra, aparece, sombra.
+# "caixa" e "marca" são desenhados (Caixa.eventos); os outros mudam a linha de estilo do ASS e o texto de cada instante.
 EST = cfg.get("legenda_estilo", "contorno")
-_bgr = lambda c: c.replace("&H00", "").rstrip("&")
-ESTILOS = {  # fonte, tamanho, texto, contorno, fundo, BorderStyle, contorno (px), sombra, maiúscula
-    "contorno": ("Montserrat ExtraBold", 62, "&H00FFFFFF", "&H00000000", "&H80000000", 1, 4, 3, True),
-    "caixa":    ("Montserrat ExtraBold", 62, "&H00FFFFFF", "&H00000000", "&H80000000", 1, 4, 3, True),
-    "pop":      ("Montserrat Black", 74, "&H00FFFFFF", "&H00000000", "&H00000000", 1, 7, 0, True),
-    "faixa":    ("Montserrat Black", 58, "&H0012170A", "&H00" + _bgr(COR_VIDEO), "&H00000000", 3, 12, 0, True),
-    "suave":    ("Montserrat Bold", 62, "&H00FFFFFF", "&H00000000", "&H96000000", 1, 0, 4, False),
-    "neon":     ("Montserrat Black", 66, "&H00FFFFFF", "&H00" + _bgr(COR_VIDEO), "&H00000000", 1, 5, 0, True),
-}
-_E = ESTILOS.get(EST, ESTILOS["contorno"])
+_E = LE.estilos(COR_VIDEO).get(EST, LE.estilos(COR_VIDEO)["contorno"])
 LIMPA_EST = limpa if _E[8] else (lambda t: re.sub(r"(?<!\d)[.,]|[.,](?!\d)|[!?]", "", t))
-ABRE_EST = r"{\blur6}" if EST == "neon" else ""
-def estilo_tags(cor):
-    """(tag da palavra dita, tag da palavra-chave, tag que volta ao texto normal)"""
-    if EST == "pop":
-        return r"{\c" + cor + r"\fscx122\fscy122}", r"{\c" + cor + "}", r"{\c&HFFFFFF&\fscx100\fscy100}"
-    if EST == "faixa":
-        return r"{\c&HFFFFFF&\fscx108\fscy108}", r"{\c&HFFFFFF&}", r"{\c&H12170A&\fscx100\fscy100}"
-    if EST == "neon":
-        return (r"{\c" + cor + r"\3c&HFFFFFF&\bord3\blur0\fscx110\fscy110}", r"{\c" + cor + "}",
-                r"{\c&HFFFFFF&\3c" + cor + r"\bord5\blur6\fscx100\fscy100}")
-    return r"{\c" + cor + r"\fscx108\fscy108}", r"{\c" + cor + "}", r"{\c&HFFFFFF&\fscx100\fscy100}"
+ABRE_EST = LE.abre(EST)
+CAIXA = EST in ("caixa", "marca")
+if CAIXA: _CX = LE.Caixa(W, ts)
 
+LEG_DESDE = float(cfg.get("legenda_desde", 0.0))  # segundos do vídeo final antes dos quais não há legenda
 BORDAS_DIV = sorted({x for j in janelas for x in j} | {x for j in div_out() for x in j}) if (janelas or CENAS_DIV) else []
 ev = []
 for bi, bl in enumerate(blocos):
     prox = blocos[bi + 1][0]["s"] if bi + 1 < len(blocos) else bl[-1]["e"] + 0.4
     cor = cor_em(bl[0]["s"])
+    chave_k = {k for k, x in enumerate(bl) if id(x) in chave}
     for wi, w in enumerate(bl):
         ini = w["s"] if wi else bl[0]["s"]
         fim = bl[wi + 1]["s"] if wi + 1 < len(bl) else (prox if prox - bl[-1]["e"] < 0.35 else bl[-1]["e"] + 0.15)
-        partes_l = []
-        dita, chv, volta = estilo_tags(cor)
-        for k, x in enumerate(bl):
-            if k == wi:
-                partes_l.append(dita + LIMPA_EST(x["t"]) + volta)
-            elif id(x) in chave:
-                partes_l.append(chv + LIMPA_EST(x["t"]) + volta)
-            else:
-                partes_l.append(LIMPA_EST(x["t"]))
+        texto_l = LE.linha([LIMPA_EST(x["t"]) for x in bl], wi, chave_k, cor, EST, pulso=PULSO)
         # a legenda troca de lugar no instante em que a tela dividida entra ou sai, mesmo no meio de um bloco
         # (no R028 o bloco que começava antes do cartão ficava embaixo, em cima do rosto)
         cortes_pos = [ini] + sorted(b for b in BORDAS_DIV if ini + 0.02 < b < fim - 0.02) + [fim]
-        if CAIXA:  # legenda em caixa (R029): fundo verde-escuro arredondado e a palavra dita numa pílula da cor do vídeo
+        if CAIXA:  # legenda desenhada: caixa (R029) ou marca-texto (R040)
             for a_pos, b_pos in zip(cortes_pos, cortes_pos[1:]):
-                if na_divisao(a_pos + 0.01): yb = 962 + 40
+                if b_pos <= LEG_DESDE + 0.01: continue
+                a_pos = max(a_pos, LEG_DESDE)
+                if na_divisao(a_pos + 0.01): yb = cfg.get("legenda_div_cartao_y", 962) + 40  # R038: a caixa também segue a linha da legenda configurada
                 elif na_cena_div(a_pos + 0.01) and not PALCO: yb = cfg.get("legenda_div_y", 1000 if HORIZONTAL else 1130)  # no palco a legenda fica sempre embaixo
                 else: yb = H - (H - cfg.get("legenda_base_y", 1516))
-                ev.extend(caixa_eventos(bl, wi, chave, cor, a_pos, b_pos, yb))
+                ev.extend(_CX.eventos([limpa(x["t"]) for x in bl], wi, chave_k, cor, a_pos, b_pos, yb, EST))
             continue
         for a_pos, b_pos in zip(cortes_pos, cortes_pos[1:]):
+            # RM001 (11/11): capa com o texto embaixo; a legenda só entra quando o título dos 3 s sai
+            if b_pos <= LEG_DESDE + 0.01: continue
+            a_pos = max(a_pos, LEG_DESDE)
             if na_divisao(a_pos + 0.01) and PALCO: pos = r"{\an5\pos(540,%d)}" % P_LEG_Y  # palco: abaixo da etiqueta
             elif na_divisao(a_pos + 0.01): pos = r"{\an5\pos(540,%d)}" % cfg.get("legenda_div_cartao_y", 962)  # tela dividida com cartão: legenda na linha da divisão
             elif na_cena_div(a_pos + 0.01): pos = r"{\an2\pos(%d,%d)}" % (W // 2, cfg.get("legenda_div_y", 1000 if HORIZONTAL else 1130))  # tela dividida do OBS
             else: pos = ""
-            ev.append(f"Dialogue: 0,{ts(a_pos)},{ts(b_pos)},Leg,,0,0,0,,{pos}{ABRE_EST}" + " ".join(partes_l))
+            ev.append(f"Dialogue: 0,{ts(a_pos)},{ts(b_pos)},Leg,,0,0,0,,{pos}{ABRE_EST}" + texto_l)
 leg_y = cfg.get("legenda_base_y", 1000 if HORIZONTAL else 1516)
-(TRAB / "legenda.ass").write_text(f"""[Script Info]
-ScriptType: v4.00+
-PlayResX: {W}
-PlayResY: {H}
-WrapStyle: 2
-ScaledBorderAndShadow: yes
-
-[V4+ Styles]
-Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Leg,{_E[0]},{_E[1]},{_E[2]},&H00FFFFFF,{_E[3]},{_E[4]},0,0,0,0,100,100,1,0,{_E[5]},{_E[6]},{_E[7]},2,60,60,{H - leg_y},1
-
-[Events]
-Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-""" + "\n".join(ev) + "\n", encoding="utf-8")
+(TRAB / "legenda.ass").write_text(LE.cabecalho(W, H, EST, COR_VIDEO, leg_y) + "\n".join(ev) + "\n", encoding="utf-8")
 
 def ts_srt(t):
     ms = int(round(t * 1000)); return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
@@ -579,44 +601,25 @@ if cfg.get("respiracao") == "voz":
     import wave
     import numpy as np
     RESP_DB = RESP_DB or -30
-    fonte = TRAB / "audio_d.wav"
+    # A56: medir o áudio que vai ao ar. A57: o áudio D é feito aqui mesmo (e reaproveitado na render), para a
+    # primeira render não medir o bruto, em que a respiração aparece diferente.
+    from audio_d import fazer_audio_d
+    fonte = Path(cfg["audio_limpo"]) if cfg.get("audio_limpo") else fazer_audio_d(
+        cfg["bruto"], TRAB, cfg.get("reparar_picos"), cfg.get("aprimorar_voz", 75))
     if fonte.exists():  # o áudio já limpo pela IA (de uma render anterior) mostra só o que sobrou
         _raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(fonte), "-ac", "1", "-ar", "16000", "-f", "s16le", "-"],
                               capture_output=True).stdout
     else:
         _w = wave.open(cfg["audio16k"]); _raw = _w.readframes(_w.getnframes())
     amostras = np.frombuffer(_raw, np.int16).astype(float) / 32768
-    # R031: guiar pelas palavras do Whisper deixava passar a maior parte, porque ele estica a palavra por cima
-    # da inspiração. Agora a guia é a própria voz: tudo fora da voz abaixa, menos o "s", "ch" e "f" (chiado agudo)
-    # colado numa palavra e o começo e o fim de cada palavra.
-    hz = np.fft.rfftfreq(480, 1 / 16000); jan = np.hanning(480)
-    tt, nivel_db, vozeado, agudo = [], [], [], []
-    for i in range(int(INICIO * 16000), min(len(amostras), int(FIM * 16000)) - 480, 160):
-        q = amostras[i:i + 480]
-        db = 20 * np.log10(np.sqrt((q ** 2).mean()) + 1e-9)
-        ac = np.correlate(q, q, "full")[479:]; ac = ac / (ac[0] + 1e-12)
-        esp = np.abs(np.fft.rfft(q * jan))
-        tt.append(i / 16000 + 0.015); nivel_db.append(db)
-        # acima de -28 dB é fala mesmo sem tom regular (vogal arrastada no fim da frase, R031); respiração fica abaixo
-        vozeado.append(db > -28 or (db > -40 and ac[40:320].max() > 0.55))
-        agudo.append((esp * hz).sum() / (esp.sum() + 1e-12) > 3800)
-    n = len(tt); protegido = list(vozeado)
-    for k in range(n):
-        if vozeado[k]:
-            for m in range(max(0, k - 4), min(n, k + 11)):  # 40 ms antes da voz (consoante) e 100 ms depois (cauda)
-                protegido[m] = True
-    for k in range(n):  # chiado agudo encostado numa palavra (até 350 ms) é consoante, não respiração
-        if agudo[k] and nivel_db[k] > -45 and any(vozeado[max(0, k - 35):k + 36]):
-            protegido[k] = True
-    k = 0
-    while k < n:
-        if protegido[k] or nivel_db[k] < -62:
-            k += 1; continue
-        m = k
-        while m < n and not protegido[m] and nivel_db[m] >= -62: m += 1
-        if tt[m - 1] - tt[k] >= 0.05:
-            janelas_resp.append((tt[k] - 0.02, tt[m - 1] + 0.02))
-        k = m
+    # R044 (30/11/2026): os limites do filtro são fixos. A cópia de análise vai para o volume em que eles foram
+    # ajustados (respiracao.REF_LUFS); sem isso, gravação mais baixa deixava o ar passar. As contas moram no respiracao.py.
+    import respiracao as _resp
+    _existe = fonte.exists()
+    _ganho = _resp.ganho_de_analise(fonte if _existe else cfg["audio16k"], INICIO, FIM)
+    print(f"respiração: análise com {_ganho:+.1f} dB (volume de referência {_resp.REF_LUFS} LUFS)")
+    janelas_resp = _resp.janelas_de_ar(amostras, palavras, INICIO, FIM, _ganho)
+    janelas_resp += [tuple(j) for j in cfg.get("respiracao_extra", [])]  # trechos marcados à mão, no tempo do bruto
 elif RESP_DB < 0:
     import wave
     import numpy as np
@@ -633,6 +636,15 @@ elif RESP_DB < 0:
         while b0 > a0 and nivel(b0 + 0.02) > FALA_DB: b0 -= 0.01
         if b0 - a0 >= 0.12 and max(nivel(t) for t in np.arange(a0, b0, 0.01)) <= FALA_DB:
             janelas_resp.append((a0, b0))
+def _juntar(jan):  # R042: trechos que se encostam somavam o ganho (1 - 0,99 × 2) e a respiração voltava inteira
+    out = []
+    for a0, b0 in sorted(jan):
+        if out and a0 <= out[-1][1] + 0.1:
+            out[-1] = (out[-1][0], max(out[-1][1], b0))
+        else:
+            out.append((a0, b0))
+    return out
+janelas_resp = _juntar(janelas_resp)
 def expr_resp():
     g = 10 ** (RESP_DB / 20)
     termos = "+".join(f"clip((t-{a0:.3f})/0.05,0,1)*clip(({b0:.3f}-t)/0.05,0,1)" for a0, b0 in janelas_resp)
@@ -642,7 +654,8 @@ print(f"respiração: {len(janelas_resp)} intervalos abaixados em {RESP_DB} dB")
 # ---------- cor (padrão C: balanço de branco e exposição pelo rosto + acabamento Instagram) ----------
 FILTRO_COR = ""
 if cfg.get("cor") == "original":  # R032: a cor do bruto mantida, só com acabamento leve (a cor C deixou o vídeo amarelo)
-    FILTRO_COR = ",curves=all='0/0 0.25/0.24 0.5/0.5 0.75/0.76 1/1',eq=saturation=1.03,unsharp=5:5:0.35:5:5:0"
+    from cor import ORIGINAL
+    FILTRO_COR = "," + ORIGINAL
     print("cor: original com acabamento leve")
 elif cfg.get("cor", "C") != "nenhuma":
     sys.path.insert(0, str(FERR))
@@ -673,6 +686,15 @@ elif cfg.get("cor", "C") != "nenhuma":
                                       exposicao=cfg.get("cor_exposicao", not cfg.get("cenas_obs")))
     FILTRO_COR = "," + FILTRO_COR
     print("cor:", {k: (v if v is None or isinstance(v, list) else float(v)) for k, v in info_cor.items()})
+
+if cfg.get("cor_ajuste"):  # R040: ajuste escolhido na folha de cores (frio, quente, claro, sobrio, vivo)
+    from cor import AJUSTES
+    for _aj in str(cfg["cor_ajuste"]).split("+"):
+        FILTRO_COR += "," + AJUSTES[_aj]
+    print("cor: ajuste", cfg["cor_ajuste"])
+# R041 (23/11/2026): a foto da capa sai com exatamente o filtro do vídeo. A folha da capa lê este arquivo.
+(TRAB / "cor_filtro.json").write_text(json.dumps({"cor": cfg.get("cor", "C") + ("+" + cfg["cor_ajuste"] if cfg.get("cor_ajuste") else ""),
+                                                  "filtro": FILTRO_COR.lstrip(",")}, ensure_ascii=False), encoding="utf-8")
 
 # ---------- filtro ----------
 p = []
@@ -859,8 +881,12 @@ else:
         ult = f"[vn{k}]"
 if cfg.get("tag_fixa"):
     _ta = cfg.get("titulo_ate", 3.0)
-    p.append(f"movie=tag_fixa.png:loop=0,setpts=N/({FPS}*TB),format=rgba,fade=t=in:st={_ta:.2f}:d=0.3:alpha=1[tagf]")
-    p.append(f"{ult}[tagf]overlay=0:0:shortest=1:enable='gte(t,{_ta:.2f})'[vtag]")
+    # A56 (18/11): "tag_ate" tira a tag depois de N segundos (o Rodrigo quis a pílula só nos 10 primeiros)
+    _tz = cfg.get("tag_ate")
+    _sai = f",fade=t=out:st={_tz - 0.3:.2f}:d=0.3:alpha=1" if _tz else ""
+    _en = f"between(t,{_ta:.2f},{_tz:.2f})" if _tz else f"gte(t,{_ta:.2f})"
+    p.append(f"movie=tag_fixa.png:loop=0,setpts=N/({FPS}*TB),format=rgba,fade=t=in:st={_ta:.2f}:d=0.3:alpha=1{_sai}[tagf]")
+    p.append(f"{ult}[tagf]overlay=0:0:shortest=1:enable='{_en}'[vtag]")
     ult = "[vtag]"
 p.append(f"{ult}subtitles=legenda.ass:fontsdir='{FONTES.as_posix().replace(':', '\\:')}'[vm]")
 p.append(f"[3:v]scale={W}:{H},setsar=1,fps={FPS},format=yuv420p,trim=end_frame=1,setpts=PTS-STARTPTS[cv]")
@@ -875,14 +901,21 @@ if CAM2:  # o bruto horizontal entra como a última entrada do ffmpeg (ver o ren
     p.insert(0, f"[{i_cam2}:v]split={len(trechos)}" + "".join(f"[c2_{i}]" for i in range(len(trechos))))
 (TRAB / "filtro.txt").write_text(";\n".join(p), encoding="utf-8")
 
+_onde = lambda c: (c and (("Edicao/" if Path(c).parent.name == "Edicao" else "pasta da peça/") + Path(c).name)) or "-"
+print("arquivos: bruto", _onde(cfg["bruto"]), "| capa", _onde(cfg["capa"]), "| áudio", _onde(cfg.get("audio_limpo")),
+      "| saída", _onde(cfg["saida"]))
 print(f"{len(trechos)} trechos ({len(trechos) - 1} cortes), duração {DUR + 1 / FPS:.2f}s")
 for (a, b), o in zip(trechos, offs):
     print(f"  {a:6.2f}-{b:6.2f} -> {o:6.2f}  " + " ".join(w["w"] for w in palavras if a - 0.05 <= ajusta(w)[0] < b)[:70])
 print("zoom:", ", ".join(f"{t:.2f}={z:.2f}" for t, z in chaves))
 # plano salvo para o conferir.py escolher os quadros de conferência (tempos já no vídeo final, sem o quadro da capa)
 json.dump({"duracao": DUR + 1 / FPS, "fps": FPS, "titulo_ate": cfg.get("titulo_ate", 3.0), "zoom": chaves[:-1],
-           "cartoes": sorted(tempos + tempos_cont), "cortes": offs[1:], "saida": cfg["saida"], "formato": "16:9" if HORIZONTAL else "9:16",
-           "telas": TELA_JAN, "cliques": CLIQUES, "falas": [[i["t"], round(i["s"], 3)] for i in itens]},
+           "cartoes": sorted(tempos + tempos_cont), "efeitos": [[c.get("tipo", "numero"), round(t0, 3), round(t1, 3), c.get("palavra", "")] for c, (t0, t1) in zip(contadores, tempos_cont)],
+           "punch": PUNCH_T, "cortes": offs[1:], "saida": cfg["saida"], "formato": "16:9" if HORIZONTAL else "9:16",
+           # prévias (_PREVIA_*), versões intermediárias (_*_pico.mp4) e testes de motion vão para Edicao/ (23/11/2026)
+           "pasta_peca": str(PECA), "pasta_edicao": str(EDICAO_DIR),
+           "telas": TELA_JAN, "cliques": CLIQUES, "falas": [[i["t"], round(i["s"], 3)] for i in itens],
+           "trechos": [[round(a, 3), round(b, 3), round(o, 3)] for (a, b), o in zip(trechos, offs)]},  # R040: o folhas.py acha o quadro do bruto de cada instante do vídeo final
           open(TRAB / "plano.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 # ---------- trilha das telas (aula gravada só com a câmera) ----------
@@ -986,7 +1019,10 @@ def quadros_contador(k, c):
     if tipo != "numero":  # preço que cai e conta que monta
         import animacoes
         if tipo == "troca": animacoes.quadros_troca(pasta, c, c.get("_marcas", {}), FPS, FONTES)
-        elif tipo in ("destaque", "grade", "regua", "distancia", "rosca", "placar", "veredito", "lado", "tres"):  # efeitos de 21/10 (A52), placar e veredito (R033), três cartões (A53)
+        elif tipo in ("impacto", "traco", "capitulos"):  # famílias novas do R046 (04/12/2026)
+            import animacoes3
+            getattr(animacoes3, "quadros_" + tipo)(pasta, c, c.get("_marcas", {}), FPS, FONTES)
+        elif tipo in ("destaque", "grade", "regua", "distancia", "rosca", "placar", "veredito", "lado", "tres", "parede", "semanas", "meses"):  # meses (A59); semanas (R041); efeitos de 21/10 (A52), placar e veredito (R033), três cartões (A53)
             import animacoes2
             import inspect
             fn = getattr(animacoes2, "quadros_" + tipo)
@@ -995,6 +1031,12 @@ def quadros_contador(k, c):
             fn(*args)
         else: animacoes.quadros_conta(pasta, c, c.get("_marcas", {}), FPS, FONTES, numero_br)
         print(f"contador {k + 1} ({tipo}): {int(round(c['dura'] * FPS))} quadros")
+        if c.get("_rosto"):  # 20/11: motion nunca em cima do rosto
+            import animacoes2
+            pior, onde = animacoes2.confere_rosto(pasta, c["_rosto"])
+            if pior > 400:
+                print(f"ALERTA: o efeito {k + 1} ({tipo}) cobre parte do rosto ({pior} pixels no quadro {onde}). "
+                      "Mudar o lado, o y ou o tamanho antes de mostrar ao Rodrigo.")
         return pasta
     dura, subida = c.get("dura", 3.0), c.get("subida", 1.4)
     de, ate, casas = c.get("de", 0), c["ate"], c.get("casas", 0)
@@ -1040,17 +1082,8 @@ if "--render" in sys.argv:
     if cfg.get("audio_limpo"):
         audio_base = cfg["audio_limpo"]
     else:  # padrão D, igual ao CapCut: reduzir ruído + aprimorar voz (75%); a normalização a -14 LUFS vem no fim
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", cfg["bruto"], "-vn", "-ac", "1", "-ar", "48000",
-                        "-c:a", "pcm_s16le", "audio_bruto.wav"], cwd=TRAB, check=True)
-        (TRAB / "df").mkdir(exist_ok=True)
-        subprocess.run([deep_filter(), "-D", "-o", "df", "audio_bruto.wav"], cwd=TRAB, check=True,
-                       capture_output=True)
-        subprocess.run(ambiente()["voz"] + [str(FERR / "aprimorar_voz.py"), "df/audio_bruto.wav", "audio_ia.wav",
-                        str(cfg.get("aprimorar_voz", 75))], cwd=TRAB, check=True, capture_output=True)
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "audio_ia.wav", "-af", "highpass=f=70",
-                        "-c:a", "pcm_s24le", "audio_d.wav"], cwd=TRAB, check=True)
-        audio_base = str(TRAB / "audio_d.wav")
-        print("áudio D pronto (reduzir ruído + aprimorar voz)")
+        from audio_d import fazer_audio_d  # com reparar_picos (preset "dji"), os picos estourados são refeitos antes
+        audio_base = str(fazer_audio_d(cfg["bruto"], TRAB, cfg.get("reparar_picos"), cfg.get("aprimorar_voz", 75)))
     audio_in = audio_base
     if janelas_resp:
         (TRAB / "respiracao.txt").write_text(f"asetnsamples=n=240:p=0,volume='{expr_resp()}':eval=frame", encoding="utf-8")

@@ -30,28 +30,56 @@ Qualquer outro valor é tratado no Passo 0 (seção 1). O valor `HIBRIDO`, que a
 
 ## Lacunas do MCP (referência para todas as skills de tráfego)
 
-No modo `MCP_CONECTOR` quase tudo tem ferramenta no conector. Pela lista oficial da Meta (outubro de 2026), cinco operações ainda não têm. Nelas, a skill **não troca de modo**: conduz o aluno por um passo a passo manual curto no Gerenciador de Anúncios (passos numerados, em português) e depois segue o fluxo pelo conector. A única lacuna com reserva por token é a L5 (imagem do computador), e o token serve só para subir a mídia.
+No modo `MCP_CONECTOR` quase tudo tem ferramenta no conector. Pela lista oficial da Meta (outubro de 2026), cinco operações não tinham. Desde 20/11/2026, a L1 e a L5 (subir vídeo e imagem do computador) passaram a ter envio pelo conector (ver L1); as outras três continuam sem ferramenta. Nelas, a skill **não troca de modo**: conduz o aluno por um passo a passo manual curto no Gerenciador de Anúncios (passos numerados, em português) e depois segue o fluxo pelo conector. A única reserva por token é a da L5, e o token serve só para subir a mídia.
 
 No modo `APP` as cinco rodam por `curl` na Graph API, sem passo manual (a exclusão continua com as regras de segurança da L4).
 
-### L1. Subir vídeo novo
+### L1. Subir vídeo novo (e imagem do computador): envio de mídia
 
-O conector só usa vídeo que já está na biblioteca de mídia da conta de anúncios (tool `ads_get_ad_videos`). Passo a passo para o aluno:
+**Atualizado em 20/11/2026** (teste com o R040 na conta Plano A: vídeo de 77 MB e capa PNG entraram na biblioteca com o nome do arquivo, e o vídeo ficou `ready` em cerca de 1 minuto). O conector agora sobe vídeo e imagem do computador. Vale para vídeo novo (esta lacuna) e para imagem do computador (L5). Seguir nesta ordem:
+
+**Antes de enviar:** o envio é escrita na conta e entra no bloco 🛡️ (sozinho, ou como uma linha do lote que vai usar a mídia: "vídeo X e capa Y enviados para a biblioteca da conta"). Conferir o nome do arquivo antes: **o nome do arquivo vira o título do vídeo e o nome da imagem na biblioteca** (`A##_editado.mp4`, `CAPA_A##_Nome.png`), e é por ele que a skill acha a mídia depois. Arquivo sem nome claro vira mais um "untitled".
+
+**Caminho 1. Envio direto pela skill, sem o aluno fazer nada** (`ads_create_upload_url` + `curl` + `ads_finalize_upload`). Um arquivo por URL:
+
+1. `ads_create_upload_url` com `ad_account_id`, `file_name` (exato, como no disco), `mime_type` (`video/mp4`, `video/quicktime`, `image/png`, `image/jpeg` ou `image/gif`) e `file_size` em bytes (`stat -c %s`; no Mac, `stat -f %z`). Limites: imagem até 30 MiB, vídeo até 500 MiB.
+2. `curl -sS -X POST "<upload_url>"` com **todos** os cabeçalhos de `upload_headers` exatamente como vieram, `-H "Content-Type: application/octet-stream" -H "Offset: 0"` e `--data-binary @<caminho>` (nunca `-d` nem `-F`). O cabeçalho `Authorization` desse envio é de uso único e expira: não repetir o valor na resposta ao aluno. Resposta 200 traz o `completion_token`.
+3. `ads_finalize_upload` com o `completion_token` e a mesma conta. Imagem devolve o `hash`; vídeo devolve o `video_id`. **Nunca finalizar o mesmo vídeo duas vezes** (cria dois vídeos): se falhar sem erro claro, procurar o nome com `ads_get_ad_videos` antes de tentar de novo.
+
+**Liberação aos poucos.** Em 20/11/2026 a Meta respondeu "This tool is new and is being gradually rolled out" para a conta Plano A. Com essa resposta, não insistir: ir para o caminho 2 na mesma hora e tentar o caminho 1 de novo no próximo envio.
+
+**Caminho 2 (padrão enquanto o 1 não estiver liberado). Janela de envio do conector.** Chamar `ads_creative_upload_media` com `upload_source: LOCAL_FILE` e a conta. Abre uma janela no app com o botão "Choose files". Mensagem ao aluno:
 
 ```
-O conector da Meta ainda não sobe vídeo novo. Faça assim, leva 2 minutos:
+Abri a janela de envio da Meta aqui no app. Leva 1 minuto:
 
+1. Clique em "Choose files" e escolha os arquivos (pode marcar
+   vários de uma vez, segurando Ctrl, ou Cmd no Mac):
+   {caminho absoluto da pasta}
+   - {arquivo 1}
+   - {arquivo 2}
+2. Clique em "Continue".
+3. Envie a mensagem que a janela montar (ou me avise "enviei").
+```
+
+Sem senha, sem código de dois fatores e sem abrir o Gerenciador. Se a janela não aparecer, ir para o caminho 3.
+
+**Depois do envio (caminhos 1 e 2), conferir sempre:** `ads_get_ad_videos` e `ads_get_ad_images` sem filtro, achar cada arquivo pelo nome, mostrar `Nome (ID)` ou `Nome (hash)` e, no vídeo, consultar `ads_get_ad_videos` com `video_ids: [id]` até `status.video_status` = `ready`. Só usar o `video_id` num criativo depois de `ready`. Status `error`, `upload_failed` ou `expired`: enviar de novo.
+
+**Caminho 3 (reserva). Biblioteca de mídia do Gerenciador**, só quando os dois acima falharem:
+
+```
 1. Abra o Gerenciador de Anúncios (adsmanager.facebook.com) na conta
    de anúncios certa.
 2. No menu de ferramentas, entre em "Biblioteca de mídia".
-3. Clique em "Carregar" e escolha o vídeo no seu computador.
+3. Clique em "Carregar" e escolha os arquivos no seu computador.
 4. Espere o processamento terminar (o vídeo aparece com miniatura).
-5. Me avise aqui ("subi") e me diga o nome do arquivo.
+5. Me avise aqui ("subi").
 ```
 
-Depois do "subi", a skill chama `ads_get_ad_videos`, localiza o vídeo pelo nome, confirma com o aluno (`Nome (ID)`) e segue usando o `video_id` da biblioteca. Se a tela do Gerenciador estiver diferente, pedir ao aluno que descreva o que vê e adaptar os passos.
+A Biblioteca de mídia pode pedir senha e código de dois fatores (proteção da Meta para quem mexe em ativos da empresa): é mais um motivo para preferir os caminhos 1 e 2. Depois do "subi", a mesma conferência acima. Se a tela do Gerenciador estiver diferente, pedir ao aluno que descreva o que vê e adaptar os passos.
 
-Imagem que já está numa URL pública não é lacuna: o criativo do conector aceita `image_url`. Imagem que está só no computador é a lacuna L5.
+Imagem que já está numa URL pública não precisa de envio: o criativo do conector aceita `image_url` (ou `ads_creative_upload_media` com `upload_source: URL`).
 
 ### L2. Buscar interesse por nome
 
@@ -98,26 +126,11 @@ Toda exclusão (inclusive de público pelo conector) tem bloco 🛡️ e "sim" p
 
 ### L5. Subir imagem que está só no computador
 
-O criativo do conector aceita imagem por URL pública (`image_url`), mas não recebe arquivo do computador. Quando as imagens estão só no computador (o caso comum em lote: Black, lançamento, vários criativos), seguir nesta ordem.
+**Atualizado em 20/11/2026:** imagem do computador segue o mesmo envio de mídia da L1 (envio direto pela skill, janela de envio do conector e, por último, Biblioteca de mídia do Gerenciador). Em lote (Black, lançamento, vários criativos), a janela de envio aceita todas as imagens de uma vez. Depois do envio, `ads_get_ad_images` lista as imagens com o `hash`: localizar cada uma pelo nome do arquivo, mostrar `Nome (hash)` e usar o `image_hash` no criativo.
 
-**Caminho 1 (padrão). Biblioteca de mídia, todas as imagens de uma vez.**
+O token só de mídia abaixo virou a última reserva: só quando os três caminhos da L1 falharem.
 
-```
-O conector da Meta ainda não sobe imagem do seu computador. Faça assim,
-leva 2 minutos e vale para todas as imagens de uma vez:
-
-1. Abra o Gerenciador de Anúncios (adsmanager.facebook.com) na conta
-   de anúncios certa.
-2. No menu de ferramentas, entre em "Biblioteca de mídia".
-3. Clique em "Carregar" e selecione todas as imagens de uma vez
-   (segure Ctrl, ou Cmd no Mac, para marcar várias).
-4. Espere todas aparecerem na lista.
-5. Me avise aqui ("subi").
-```
-
-Depois do "subi", procurar entre as tools do conector uma que liste as imagens da conta com o hash (pelo final do nome, como as demais; nome exato e parâmetros vêm do schema, nunca de memória). Se existir: localizar cada imagem pelo nome do arquivo, mostrar a lista `Nome (hash)` para o aluno confirmar e usar o `image_hash` no criativo (conferir no schema da tool de criativo que ela aceita `image_hash`). Se o conector não listar imagens, ou não trouxer o hash, seguir para o caminho 2. Se a tela do Gerenciador estiver diferente, pedir ao aluno que descreva o que vê e adaptar os passos.
-
-**Caminho 2 (reserva). Token só para subir a mídia.**
+**Última reserva. Token só para subir a mídia.**
 
 Exceção controlada à regra "nunca `curl` com token no modo MCP". Não muda o modo: `META_AUTH_MODO` continua `MCP_CONECTOR`, nunca vira `HIBRIDO`, e campanha, conjuntos, criativos e anúncios continuam pelo conector. O token serve **só** para `POST /act_<id>/adimages` (e, se o aluno preferir não passar pelo Gerenciador no vídeo da L1, para `POST` no host `graph-video` em `/advideos`, com as regras de vídeo da Fase 7.1 do `/trafego-criar-campanha`).
 
@@ -737,7 +750,7 @@ Esta skill é idempotente: pode ser chamada várias vezes sem efeito colateral.
 1. **Nunca salvar `META_AUTH_MODO` antes da validação passar.** Evita o estado em que a conexão parece pronta e as outras skills falham.
 2. **Conector sempre primeiro, sem perguntar o modo.** Mesmo com `FB_ACCESS_TOKEN_PERMANENTE` antigo no `.env`, a primeira conexão vai pelo conector e é testada.
 3. **App só depois do teste.** Ele é oferecido quando a conta não foi liberada no conector (5.1.2) ou o conector não responde depois das conferências da 5.1. Nunca como opção inicial.
-4. **Nunca pedir token no caminho MCP.** A autenticação fica na conta do Claude. A única exceção é o token só de mídia da L5 (caminho 2), usado apenas para subir imagem ou vídeo do computador e apagado no fim do lote quando é temporário.
+4. **Nunca pedir token no caminho MCP.** A autenticação fica na conta do Claude. A única exceção é o token só de mídia da L5 (última reserva, depois dos três caminhos de envio da L1), usado apenas para subir imagem ou vídeo do computador e apagado no fim do lote quando é temporário.
 5. **Sempre validar antes de declarar pronto.** MCP: uma chamada de leitura. APP: os 3 testes.
 6. **Nunca exibir o token nem o conteúdo do `.env`.** Usar `grep -q` para presença, substituição dentro do `curl` para uso e `***TOKEN_MASCARADO***` ou "salvo" na exibição.
 7. **Nunca usar `python3 << 'EOF'` nem `curl | python3 -c` com o token.** Cada `curl` é uma chamada `Bash` independente.

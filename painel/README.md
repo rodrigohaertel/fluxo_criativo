@@ -27,7 +27,7 @@ Cada `/comando` ou skill conhecida leva o agente para uma estação específica 
 - `/pagina-performance`, `/feedback-pagina` → mesa digitalizadora da PAG
 - `/copy-anuncio` (no AD) → mural de pôsteres
 - `/criativo-estatico`, `/avat-whisk`, `/banner-visual` → tripé de câmera
-- `/video-heygen`, `/video-remotion` → ilha de edição da VID
+- `/video-heygen` → ilha de edição da VID
 - `/video-editar`, `/video-efeitos` → microfone da VID
 - `/comercial-playbook` → mesa redonda da SALES
 - `/lt-funil`, `/lt-quiz`, `/lt-pagina`, `/lt-criar-produto` → gráfico de barras da SALES

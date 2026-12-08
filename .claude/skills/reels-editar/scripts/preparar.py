@@ -1,28 +1,41 @@
 # Prepara um Reel para edição: acha os arquivos da pasta, transcreve a fala e tira os quadros do rosto.
 # Uso: py -3 preparar.py "caminho/da/pasta/R0XX - Nome" [--horizontal] [--sem-transcrever]
+# O bruto é procurado em Edicao/ e na pasta da peça; se estiver na raiz, é movido para Edicao/ (regra de 23/11/2026).
 # Aula gravada no OBS nas duas saídas ("... - Bruta - Vertical.mp4" e "... - Horizontal.mp4"): sem --horizontal
 # prepara o vertical (trabalho em R0XXV); com --horizontal, o horizontal (R0XXH).
 # Grava em %LOCALAPPDATA%/reels-editar/trabalho/R0XX/:
 #   audio16k.wav, palavras.json (cada palavra com início, fim e confiança),
 #   rosto_grade.jpg (3 quadros da bruta com grade de 10% e as zonas seguras), preparo.json (resumo).
-import json, re, subprocess, sys
+import json, re, shutil, subprocess, sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ambiente import FONTES, SCRIPTS, TRABALHO, ambiente
+from ambiente import FONTES, SCRIPTS, TRABALHO, ambiente, glob_na_peca, pasta_da_peca, pasta_edicao
 
-pasta = Path(sys.argv[1]).resolve()
-m = re.match(r"([RA]\d{2,3})", pasta.name)  # Reel (R028) ou anúncio do Dono 14% (A52)
+pasta = pasta_da_peca(sys.argv[1])  # aceita a pasta da peça ou a subpasta Edicao/
+m = re.match(r"(RM\d{3}|[RA]\d{2,3})", pasta.name)  # Reel (R028), anúncio do Dono 14% (A52) ou remarketing (RM001)
 if not m:
     raise SystemExit(f"A pasta precisa começar pelo código do Reel ou do anúncio (ex.: R028 - Nome, A52 - Nome): {pasta.name}")
 codigo = m.group(1)
 
 # ---------- arquivos da pasta ----------
-videos = [v for v in pasta.glob("*.mp4") if not v.name.startswith("_") and "editado" not in v.name.lower()]
-videos += [v for v in pasta.glob("*.mov") if not v.name.startswith("_")]
+# Regra de 23/11/2026: na pasta da peça ficam só o HTML, a capa aprovada e o vídeo aprovado; o bruto mora em
+# Edicao/. O bruto que o Rodrigo salvou na raiz é movido para lá antes de tudo.
+eh_bruto = lambda v: (not v.name.startswith("_") and "editado" not in v.name.lower()
+                      and v.suffix.lower() in (".mp4", ".mov"))
+na_raiz = [v for v in pasta.iterdir() if v.is_file() and eh_bruto(v)]
+if na_raiz:
+    edicao = pasta_edicao(pasta, criar=True)
+    for v in na_raiz:
+        destino = edicao / v.name
+        if destino.exists():
+            raise SystemExit(f"Já existe {destino.name} em Edicao/: confira qual dos dois é o bruto antes de seguir.")
+        shutil.move(str(v), str(destino))
+        print(f"bruto movido para Edicao/: {v.name}", file=sys.stderr)
+videos = [v for v in glob_na_peca(pasta, "*.*") if eh_bruto(v)]
 if not videos:
-    raise SystemExit("SEM_BRUTO: nenhum vídeo bruto na pasta (o .mp4 gravado, sem _ no começo e sem 'editado' no nome).")
+    raise SystemExit("SEM_BRUTO: nenhum vídeo bruto na pasta nem em Edicao/ (o .mp4 gravado, sem _ no começo e sem 'editado' no nome).")
 orientados = {o: [v for v in videos if o in v.name.lower()] for o in ("vertical", "horizontal")}
 if orientados["vertical"] or orientados["horizontal"]:  # aula com as duas saídas do OBS
     lado = "horizontal" if "--horizontal" in sys.argv else "vertical"
@@ -37,10 +50,10 @@ else:
     bruto = max(videos, key=lambda v: v.stat().st_size)
 trab = TRABALHO / codigo
 trab.mkdir(parents=True, exist_ok=True)
-capas = sorted(pasta.glob("CAPA_*.png"))
+capas = sorted(pasta.glob("CAPA_*.png"))  # capa aprovada e roteiro ficam na pasta da peça
 roteiros = sorted(pasta.glob("Reels_*.html")) or sorted(pasta.glob("*roteiro*.html"))  # anúncio: "A52 - Mentoria - roteiro.html"
-cartoes = sorted(pasta.glob("TELA_*.png"))
-telas_html = sorted(pasta.glob("_TELA_*.html"))  # aula gravada só com a câmera: as telas saem daqui
+cartoes = glob_na_peca(pasta, "TELA_*.png")  # cartões e telas: Edicao/ (peça antiga: na raiz)
+telas_html = glob_na_peca(pasta, "_TELA_*.html")  # aula gravada só com a câmera: as telas saem daqui
 
 def sonda(arq):
     r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
@@ -118,8 +131,9 @@ folha.resize((folha.width // 2, folha.height // 2)).save(trab / "rosto_grade.jpg
 # ---------- resumo ----------
 primeira = palavras[0] if palavras else None
 resumo = {
-    "codigo": codigo, "pasta": str(pasta), "trabalho": str(trab),
-    "bruto": bruto.name, "duracao_bruto": round(duracao, 2),
+    "codigo": codigo, "pasta": str(pasta), "edicao": str(pasta_edicao(pasta)), "trabalho": str(trab),
+    "bruto": bruto.name, "bruto_em": "Edicao/" if bruto.parent.name == "Edicao" else "pasta da peça",
+    "duracao_bruto": round(duracao, 2),
     "capa": [c.name for c in capas], "roteiro": [r.name for r in roteiros], "cartoes": [c.name for c in cartoes], "tela_html": [t.name for t in telas_html],
     "palavras": len(palavras),
     "primeira_palavra": primeira and f"{primeira['s']:.2f} {primeira['w']}",

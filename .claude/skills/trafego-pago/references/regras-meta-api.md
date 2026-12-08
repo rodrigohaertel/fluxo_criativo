@@ -15,13 +15,13 @@ Não existe modo híbrido no Severino. Se o `.env` trouxer `META_AUTH_MODO=HIBRI
 
 ### O que o MCP da Meta ainda não faz
 
-No modo `MCP_CONECTOR`, estas operações não têm ferramenta no conector. A skill não troca de modo sozinha: conduz o aluno por um passo a passo curto no Gerenciador de Anúncios e depois segue o fluxo.
+No modo `MCP_CONECTOR`, os itens 2 a 4 não têm ferramenta no conector, e o item 1 ganhou envio pelo conector em 20/11/2026. A skill não troca de modo sozinha: nos itens sem ferramenta, conduz o aluno por um passo a passo curto no Gerenciador de Anúncios e depois segue o fluxo.
 
-1. **Subir vídeo novo.** O MCP só usa vídeo que já está na biblioteca da conta. O aluno sobe o vídeo pelo Gerenciador e a skill segue usando esse vídeo.
+1. **Subir vídeo e imagem do computador (deixou de ser lacuna em 20/11/2026).** O conector agora envia a mídia para a biblioteca da conta. Ordem: (a) envio direto pela skill (`ads_create_upload_url`, `curl --data-binary` e `ads_finalize_upload`), ainda em liberação aos poucos pela Meta; (b) janela de envio do conector (`ads_creative_upload_media` com `LOCAL_FILE`), em que o aluno clica em "Choose files", escolhe os arquivos e envia, sem senha e sem abrir o Gerenciador; (c) por último, Biblioteca de mídia do Gerenciador. O nome do arquivo vira o nome na biblioteca. O envio passa pelo bloco 🛡️ e termina com a conferência pelo nome (`ads_get_ad_videos` até `ready`, `ads_get_ad_images` com o hash). Detalhes na lacuna L1 da skill `trafego-conexao`.
 2. **Buscar interesse por nome.** Recomendar público aberto com Advantage+. Se o aluno quiser interesse específico, ele pesquisa no Gerenciador.
 3. **Criar ou gerenciar regra automática.** A skill ajuda a desenhar a regra e o aluno cria no Gerenciador (Regras automatizadas). Liga e pausa por horário continua pelo MCP.
 4. **Apagar campanha, conjunto ou anúncio.** O MCP só apaga público. Para o resto: pausar ou arquivar pelo MCP, ou apagar no Gerenciador.
-5. **Subir imagem que está só no computador.** O MCP aceita imagem por URL pública, mas não recebe arquivo. Padrão: o aluno sobe todas as imagens de uma vez na Biblioteca de mídia do Gerenciador e a skill pega pelo conector. Reserva: token usado só para subir a mídia (`FB_TOKEN_MIDIA`, temporário, apagado no fim do lote, ou o `FB_ACCESS_TOKEN_PERMANENTE` se existir), sem trocar o modo. Detalhes na lacuna L5 da skill `trafego-conexao`.
+5. **Token só de mídia (última reserva).** Se os três caminhos do item 1 falharem, um token usado só para subir a mídia (`FB_TOKEN_MIDIA`, temporário, apagado no fim do lote, ou o `FB_ACCESS_TOKEN_PERMANENTE` se existir), sem trocar o modo. Detalhes na lacuna L5 da skill `trafego-conexao`.
 
 Público semelhante (lookalike), público de engajamento e de visualização de vídeo já são criados pelo MCP.
 
@@ -143,7 +143,7 @@ Complemento da seção "GATE EM CAMADA DE CHAT ANTES DE OPERAÇÕES DE ESCRITA N
 | Apagar público | `ads_delete_custom_audience` (sempre à parte, regra 7) | `/trafego-publicos` |
 | Criar regra automática | POST `/adrules_library` (só no modo App; no MCP é feita à mão no Gerenciador) | `/trafego-regras` |
 | Programar liga e pausa por horário | POST `/{adset_id}` com `adset_schedule` | `/trafego-regras` |
-| Subir imagem ou vídeo de criativo | POST `/adimages`, POST `/advideos` | `/trafego-criar-campanha`, `/trafego-testes` |
+| Subir imagem ou vídeo de criativo | POST `/adimages`, POST `/advideos`, ou `ads_create_upload_url` + `ads_finalize_upload` e `ads_creative_upload_media` no MCP | `/trafego-criar-campanha`, `/trafego-testes` |
 | Duplicar adset / campanha (cria novo) | POST `/{id}/copies` ou `ads_create_*` com `source_*_id` | `/trafego-escalar`, `/trafego-testes` |
 | Lote (em massa) | qualquer combinação acima | `acoes-lote.md` (sub-skill de `/trafego-otimizar`) |
 

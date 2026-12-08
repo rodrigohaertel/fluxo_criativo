@@ -465,7 +465,7 @@ Todo sub-skill entrega obrigatoriamente:
    - Investigação estratégica (hipóteses, falso vencedor) → `/trafego-diagnostico`
    - Por que o criativo não vende, DNA criativo, próximos testes → `/trafego-criativos`
    - Gargalo depois do clique (página, oferta, checkout) → `/trafego-oferta-funil` para o diagnóstico; correção em `/feedback-pagina`, `/feedback-low-ticket`, `/pagina-performance`, `/pagina-checkout`, `/pagina-ajuste`, `/copy-pagina` ou `/lt-pagina`
-   - Criativo ou copy novo → `/copy-anuncio`, `/criativo-estatico`, `/mandala-de-anuncios` (vídeo: `/video-heygen`, `/video-remotion`, `/video-editar`)
+   - Criativo ou copy novo → `/copy-anuncio`, `/criativo-estatico`, `/mandala-de-anuncios` (vídeo: `/video-heygen`, `/video-efeitos`, `/video-editar`)
    - Low ticket com planilha do Gerenciador → `/lt-otimizar`
 
 Quando a análise sugerir texto de anúncio (gancho, headline, CTA, ângulo de Urgência Oculta), aplicar a regra "AUTO-REVISÃO OBRIGATÓRIA DE COPY" do CLAUDE.md (Manual da Copy + skill `revisora`, de forma invisível) antes de mostrar.

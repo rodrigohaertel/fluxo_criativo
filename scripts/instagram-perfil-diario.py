@@ -25,7 +25,9 @@ RAIZ = Path(__file__).resolve().parent.parent
 PASTA = RAIZ / "meus-produtos" / "linha-editorial" / "trafego" / "analise" / "perfil-diario"
 IG = "17841401560243113"
 CONTA = "act_760723921231720"
-META_SEGUIDORES, META_DATA = 10000, date(2026, 11, 30)
+# Prazo passou de 30/11 para 31/12/2026 (decisão do Rodrigo em 30/11). O dashboard lê a
+# mesma meta de ig_config.meta_data no Supabase: mudou aqui, muda lá (e vice-versa).
+META_SEGUIDORES, META_DATA = 10000, date(2026, 12, 31)
 DIAS = 14
 
 
