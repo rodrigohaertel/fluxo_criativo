@@ -12,6 +12,7 @@ from pathlib import Path
 S = Path(__file__).resolve().parent
 sys.path.insert(0, str(S))
 from ambiente import ambiente, deep_filter, TRABALHO, FONTES, glob_na_peca, pasta_da_peca, pasta_edicao
+from ambiente import codificador_h264
 ap = argparse.ArgumentParser(); ap.add_argument("pasta"); ap.add_argument("--de", type=float, required=True)
 ap.add_argument("--ate", type=float, required=True); a = ap.parse_args()
 pasta = pasta_da_peca(a.pasta)
@@ -59,7 +60,7 @@ for k in range(4):
     vf = (f"scale=720:1280,drawbox=x=0:y=60:w=720:h=110:color=0x0A1712@0.9:t=fill,"
           f"drawtext=fontfile='{fonte}':text='{nomes[k]}':fontcolor=0xF6E7C4:fontsize=64:x=(w-tw)/2:y=85")
     roda(["ffmpeg", "-v", "error", "-y", "-ss", f"{DE}", "-to", f"{ATE}", "-i", str(bruto), "-ss", f"{DE}", "-to", f"{ATE}",
-          "-i", f"op{k}_14.wav", "-map", "0:v", "-map", "1:a", "-vf", vf, "-c:v", "libx264", "-crf", "24", "-preset", "veryfast",
+          "-i", f"op{k}_14.wav", "-map", "0:v", "-map", "1:a", "-vf", vf, *codificador_h264("previa"),
           "-c:a", "aac", "-b:a", "192k", "-ar", "48000", saida])
     partes.append(saida)
 (T / "lista.txt").write_text("".join(f"file '{p}'\n" for p in partes), encoding="utf-8")

@@ -142,6 +142,23 @@ def ffmpeg_ok():
     return shutil.which("ffmpeg") and shutil.which("ffprobe")
 
 
+def tem_nvenc():
+    """True quando o FFmpeg consegue codificar pela placa de vídeo NVIDIA (h264_nvenc)."""
+    if os.environ.get("VIDEO_SEM_GPU"):
+        return False
+    r = subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=s=320x240:d=0.2", "-frames:v", "1",
+                        "-c:v", "h264_nvenc", "-f", "null", "-"], capture_output=True)
+    return r.returncode == 0
+
+
+def codificador(a, gpu):
+    """Com placa NVIDIA, codifica nela (qualidade parecida com o --crf pedido); sem ela, libx264 no processador."""
+    if gpu:
+        return ["-c:v", "h264_nvenc", "-preset", "p4", "-tune", "hq", "-rc", "vbr", "-cq", str(a.crf + 1), "-b:v", "0",
+                "-spatial-aq", "1", "-pix_fmt", "yuv420p"]
+    return ["-c:v", "libx264", "-preset", a.preset, "-crf", str(a.crf)]
+
+
 def versao_ffmpeg():
     r = rodar(["ffmpeg", "-version"])
     m = re.search(r"version\s+n?(\d+)\.", r.stdout)
@@ -1148,11 +1165,16 @@ def cmd_renderizar(a):
     opcao_filtro = ["-/filter_complex", "filtro.txt"] if versao_ffmpeg() >= 7 else \
         ["-filter_complex_script", "filtro.txt"]
     saida.parent.mkdir(parents=True, exist_ok=True)
-    cmd = ["ffmpeg", "-y", "-hide_banner", "-v", "error", "-i", str(video)] + opcao_filtro + [
-        "-map", "[vout]", "-map", "[ac]", "-c:v", "libx264", "-preset", a.preset, "-crf", str(a.crf),
-        "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(saida),
-    ]
-    r = rodar(cmd, cwd=str(pasta))
+    def montar(gpu):  # com placa NVIDIA: ela lê o vídeo e codifica; os filtros ficam no processador
+        return (["ffmpeg", "-y", "-hide_banner", "-v", "error"] + (["-hwaccel", "cuda"] if gpu else [])
+                + ["-i", str(video)] + opcao_filtro + ["-map", "[vout]", "-map", "[ac]"] + codificador(a, gpu)
+                + ["-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(saida)])
+    gpu = tem_nvenc()
+    print("Codificação: " + ("placa de vídeo (NVIDIA)" if gpu else "processador"))
+    r = rodar(montar(gpu), cwd=str(pasta))
+    if gpu and (r.returncode != 0 or not saida.is_file()):
+        print("A placa de vídeo falhou nesta renderização. Refazendo no processador.")
+        r = rodar(montar(False), cwd=str(pasta))
     if r.returncode != 0 or not saida.is_file():
         falhar("o FFmpeg não conseguiu gerar o vídeo. Detalhe técnico: " + r.stderr[-800:])
     final = info_video(saida)

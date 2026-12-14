@@ -11,6 +11,7 @@ from PIL import Image, ImageDraw, ImageFont
 FERR = Path(__file__).resolve().parent
 sys.path.insert(0, str(FERR))
 from ambiente import FONTES, TRABALHO, achar_na_peca, ambiente, deep_filter, pasta_da_peca
+from ambiente import codificador_h264, leitura_gpu, rodar_ffmpeg
 cfg = json.load(open(sys.argv[1], encoding="utf-8"))
 # arquivos intermediários: por padrão em %LOCALAPPDATA%/reels-editar/trabalho/{código}, preenchidos pelo preparar.py
 TRAB = Path(cfg.get("trabalho") or TRABALHO / cfg["codigo"]); TRAB.mkdir(parents=True, exist_ok=True)
@@ -987,8 +988,8 @@ def trilha_telas():
         f.append(f"{ult}[i{k}]xfade=transition=fade:duration={XF}:offset={marcas[k][0]:.3f}[x{k}]"); ult = f"[x{k}]"
     (TRAB / "filtro_telas.txt").write_text(";\n".join(f) + f";\n{ult}trim=duration={fim:.3f}[out]", encoding="utf-8")
     saida = TRAB / "tela_trilha.mp4"
-    subprocess.run(cmd + ["-filter_complex_script", str(TRAB / "filtro_telas.txt"), "-map", "[out]", "-r", str(FPS),
-                          "-c:v", "libx264", "-preset", "fast", "-crf", "14", "-pix_fmt", "yuv420p", str(saida)], check=True)
+    rodar_ffmpeg(lambda gpu: cmd + ["-filter_complex_script", str(TRAB / "filtro_telas.txt"), "-map", "[out]", "-r", str(FPS)]
+                 + codificador_h264("intermediario", gpu) + ["-pix_fmt", "yuv420p", str(saida)])
     print(f"trilha das telas: {len(marcas)} cliques, {fim:.1f}s")
     return saida
 
@@ -1027,8 +1028,8 @@ def trilha_motion(html_tela):
     f.append("".join(f"[s{k}]" for k in range(len(segs))) + f"concat=n={len(segs)}:v=1[out]")
     (TRAB / "filtro_telas.txt").write_text(";\n".join(f), encoding="utf-8")
     saida = TRAB / "tela_trilha.mp4"
-    subprocess.run(cmd + ["-filter_complex_script", str(TRAB / "filtro_telas.txt"), "-map", "[out]", "-r", str(FPS),
-                          "-c:v", "libx264", "-preset", "fast", "-crf", "14", "-pix_fmt", "yuv420p", str(saida)], check=True)
+    rodar_ffmpeg(lambda gpu: cmd + ["-filter_complex_script", str(TRAB / "filtro_telas.txt"), "-map", "[out]", "-r", str(FPS)]
+                 + codificador_h264("intermediario", gpu) + ["-pix_fmt", "yuv420p", str(saida)])
     print(f"trilha das telas (motion): {len(segs)} cliques, {fim:.1f}s")
     return saida
 
@@ -1119,7 +1120,7 @@ if "--render" in sys.argv:
     if LEG_HF:  # a camada da legenda animada (cerca de 2 a 4 minutos para 1 minuto de vídeo)
         print("gravando a legenda animada pela HyperFrames...")
         LH.gravar(TRAB / "legenda_hf", TRAB / "legenda_hf.mov")
-    cmd = ["ffmpeg", "-v", "error", "-y", "-i", cfg["bruto"], "-i", audio_in,
+    cmd = ["ffmpeg", "-v", "error", "-y", "{LEITURA_GPU}", "-i", cfg["bruto"], "-i", audio_in,
            "-loop", "1", "-t", str(ta), "-framerate", str(FPS), "-i", "titulo.png",
            "-loop", "1", "-t", "0.1", "-framerate", str(FPS), "-i", cfg["capa"] or "titulo.png"]
     for c in cartoes:
@@ -1132,13 +1133,19 @@ if "--render" in sys.argv:
         cmd += ["-framerate", str(FPS), "-i", str(quadros_contador(k, c) / "%04d.png")]
     if CAM2:
         cmd += ["-i", CAM2]
-    cmd += ["-filter_complex_script", "filtro.txt", "-map", "[vout]", "-map", "[aout]", "-c:v", "libx264",
-            "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-r", str(FPS),
+    cmd += ["-filter_complex_script", "filtro.txt", "-map", "[vout]", "-map", "[aout]", "{CODIFICADOR}",
+            "-pix_fmt", "yuv420p", "-r", str(FPS),
             # nível 4.2 fixo: sem ele o x264 marcava nível 6.2 (vídeo 8K) e o decodificador por hardware do
             # computador mostrava manchas e brilhos que não existem no arquivo (R029 e R030)
             "-profile:v", "high", "-level:v", "4.2", "-maxrate", "40M", "-bufsize", "60M",
             "-c:a", "pcm_s24le", "montado.mkv"]
-    subprocess.run(cmd, cwd=TRAB, check=True)
+    def _montar(gpu):  # a placa lê o bruto e codifica; os filtros ficam no processador
+        out = []
+        for x in cmd:
+            out += leitura_gpu(gpu) if x == "{LEITURA_GPU}" else codificador_h264("final", gpu) if x == "{CODIFICADOR}" else [x]
+        return out
+    print("codificação: " + ("placa de vídeo (h264_nvenc)" if leitura_gpu() else "processador (libx264)"))
+    rodar_ffmpeg(_montar, cwd=TRAB)
     # volume final linear: ganho fixo até -14 LUFS e limitador de pico em -1,5 dB.
     # (o loudnorm cai no modo dinâmico quando falta folga de pico e levanta pausas e respiração)
     med = subprocess.run(["ffmpeg", "-hide_banner", "-i", "montado.mkv", "-vn", "-af", "ebur128", "-f", "null", "-"],

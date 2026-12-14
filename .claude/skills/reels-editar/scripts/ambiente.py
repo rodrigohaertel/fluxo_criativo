@@ -4,7 +4,7 @@
 #   clearvoice\checkpoints\    modelo MossFormer2_SE_48K do aprimorar voz (baixado na primeira execução)
 #   trabalho\R0XX\             arquivos intermediários de cada Reel (áudio, transcrição, quadros)
 #   ambiente.json              quais Pythons usar (gravado pelo instalar.py)
-import json, os, shutil, sys
+import json, os, shutil, subprocess, sys
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parent.parent
@@ -82,3 +82,58 @@ def deep_filter():
     if achado:
         return achado
     raise SystemExit("deep-filter não encontrado. Rode a instalação de primeira vez: scripts/instalar.py")
+
+
+# ---------- codificação de vídeo na placa de vídeo (NVENC) ----------
+# Pedido do Rodrigo de 14/12/2026: a render ficava toda no processador (libx264) e a GTX 1660 parada.
+# Com placa NVIDIA, o vídeo é codificado pelo h264_nvenc e o bruto é lido pela placa (-hwaccel cuda); os filtros
+# (cor, zoom, legenda, cartões) continuam no processador, que fica livre só para eles. Sem placa NVIDIA, ou se a
+# placa falhar numa render, tudo volta para o libx264 sozinho. VIDEO_SEM_GPU=1 força o processador.
+_NVENC = None
+
+
+def tem_nvenc():
+    """True quando o FFmpeg consegue codificar pela NVIDIA (testado uma vez por execução)."""
+    global _NVENC
+    if _NVENC is None:
+        if os.environ.get("VIDEO_SEM_GPU"):
+            _NVENC = False
+        else:
+            r = subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=s=320x240:d=0.2", "-frames:v", "1",
+                                "-c:v", "h264_nvenc", "-f", "null", "-"], capture_output=True)
+            _NVENC = r.returncode == 0
+    return _NVENC
+
+
+# qualidade equivalente: final = x264 medium crf 18; intermediario = x264 fast crf 14; previa = x264 veryfast crf 24
+_X264 = {"final": ["-preset", "medium", "-crf", "18"], "intermediario": ["-preset", "fast", "-crf", "14"],
+         "previa": ["-preset", "veryfast", "-crf", "24"]}
+_NV = {"final": ["-preset", "p5", "-cq", "19"], "intermediario": ["-preset", "p4", "-cq", "16"],
+       "previa": ["-preset", "p2", "-cq", "26"]}
+
+
+def codificador_h264(qualidade="final", gpu=None):
+    """Argumentos de -c:v para H.264. gpu=None decide pela placa; True/False força."""
+    if gpu is None:
+        gpu = tem_nvenc()
+    if gpu:
+        return (["-c:v", "h264_nvenc", "-tune", "hq", "-rc", "vbr", "-b:v", "0", "-spatial-aq", "1",
+                 "-temporal-aq", "1", "-rc-lookahead", "20", "-bf", "3"] + _NV[qualidade])
+    return ["-c:v", "libx264"] + _X264[qualidade]
+
+
+def leitura_gpu(gpu=None):
+    """Argumentos para pôr antes do -i de um vídeo: a placa decodifica e entrega os quadros ao processador."""
+    if gpu is None:
+        gpu = tem_nvenc()
+    return ["-hwaccel", "cuda"] if gpu else []
+
+
+def rodar_ffmpeg(montar, **kw):
+    """montar(gpu) devolve o comando. Tenta pela placa de vídeo; se falhar, refaz só no processador."""
+    if tem_nvenc():
+        r = subprocess.run(montar(True), **kw)
+        if r.returncode == 0:
+            return r
+        print("AVISO: a placa de vídeo falhou nesta render; refazendo no processador (libx264).")
+    return subprocess.run(montar(False), check=True, **kw)

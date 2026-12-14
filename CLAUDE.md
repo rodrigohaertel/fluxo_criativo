@@ -747,6 +747,12 @@ O fluxo atual usa cópias HTML isoladas por seção (geradas via `/pagina-visual
 
 Para detalhes completos de arquitetura, estrutura de pastas, regras de isolamento visual e fluxo de alteração posterior, consulte `ARQUITETURA.md`.
 
+## Renderização de Vídeo (Placa de Vídeo e Fila)
+
+- **Codificar na placa de vídeo quando houver NVIDIA.** Os scripts de edição (`/reels-editar` pelo `ambiente.py`, `/video-editar` pelo `video-edicao-automatica.py`) já testam sozinhos se o FFmpeg tem `h264_nvenc` e usam a placa para ler o bruto (`-hwaccel cuda`) e codificar o vídeo; sem placa NVIDIA, ou se ela falhar, voltam sozinhos para o `libx264`. Comando de FFmpeg escrito na hora para gerar vídeo segue o mesmo padrão: `-c:v h264_nvenc -preset p4 -tune hq -rc vbr -cq 21 -b:v 0` quando `ffmpeg -hide_banner -encoders` mostrar `h264_nvenc`, e `libx264` só quando não mostrar. Para forçar o processador, `VIDEO_SEM_GPU=1`.
+- **No máximo 2 renderizações por vez, em fila.** Nunca disparar vários vídeos, prévias ou gravações da HyperFrames ao mesmo tempo: a memória enche, o Windows passa a usar o disco e tudo fica mais lento. Prévias e testes saem em resolução reduzida; só a versão final vai em qualidade máxima.
+- A montagem dos quadros (filtros de cor, legenda, cartões, páginas capturadas pela HyperFrames) continua no processador; a placa tira dele só a leitura e a codificação. No Gerenciador de Tarefas, o uso da placa aparece no gráfico "Video Encode", não no "3D".
+
 ## Execução de Scripts Python (Compatibilidade Cross-Platform)
 
 Antes de rodar qualquer script Python pela primeira vez em uma sessão, determine o comando correto executando:

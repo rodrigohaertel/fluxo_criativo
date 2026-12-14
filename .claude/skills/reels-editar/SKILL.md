@@ -231,6 +231,8 @@ Esperar a resposta. Ajuste pedido → mudar o JSON, rodar o plano de novo e most
 
 `{PY} {SKILL}/scripts/editar_reel.py "{edicao}/_edicao_R0XX.json" --render`, em segundo plano (2 a 4 minutos para 1 minuto de bruto 4K). Na primeira vez no computador o modelo do aprimorar voz (212 MB) desce antes.
 
+**Placa de vídeo (desde 14/12/2026):** com NVIDIA (a GTX 1660 do Rodrigo), a render lê o bruto pela placa e codifica com `h264_nvenc` (qualidade equivalente ao x264 medium CRF 18, mesmo perfil high e nível 4.2); a primeira linha da render diz `codificação: placa de vídeo (h264_nvenc)`. Se a placa falhar, ela refaz sozinha no `libx264`. `VIDEO_SEM_GPU=1` força o processador. **Uma render por vez:** nunca rodar a render, a legenda da HyperFrames, folhas ou vídeos de teste de outra peça em paralelo (no máximo 2 processos de vídeo juntos).
+
 ---
 
 ## Passo 5. Conferir (`⏳ Passo 5/6: conferir quadros, zonas seguras e volume.`)
