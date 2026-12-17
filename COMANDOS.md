@@ -103,7 +103,7 @@ os outros são chamados pelo nome ("usar o instagram-dashboard").
 ## Vídeo
 
 - `/reels-editar`. Editar um Reel da Linha Editorial do bruto gravado até o MP4 final, no padrão aprovado (áudio D, cor C, pausas acima de 1 s, zoom suave, legenda Montserrat com uma cor por vídeo, título no padrão da capa, cartões em…
-- `/video-editar`. Editar vídeos gravados com FFmpeg: edição automática da fala (legenda, corte de erros e corte de silêncios) e edições manuais (cortar, juntar, redimensionar, legendar, música, comprimir, extrair áudio, efeitos).
+- `/video-editar`. Editar vídeos gravados com FFmpeg: recebe o vídeo e já faz a edição automática da fala (legenda, corte de erros e corte de silêncios), sem perguntas; no fim oferece reeditar a partir de um vídeo de referência, cujas…
 - `/video-efeitos`. Motion graphics em vídeo com a HyperFrames (grátis, roda no computador).
 - `/video-heygen`. Criar vídeo com avatar IA usando HeyGen com múltiplas cenas, avatares rotacionados, backgrounds variados e direção visual baseada em dados reais (Apify/dashboard) ou Urgências Ocultas do perfil.
 
