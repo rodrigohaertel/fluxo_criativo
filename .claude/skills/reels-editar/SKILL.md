@@ -197,6 +197,8 @@ Conferir o plano rodando `{PY} {SKILL}/scripts/editar_reel.py "{edicao}/_edicao_
 
 ## Passo 3. Resumo para aprovação
 
+**Padrão desde 19/12/2026 (R057), para todo vídeo, Reel e anúncio: a validação é feita na página de escolhas, com cliques.** Ele ouve, assiste e toca na opção; o chat leva só o link e uma frase. O gerador é `scripts/pagina_escolhas.py`, e o passo a passo (o JSON das perguntas, como criar a página e ler as respostas) está em `references/pagina-de-escolhas.md`: ler antes de montar. O que segue descreve como cada material da página é feito; a pergunta numerada no chat e o resumo em texto deste passo ficam só para quando ele pedir.
+
 **Antes da render, sempre: a rodada 1 única (R046, 04/12/2026, pedido do Rodrigo).** Cor, legenda, pose, áudio, trechos, as 5 capas (`scripts/capas.py`, layouts em `references/capas-layouts.md`) e os motions (mockup + lista, com pelo menos 2 famílias novas de `references/motions-novos.md`) vão numa mensagem só e numa pergunta só; o roteiro completo da rodada está na Fase 5 da `/peca`. Detalhe de cada peça: `{PY} {SKILL}/scripts/folhas.py "{pasta}" mockup --frase "..." --chave "..." --anterior {estilo:cor},{estilo:cor}` gera `_MOCKUP_R0XX.jpg`: 10 quadros em duas linhas de 5, cada um com uma pose do fim do vídeo, uma cor e uma legenda diferentes, escritas embaixo; ele escolhe cada item pelo número do quadro ("Cor 2, Legenda 4, Capa 5"). Junto, `{PY} {SKILL}/scripts/audio_opcoes.py "{pasta}" --de {s} --ate {s}` (trecho de 8 s; com 15 s cada, a comparação passou de um minuto) gera `_AUDIO_R0XX_comparacao.mp4` (Original, Opção 1 = preset `dji`, Opção 2 = sem eco + aprimorar voz 100, Opção 3 = só reduzir ruído e compressor leve, todas a -14 LUFS) e as quatro versões inteiras em `R0XX_audio_opcao{0 a 3}.wav`; a escolhida entra como `audio_limpo` (a Opção 1 é o próprio `"audio": "dji"`). Uma pergunta só para as quatro escolhas, com a minha sugestão. A pose escolhida é refeita na cor escolhida com `capa --t {s} --cor {cor} --salvar`, sem nova pergunta. As folhas abaixo, uma por mensagem, ficam para quando ele pedir só uma delas. **Ordem antiga (R035, 06/11/2026; R040, 19/11/2026):** A capa é um quadro do fim do próprio vídeo, então ela só é escolhida depois da cor. As três folhas saem do `scripts/folhas.py`, que usa os mesmos filtros e o mesmo módulo de legenda da render (o que a folha mostra é o que vai ao ar). Quando a `/peca` já fez as três escolhas, pular direto para o resumo.
 
 1. **Cor:** `{PY} {SKILL}/scripts/folhas.py "{pasta}" cores --t {segundo de rosto} --rosto {x},{y}` gera `_CORES_R0XX.jpg` com oito versões do mesmo quadro: 1 bruto, 2 padrão atual (`original`), 3 mais frio, 4 mais quente, 5 mais claro, 6 sóbrio, 7 mais vivo, 8 cor medida no rosto (`C`). No JSON: `cor` (`original`, `C` ou `nenhuma`) e `cor_ajuste` (`frio`, `quente`, `claro`, `sobrio`, `vivo`, somáveis com `+`).
@@ -260,7 +262,7 @@ Problema → corrigir o JSON e renderizar de novo antes de entregar.
 ✅ Concluído: R0XX editado ({X} s). Caminho: meus-produtos/linha-editorial/entregas/reels/R0XX - Nome/R0XX_editado.mp4.
 ```
 
-Mais o caminho absoluto em texto copiável (regra 4a do CLAUDE.md) e o vídeo com SendUserFile. Vídeo até 30 MB vai direto; acima disso (aula longa), mandar a prévia leve `_PREVIA_R0XX_vN.mp4` (ver "Aula animada no palco"). Folha de quadros só se o Rodrigo pedir. Próximo passo sugerido: `/publicar-reel R0XX` (Reel) ou o envio para a biblioteca e a `/peca` (anúncio).
+A aprovação do vídeo e da capa sai pela **rodada 2 da página de escolhas**, no mesmo link da rodada 1 (`references/pagina-de-escolhas.md`). No chat vão o link, o caminho absoluto em texto copiável (regra 4a do CLAUDE.md) e o vídeo com SendUserFile. Vídeo até 30 MB vai direto; acima disso (aula longa), mandar a prévia leve `_PREVIA_R0XX_vN.mp4` (ver "Aula animada no palco"). Folha de quadros só se o Rodrigo pedir. Próximo passo sugerido: `/publicar-reel R0XX` (Reel) ou o envio para a biblioteca e a `/peca` (anúncio).
 
 Versões anteriores do mesmo Reel, se houver re-render, vão para `_R0XX_editado_vN.mp4` antes de gravar a nova.
 
@@ -321,5 +323,9 @@ Fonte: R024, R025, R026 (vertical e horizontal) e R027, 16 a 18/10/2026, e R029 
 | `scripts/respiracao.py` | acha as respirações que o editor abaixa e mede as que ficaram no vídeo final. A cópia de análise vai para -12,5 LUFS, o volume em que os limites foram ajustados; o áudio do vídeo não muda (R044, 30/11/2026) |
 | `scripts/ambiente.py` | onde ficam as ferramentas pesadas e quais Pythons usar |
 | `fonts/` | Montserrat e Inter (licença OFL, ver `fonts/LICENCA.md`) |
+| `scripts/pagina_escolhas.py` | a página de escolhas da rodada 1 e da rodada 2 (mídias leves e `index.html`), a partir do `_escolhas_R0XX.json` |
+| `scripts/legendas_video.py` | 5 s de cada legenda em movimento, com a fala, para a página de escolhas (padrão desde 23/12/2026) |
+| `scripts/cardapio_motions.py` | o cardápio de 16 motions: os vídeos de amostra e a camada transparente para usar num vídeo |
+| `references/pagina-de-escolhas.md` e `references/pagina-escolhas.html` | passo a passo e modelo da página de escolhas |
 | `references/modelo-edicao.json` | modelo do JSON de edição |
 | `references/instalacao.md` | instalação de primeira vez |

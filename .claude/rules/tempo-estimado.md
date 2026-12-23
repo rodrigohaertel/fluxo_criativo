@@ -93,6 +93,8 @@ Medido em 16/10/2026 no R027 (bruto 4K de 63 segundos, transcrição no processa
 
 | Operação | Tempo estimado | Unidade |
 |----------|----------------|---------|
+| Montar a página de escolhas da edição (mídias leves, página e conferência; medido no R057 em 19/12/2026) | 2 a 3 minutos | minutos |
+| Gravar os vídeos de 5 s das 12 legendas (medido no R061 em 23/12/2026) | 3 a 6 minutos | minutos |
 | Transcrever o bruto com o tempo de cada palavra (até 1 minuto de fala, na placa de vídeo) | cerca de 15 segundos | segundos |
 | Renderizar com áudio D (IA), cor C, zoom, legenda, título, cartões e capa (bruto 4K de 1 minuto) | 2 a 4 minutos | minutos |
 | Edição completa de um Reel de 1 minuto (transcrição, cortes, áudio, render e conferência) | 4 a 6 minutos | minutos |

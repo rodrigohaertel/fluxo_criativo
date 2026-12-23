@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{CODIGO}} Escolhas da edição</title>
+<meta name="claude:search" content="Página de aprovação da edição de um vídeo. A pessoa ouve, assiste e clica na opção de áudio, cor, legenda, capa, cortes e desenhos animados, comenta se quiser e envia as escolhas. Visual verde-esmeralda e dourado, com uma barra fixa que conta as respostas. Também: rodada de aprovação, seletor de versões de vídeo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1e6,#08170f);--card:light-dark(#fff,#0f2419);--ink:light-dark(#10231a,#f0f4ea);--mut:light-dark(#50635a,#a9bdb1);--line:light-dark(#d3d8c8,#254435);--gold:light-dark(#8a6208,#e2be62);--sel:light-dark(#0b6b40,#5ed38c);--selt:light-dark(#fff,#06150d);--bar:light-dark(#0c3a26,#0c3a26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding:16px 0 150px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip;padding-bottom:170px}
+.w{max-width:1180px;margin:0 auto;padding:0 16px}
+header{background:#0c3a26;color:#f4f1e6;padding:28px 0 24px}
+h1{font-size:clamp(27px,5vw,42px);line-height:1.08;margin:0 0 8px;font-weight:800;text-wrap:balance}
+header p{margin:0;max-width:62ch;color:#d5e3d9}
+section{padding:34px 0 10px;border-bottom:1px solid var(--line)}
+h2{font-size:24px;line-height:1.15;margin:0 0 4px;font-weight:800}
+.sub{margin:0 0 16px;color:var(--mut);max-width:68ch}
+.g{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--c)),1fr))}
+.o{background:var(--card);border:2px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.o.on{border-color:var(--sel);box-shadow:0 0 0 2px var(--sel)}
+.o img,.o video{display:block;width:100%;background:#000}
+.o video{aspect-ratio:9/16;max-height:520px}
+.o audio{width:100%;display:block}
+.som{padding:12px 12px 0}
+.im{position:relative;cursor:pointer}
+.im button{position:absolute;right:8px;top:8px;min-height:40px;border:0;border-radius:99px;padding:0 13px;background:#000000b8;color:#fff;font-size:13px}
+.t{padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.t b{font-size:15px;line-height:1.25}.t small{font-size:13px;color:var(--mut);line-height:1.35}
+.su{align-self:flex-start;font-size:13px;font-weight:700;color:var(--gold)}
+button{font:600 15px/1.2 Montserrat,system-ui,sans-serif;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.b{display:flex;gap:8px;margin-top:auto}
+.b button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;padding:6px 8px}
+.b button[aria-pressed=true]{background:var(--sel);color:var(--selt);border-color:var(--sel)}
+.nenhuma{margin:14px 0 18px}.nenhuma button{min-height:44px;border-radius:10px;border:1px solid var(--gold);background:transparent;color:var(--gold);padding:0 16px;margin-bottom:10px}.nenhuma button[aria-pressed=true]{background:var(--gold);color:var(--bg)}
+.b{flex-wrap:wrap}.b button{flex:1 1 72px}
+textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:500 16px/1.45 Montserrat,system-ui,sans-serif;padding:10px}
+.bar{position:fixed;inset:auto 0 0;background:var(--bar);color:#f4f1e6;border-top:1px solid #2c5a43;padding:10px 0 12px;z-index:5}
+.bar .w{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.bar #st{flex:1 1 230px;font-size:14px;line-height:1.35}.bar #st b{display:block;font-size:16px}
+.bar button{min-height:46px;border-radius:10px;padding:0 16px;border:1px solid #6f9a83;background:transparent;color:#f4f1e6;flex:1 1 auto}
+.bar #env{background:#e2be62;color:#10231a;border-color:#e2be62;font-weight:800}
+.bar button:disabled{opacity:.5;cursor:default}
+#cp{width:100%;min-height:120px}
+dialog{border:0;padding:0;background:transparent;max-width:96vw;max-height:96dvh}dialog::backdrop{background:#000d}
+dialog img{display:block;max-width:94vw;max-height:88dvh;border-radius:10px;margin:auto}
+dialog button{display:block;margin:8px auto 0;min-height:44px;padding:0 22px;border-radius:99px;border:0;background:#fff;color:#111}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="w"><h1 id="h"></h1><p id="ab"></p></div></header>
+<main class="w" id="m"></main>
+<div class="bar"><div class="w"><div id="st" role="status"></div><button id="ace" type="button">Aceitar as sugestões</button><button id="env" type="button">Enviar escolhas</button><textarea id="cp" readonly hidden aria-label="Resumo das escolhas para copiar"></textarea></div></div>
+<dialog id="dlg"><img id="big" alt=""><button type="button" id="fx">Fechar</button></dialog>
+<script type="application/json" id="dados">{{DADOS}}</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('dados').textContent),Q=D.perguntas,TOT=Q.length;
+const $=i=>document.getElementById(i),K='aprovacao-'+D.codigo+'-'+D.rodada;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Chaves gravadas: uma por pergunta; desenhos viram desenhos-queda, desenhos-escada e desenhos-tarefa.
+const campos=Q.flatMap(q=>q.itens?q.opcoes.map(x=>({id:q.id+'-'+x.k,q,o:x,rec:x.sug||'fica'})):[{id:q.id,q,rec:q.sugestao}]);
+let R={},db=null;
+try{R=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+const TRES=[['fica','Fica'],['tirar','Tirar'],['ajustar','Ajustar']];
+const midia=o=>o.v?`<video src="${o.v}" poster="p_${o.v.replace('.mp4','.jpg')}" controls playsinline preload="metadata"></video>`:o.a?`<div class="som"><audio src="${o.a}" controls preload="metadata"></audio></div>`:`<div class="im"><img src="${o.i}" alt="${esc(o.nome)}" loading="lazy"><button type="button" data-g="${o.i}" aria-label="Ampliar ${esc(o.nome)}">Ampliar</button></div>`;
+const cartao=(q,o,id,bs,rec)=>`<div class="o" data-id="${id}" data-k="${o.k}">${midia(o)}<div class="t">${rec?`<span class="su">${rec===true?'Minha sugestão':'Minha sugestão: '+esc(rec)}</span>`:''}<b>${esc(o.nome)}</b>${o.desc?`<small>${esc(o.desc)}</small>`:''}<div class="b">${bs.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="false" aria-label="${esc(t+': '+o.nome)}">${t}</button>`).join('')}</div>${q.itens?`<textarea class="aj" id="c-${id}" hidden aria-label="${esc('Ajuste em '+o.nome)}" placeholder="O que você quer diferente"></textarea>`:''}</div></div>`;
+$('h').textContent=D.titulo;
+$('ab').textContent=D.abertura||(Q.some(q=>q.sugestao||q.itens)?`${TOT===1?'É 1 escolha':`São ${TOT} escolhas`}, com a minha sugestão em cada uma. O que você deixar em branco segue a minha sugestão.`:'Assista, responda embaixo e toque em "Enviar escolhas".');
+$('m').innerHTML=Q.map((q,n)=>`<section id="${q.id}"><h2>${n+1}. ${esc(q.titulo)}</h2><p class="sub">${esc(q.sub||'')}</p><div class="g" style="--c:${+q.largura||230}px">${
+ q.opcoes.map(o=>q.itens?cartao(q,o,q.id+'-'+o.k,q.botoes||TRES,o.sug&&((q.botoes||TRES).find(b=>b[0]===o.sug)||[])[1]):cartao(q,o,q.id,o.botoes||[[o.k,'Escolher']],!o.botoes&&o.k===q.sugestao)).join('')}</div>
+ <div class="nenhuma"><button type="button" data-aj="${q.id}" aria-pressed="false">${q.itens?'Escrever um ajuste geral':'Quero um ajuste'}</button><textarea id="c-${q.id}" hidden aria-label="Ajuste em ${esc(q.titulo)}" placeholder="O que você quer diferente"></textarea></div></section>`).join('');
+const guardar=()=>{try{localStorage.setItem(K,JSON.stringify(R))}catch(e){}};
+const fila={};
+const gravar=id=>{guardar();if(!db)return;fila[id]=(fila[id]||Promise.resolve()).then(async()=>{const x=R[id];if(!x)return;const {falta,...d}=x;await db.doc(D.colecao+'/'+id).set(d);if(R[id]===x){R[id]=d;guardar()}}).catch(()=>{falhou=true;pintar()})};
+let falhou=false;
+const por=(id,x)=>{R[id]={...(R[id]||{}),...x,em:Date.now(),falta:true};if(id!=='envio'&&R.envio?.pronto){R.envio={pronto:false,em:Date.now(),falta:true};gravar('envio')}gravar(id);pintar()};
+const feitas=()=>campos.filter(c=>R[c.id]?.escolha).length;
+function pintar(){
+ document.querySelectorAll('.o').forEach(el=>{const e=R[el.dataset.id]?.escolha;let on=false;el.querySelectorAll('[data-v]').forEach(b=>{const s=b.dataset.v===e;b.setAttribute('aria-pressed',s);if(b.textContent==='Escolher'||b.textContent==='Escolhida')b.textContent=s?'Escolhida':'Escolher';on=on||s});el.classList.toggle('on',on)});
+ document.querySelectorAll('textarea[id^="c-"]').forEach(t=>{const id=t.id.slice(2),v=R['nota-'+id]?.texto||'';if(document.activeElement!==t&&t.value!==v)t.value=v;if(v||R[id]?.escolha==='ajustar')t.hidden=false});
+ document.querySelectorAll('[data-aj]').forEach(b=>b.setAttribute('aria-pressed',R[b.dataset.aj]?.escolha==='ajustar'));
+ const n=feitas(),N=campos.length,ok=R.envio?.pronto,num=c=>Q.indexOf(c.q)+1,vazios=campos.filter(c=>!R[c.id]?.escolha);
+ const falta=[...new Set(vazios.map(num))],semSug=[...new Set(vazios.filter(c=>!c.rec).map(num))];
+ // resposta em branco nunca trava o envio (R061, 23/12/2026): com sugestão, vale a sugestão; sem ela, eu pergunto depois
+ const linha=ok?(db&&!falhou?'Escreva "pronto" na conversa, que eu leio daqui.':'Copie o resumo e cole na conversa.'):!falta.length?'Agora toque em Enviar escolhas.':'Em branco: '+falta.join(', ')+(semSug.length?'. Pode enviar assim mesmo.':'. Pode enviar assim: nelas vale a minha sugestão.');
+ $('st').replaceChildren(Object.assign(document.createElement('b'),{textContent:ok?'Escolhas enviadas':n===N?'Tudo escolhido':`${TOT-falta.length} de ${TOT} ${TOT===1?'escolha':'escolhas'}`}),linha);
+ $('env').disabled=!!ok;$('env').textContent=ok?'Enviado':'Enviar escolhas';$('ace').hidden=n===N||ok||campos.some(c=>!c.rec);
+ const c=$('cp');c.hidden=!(ok&&(!db||falhou));if(!c.hidden)c.value=resumo();
+}
+const resumo=()=>campos.map(c=>`${c.id}: ${R[c.id]?.escolha||'em branco'}`).concat(Object.keys(R).filter(k=>k.startsWith('nota-')&&R[k]?.texto).map(k=>`ajuste em ${k.slice(5)}: ${R[k].texto}`)).join('\n');
+$('m').addEventListener('click',e=>{
+ const g=e.target.closest('[data-g]');if(g){$('big').src=g.dataset.g;$('dlg').showModal();return}
+ const b=e.target.closest('[data-v]');if(b){const id=b.closest('.o').dataset.id;por(id,{escolha:b.dataset.v});if(b.dataset.v==='ajustar'){const t=$('c-'+id);t.hidden=false;t.focus()}return}
+ const j=e.target.closest('[data-aj]');if(j){const id=j.dataset.aj,q=Q.find(q=>q.id===id),t=$('c-'+id);if(!q.itens)por(id,{escolha:R[id]?.escolha==='ajustar'?'':'ajustar'});t.hidden=false;t.focus();return}
+ const i=e.target.closest('.im');if(i){const o=i.closest('.o'),x=o.querySelector('[data-v]');if(o.querySelectorAll('[data-v]').length===1)por(o.dataset.id,{escolha:x.dataset.v})}});
+$('fx').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+const esp={};
+$('m').addEventListener('input',e=>{if(e.target.tagName!=='TEXTAREA')return;const id='nota-'+e.target.id.slice(2),texto=e.target.value;clearTimeout(esp[id]);R[id]={texto,em:Date.now(),falta:true};guardar();esp[id]=setTimeout(()=>por(id,{texto}),700)});
+document.addEventListener('play',e=>document.querySelectorAll('video,audio').forEach(x=>{if(x!==e.target)x.pause()}),true);
+$('ace').onclick=()=>campos.forEach(c=>{if(!R[c.id]?.escolha)por(c.id,{escolha:c.rec})});
+$('env').onclick=()=>{for(const id in esp){clearTimeout(esp[id]);gravar(id)}por('envio',{pronto:true,em_branco:campos.filter(c=>!R[c.id]?.escolha).map(c=>c.id)})};
+pintar();
+(async()=>{let d=null;try{d=await window.claude?.use?.('db')}catch(e){}
+ if(!d)return;
+ try{const s=await d.collection(D.colecao).get();const la={};s.docs.forEach(x=>la[x.id]=x.data());
+  db=d;for(const id of new Set([...Object.keys(la),...Object.keys(R)])){if(R[id]?.falta&&!(la[id]?.em>=R[id].em))gravar(id);else if(la[id])R[id]=la[id];else if(!s.metadata?.fromCache)delete R[id]}guardar();pintar()}catch(e){}})();
+}
+</script>
+</body>
+</html>

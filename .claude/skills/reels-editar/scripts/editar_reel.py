@@ -441,7 +441,7 @@ blocos, atual = [], []
 # quebra_antes: frases que começam legenda nova mesmo sem maiúscula na transcrição (ex.: "se é lá que")
 INICIO_FRASE = set()
 for fr in cfg.get("quebra_antes", []):
-    s0q, _ = acha(fr)
+    s0q, _ = acha(fr) if isinstance(fr, str) else acha(fr[0], acha(fr[1])[0])  # ["de restaurante", "Aqui é para"]: a primeira depois da segunda (R061)
     INICIO_FRASE.add(next(k for k, it in enumerate(itens) if abs(it["s"] - s0q) < 1e-6))
 UNIDADES = {"kg", "quilo", "quilos", "g", "gramas", "litro", "litros", "l", "%"}
 for k, it in enumerate(itens):
@@ -479,7 +479,9 @@ for c in contadores:
     t1 = acha(c["fim"], s0)[1] + c.get("folga", 0.4) if c.get("fim") else s0 + c.get("dura", 3.0)
     tempos_cont.append([s0, t1])
 # cartão que acaba a menos de 0,6 s do próximo fica até o próximo entrar (sem piscar o rosto cheio no meio)
-TELA_CHEIA = [c.get("tipo") in ("distancia", "veredito", "lado", "parede", "impacto", "traco", "capitulos") for c in contadores]  # efeito de tela cheia, por cima do vídeo
+# tipo "cardapio" (R061, 23/12/2026): {"tipo": "cardapio", "motion": "placa", "p": {...}}, um dos motions do cardapio_motions.py
+from cardapio_motions import DIVIDIDA as _CARD_DIV
+TELA_CHEIA = [c.get("tipo") in ("distancia", "veredito", "lado", "parede", "impacto", "traco", "capitulos") or (c.get("tipo") == "cardapio" and c["motion"] not in _CARD_DIV) for c in contadores]  # efeito de tela cheia, por cima do vídeo
 _seq = sorted(tempos + [tc for tc, cheia in zip(tempos_cont, TELA_CHEIA) if not cheia])
 for a, b in zip(_seq, _seq[1:]):
     if b[0] - a[1] < 0.6: a[1] = b[0]
@@ -558,7 +560,12 @@ import legenda_hf as LH
 LEG_HF = LH.eh_hf(EST)
 APARICOES = []
 ev = []
+# R061: "legenda_oculta" tira o bloco que começa na frase (o texto já está na tela, escrito por um motion);
+# "legenda_base_muda" troca a altura da legenda a partir de uma frase. Só nos estilos animados.
+_oculta = [acha(fr)[0] for fr in cfg.get("legenda_oculta", [])]
+_muda = sorted((acha(m["de"])[0], m["y"]) for m in cfg.get("legenda_base_muda", []))
 for bi, bl in enumerate(blocos if LEG_HF else []):
+    if any(abs(bl[0]["s"] - o) < 0.01 for o in _oculta): continue
     prox = blocos[bi + 1][0]["s"] if bi + 1 < len(blocos) else bl[-1]["e"] + 0.4
     ini, fim = bl[0]["s"], (prox if prox - bl[-1]["e"] < 0.35 else bl[-1]["e"] + 0.15)
     cortes_pos = [ini] + sorted(b for b in BORDAS_DIV if ini + 0.02 < b < fim - 0.02) + [fim]
@@ -569,11 +576,12 @@ for bi, bl in enumerate(blocos if LEG_HF else []):
         elif na_divisao(a_pos + 0.01): y, anc = cfg.get("legenda_div_cartao_y", 962), "centro"
         elif na_cena_div(a_pos + 0.01): y, anc = cfg.get("legenda_div_y", 1000 if HORIZONTAL else 1130), "base"
         else: y, anc = cfg.get("legenda_base_y", 1000 if HORIZONTAL else 1516), "base"
+        if anc == "base" and not na_cena_div(a_pos + 0.01): y = next((v for q, v in reversed(_muda) if a_pos >= q - 0.01), y)
         APARICOES.append({"ini": round(a_pos, 3), "fim": round(b_pos, 3), "y": y, "ancora": anc, "entra": a_pos <= ini + 0.01,
                           "proxima": round(prox, 3), "cor": LH.hexcor(cor_em(bl[0]["s"])),
                           "palavras": [{"t": x["t"], "s": round(x["s"], 3), "e": round(x["e"], 3), "chave": id(x) in chave} for x in bl]})
 if LEG_HF:
-    LH.montar(TRAB / "legenda_hf", EST, APARICOES, W, H, DUR, LH.hexcor(COR_VIDEO))
+    LH.montar(TRAB / "legenda_hf", EST, APARICOES, W, H, DUR, LH.hexcor(COR_VIDEO), cfg.get("legenda_escala", 1.0))
     print(f"legenda: {LH.NOMES[EST]} (HyperFrames), {len(APARICOES)} aparições; a camada é gravada no --render")
 for bi, bl in enumerate([] if LEG_HF else blocos):
     prox = blocos[bi + 1][0]["s"] if bi + 1 < len(blocos) else bl[-1]["e"] + 0.4
@@ -869,6 +877,10 @@ if DIVIDIDA and (cartoes or any(not x for x in TELA_CHEIA)):
     for k, (c, (t0, t1)) in enumerate(zip(contadores, tempos_cont)):
         if TELA_CHEIA[k]: continue
         ZC = cfg.get("div_cartao")
+        if c.get("tipo") == "cardapio":  # a camada já vem no tamanho da tela, com a peça na metade de cima
+            p.append(f"[{IDX_CONT + k}:v]format=rgba,setpts=PTS-STARTPTS+{t0:.3f}/TB[n{k}]")
+            p.append(f"{ult}[n{k}]overlay=0:0:eof_action=repeat:enable='between(t,{t0:.3f},{t1:.3f})'[vn{k}]"); ult = f"[vn{k}]"
+            print(f"cardápio, {c['motion']}: {t0:.2f}s a {t1:.2f}s"); continue
         esc = f",scale={P_CARD_W}:-1" if PALCO else (f",scale={cfg.get('div_cartao_largura', 950)}:{ZC[1] - ZC[0]}:force_original_aspect_ratio=decrease" if ZC else "")
         p.append(f"[{IDX_CONT + k}:v]format=rgba{esc},setpts=PTS-STARTPTS+{t0:.3f}/TB[n{k}]")
         x_n, y_n = (f"{(1080 - P_CARD_W) // 2}", f"{P_CARD_Y}+({round(P_CARD_W * 0.58)}-h)/2") if PALCO else (("(W-w)/2", f"{ZC[0]}+({ZC[1] - ZC[0]}-h)/2") if ZC else ("40", "300+(640-h)/2"))
@@ -1046,6 +1058,9 @@ def quadros_contador(k, c):
     if tipo != "numero":  # preço que cai e conta que monta
         import animacoes
         if tipo == "troca": animacoes.quadros_troca(pasta, c, c.get("_marcas", {}), FPS, FONTES)
+        elif tipo == "cardapio":
+            import cardapio_motions
+            cardapio_motions.quadros(pasta, contadores, k, TRAB, FPS)
         elif tipo in ("impacto", "traco", "capitulos"):  # famílias novas do R046 (04/12/2026)
             import animacoes3
             getattr(animacoes3, "quadros_" + tipo)(pasta, c, c.get("_marcas", {}), FPS, FONTES)

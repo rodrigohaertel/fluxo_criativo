@@ -93,6 +93,13 @@ CSS = """
 """
 
 
+def _css(escala=1.0):
+    """O CSS dos estilos com a letra na escala pedida (só o font-size muda; posição e tempo ficam iguais)."""
+    if abs(escala - 1.0) < 1e-6:
+        return CSS
+    return re.sub(r"font-size: (\d+)px", lambda m: f"font-size: {round(int(m.group(1)) * escala)}px", CSS)
+
+
 class _Cena:
     def __init__(self, W, H):
         self.W, self.H, self.n = W, H, 0
@@ -273,7 +280,7 @@ function caberLinhas(sel, filho, larg, maxLinhas) {
 """
 
 
-def _escrever(destino, cena, dur, fundos=()):
+def _escrever(destino, cena, dur, fundos=(), escala=1.0):
     destino = Path(destino).resolve()
     if destino.exists():
         shutil.rmtree(destino)
@@ -295,7 +302,7 @@ def _escrever(destino, cena, dur, fundos=()):
   <body>
     <template>
       <div id="root" data-composition-id="legenda" data-duration="{dur:.3f}">
-        <style>{CSS}</style>
+        <style>{_css(escala)}</style>
         {chr(10).join(cena.html)}
         <script>
           (function () {{
@@ -353,12 +360,13 @@ def _rodar(args, pasta):
     return r.stdout
 
 
-def montar(destino, estilo, aparicoes, W, H, dur, cor_padrao):
-    """Projeto da legenda do vídeo inteiro: aparições vindas do editar_reel.py (cor de cada uma em '#RRGGBB')."""
+def montar(destino, estilo, aparicoes, W, H, dur, cor_padrao, escala=1.0):
+    """Projeto da legenda do vídeo inteiro: aparições vindas do editar_reel.py (cor de cada uma em '#RRGGBB').
+    escala (legenda_escala no JSON) muda o tamanho da letra de todos os estilos (A58, 12/12/2026: 0.8)."""
     cena = _Cena(W, H)
     for ap in aparicoes:
         cena.aparicao(estilo, ap, ap.get("cor") or cor_padrao)
-    _escrever(destino, cena, dur)
+    _escrever(destino, cena, dur, escala=escala)
     return Path(destino).resolve()
 
 

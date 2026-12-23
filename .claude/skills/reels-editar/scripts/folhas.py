@@ -218,7 +218,9 @@ elif a.folha == "legendas":
         for (k, it), f in zip(hf, fotos):
             imgs[k] = rotulo(Image.open(f).convert("RGB"), f"{k + 1}. {LH.NOMES[it[1]]}, {combos[k][1]}")
     montar(imgs, edicao / f"_LEGENDAS_{codigo}.jpg", topo=topo)
-    print(json.dumps({k + 1: f"{e}:{c}" for k, (e, c) in enumerate(combos)}, ensure_ascii=False))
+    mapa = {str(k + 1): f"{e}:{c}" for k, (e, c) in enumerate(combos)}  # lido também pela pagina_escolhas.py
+    (edicao / f"_legendas_{codigo}.json").write_text(json.dumps(mapa, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(json.dumps(mapa, ensure_ascii=False))
 
 elif a.folha == "mockup":
     # dez cores (a C fica de fora: no R046 estourou a camisa vermelha e rosou o rosto) e dez legendas

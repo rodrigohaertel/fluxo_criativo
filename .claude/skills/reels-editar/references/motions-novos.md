@@ -31,6 +31,10 @@ Construídas em 04/12/2026 para o R046. Sem o campo no JSON, o vídeo sai como a
 - **`traco`** (em `contadores`): `{"tipo": "traco", "palavra": "janeiro", "dura": 0.8, "desenha": 0.3, "forma": "circulo" | "sublinhado" | "seta", "alvo": "legenda" | "palavra" | [x0, y0, x1, y1], "de": [x, y], "cor": "amarelo"}`. `alvo: "legenda"` usa a caixa do bloco de legenda na tela quando o traço começa; `"palavra"`, só a palavra da âncora. A duração não pode passar do bloco de legenda (no R046 o bloco de "JANEIRO" ficou 0,66 s na tela).
 - **`capitulos`** (em `contadores`): `{"tipo": "capitulos", "palavra": "Essa semana", "dura": 2.4, "parte": 3, "total": 3, "rotulo": "A tarefa", "y": 300}`. Pílula escura "3 DE 3: A TAREFA" e a barra de segmentos; o segmento da parte enche em 0,6 s. Fica acima da cabeça (y 300 a 406 no R046).
 
+## Cardápio de motions (23/12/2026, R061)
+
+Mais 16 efeitos, no jeito dos blocos prontos da HyperFrames (o catálogo dela tem 452), em `scripts/cardapio_motions.py`: `placa`, `comanda`, `painel`, `riscado`, `mao`, `roda`, `ponteiro`, `balanca`, `etiquetas`, `conversa`, `rasgado`, `foto`, `holofote`, `neve`, `filmagem` e `seguir`. Os vídeos de 4 s e a decisão do Rodrigo sobre cada um ficam em `meus-produtos/_cardapio-motions/` (`cardapio.json`). Os textos mudam pelo campo `p` de cada um. Para usar num vídeo, basta um item em `contadores` (estreou no R061): `{"tipo": "cardapio", "motion": "placa", "palavra": "seu restaurante está", "fim": "parou,", "p": {"vira": 0.8}}`. A render grava todos numa gravação só. `p.sobe` sobe a peça em pixels, e `p.vira` é o segundo em que a placa vira. Texto escrito por um motion não se repete na legenda: `legenda_oculta` tira o bloco que começa naquela frase, e `legenda_base_muda` (`[{"de": "frase", "y": 1625}]`) desce a legenda quando a peça ocupa o peito. Os da lista `DIVIDIDA` pedem a tela dividida.
+
 ## Regra para não repetir
 
 - Gravar no `_edicao_R0XX.json` a família de cada efeito usado.
