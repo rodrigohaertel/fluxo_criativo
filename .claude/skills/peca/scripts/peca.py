@@ -793,7 +793,7 @@ def cmd_estado(args):
         # nova vira o status da peça lá. Falha nunca derruba o /peca.
         if fase:
             from admin_dcal import avisar_fase
-            aviso_admin = avisar_fase(codigo, letra, fase)
+            aviso_admin = avisar_fase(codigo, letra, fase, estado, pasta)
 
     inv = inventario(pasta) if pasta else {}
     saida = {
