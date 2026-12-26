@@ -27,6 +27,18 @@
       "runtimeExecutable": "py",
       "runtimeArgs": ["-3", "-m", "http.server", "8793", "--bind", "127.0.0.1", "--directory", "C:\\Users\\rodri\\OneDrive\\Documentos\\Claude\\Projects\\fluxo-criativo\\palestra-bancarios"],
       "port": 8793
+    },
+    {
+      "name": "temas",
+      "runtimeExecutable": "py",
+      "runtimeArgs": ["-3", "-m", "http.server", "8794", "--bind", "127.0.0.1", "--directory", "meus-produtos/linha-editorial/entregas/temas"],
+      "port": 8794
+    },
+    {
+      "name": "artigos",
+      "runtimeExecutable": "py",
+      "runtimeArgs": ["-3", "-m", "http.server", "8795", "--bind", "127.0.0.1", "--directory", "meus-produtos/linha-editorial/entregas/artigos"],
+      "port": 8795
     }
   ]
 }

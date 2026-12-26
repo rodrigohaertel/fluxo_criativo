@@ -171,12 +171,12 @@ Nenhum destes é copy final. Antes de virar roteiro, passa pelo `/copy-anuncio`,
 - **Lição do slide 27:** "40 ideias na mesma semana, a maioria morreu, uma virou a número 1." O processo da conta é o contrário (conselho, nota 9, A54 na versão 13, A59 na 14). O gargalo talvez seja o volume, mais do que a falta de ângulo.
 - **Por que não copiar os 40:** eles medem compra de ticket baixo; nós medimos perfil (R$ 180 em média) e só lemos venda uns 10 dias depois do cadastro. Com R$ 80 por dia, 40 ideias não ganham verba: a Meta escolhe 2 ou 3.
 - **Adaptação:**
-  - **Ganchos em lote** sobre o corpo do A39 e do A55 (só os primeiros 3 a 8 segundos mudam), numa gravação de 20 a 40 minutos. Primeiro quadro com um objeto do nicho na mão (caixa de pizza, etiqueta do preço do quilo), sem B-roll de banco.
+  - **Ganchos em lote** sobre o corpo do A39 e do A55 (só os primeiros 3 a 8 segundos mudam), numa gravação de 20 a 40 minutos. Primeiro quadro com um objeto do nicho na mão (caixa de pizza, etiqueta do preço do quilo). Vídeo de banco só na cena de restaurante, com licença conferida (liberado em 11/12/2026).
   - **3 ganchos por ângulo**, nunca 1 (item 4 do checklist do Nível Básico). Lote sugerido: **5 tipos × 3 ganchos** (Visual, a pizza de 8 fatias; Explicação, o dia em que o restaurante começa a trabalhar para o dono; Mito, o preço do vizinho; Ultra Segmentado, pizzaria e buffet; Curiosidade, os 17 restaurantes).
   - **Subir em lotes de 8 a 10** num conjunto do Andromeda, depois de 14/12.
   - **Corte:** R$ 450 gastos sem nenhum perfil, sai. Hipótese a calibrar: cortar também quem passar de R$ 360 por perfil depois de R$ 600 gastos.
   - **Sobreviveu, ganha roteiro completo** com o conselho e a nota 9. O polimento vai só para o que o mercado escolheu.
-- **Pergunta no gancho:** o anúncio vencedor do slide abre com pergunta, e o checklist proíbe (item 3). Ideia: gravar o de autoridade nas duas versões e deixar o resultado decidir. Abre exceção à regra: decisão do Rodrigo.
+- **Pergunta no gancho:** decidido em 11/12/2026, sem teste: continua proibida (item 3 do checklist).
 - **Ainda sem resposta do Rodrigo:** se o lote de ganchos pode ir ao ar sem o conselho, só com o guardião do método e o dono leigo.
 
 ### Fila sugerida (depois de 14/12)

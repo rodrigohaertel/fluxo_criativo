@@ -153,7 +153,7 @@
         "A",
         "RM"
       ],
-      "troca": "dizer qual: eu converso com você trinta minutos; os pratos; o prato que mais vende",
+      "troca": "dizer qual: eu converso com você uma hora; os pratos; o prato que mais vende",
       "motivo": "O teste do qual",
       "origem": "A55, 11/11"
     },
@@ -199,13 +199,13 @@
     },
     {
       "id": "conjuge-socio-frio",
-      "padrao": "\\b(esposa|esposo|marido|c[oô]njuge|s[oó]cios?|venha com)\\b",
+      "padrao": "\\b(esposa|esposo|marido|c[oô]njuge|venha com)\\b|(?<!fui )(?<!era )(?<!sou )\\bs[oó]cios?\\b",
       "tipo": "proibido",
       "trilhas": [
         "A"
       ],
       "troca": "a família como argumento só no remarketing",
-      "motivo": "Venha com ela soa terapia de casal para quem não te conhece",
+      "motivo": "Venha com ela soa terapia de casal para quem não te conhece. \"Eu fui sócio\" (a trajetória dele, sem a marca) não é argumento de família e passa (Rodrigo, 10/12, T02)",
       "origem": "A55, 11/11"
     },
     {
@@ -386,8 +386,8 @@
       "origem": "regras-da-linha 5"
     },
     {
-      "id": "sessao-uma-hora",
-      "padrao": "\\buma hora\\b|\\bsessenta minutos\\b",
+      "id": "sessao-trinta-minutos",
+      "padrao": "\\btrinta minutos\\b|\\b30 minutos\\b|\\b30 min\\b",
       "tipo": "conferir",
       "trilhas": [
         "R",
@@ -395,9 +395,9 @@
         "A",
         "RM"
       ],
-      "troca": "trinta minutos",
-      "motivo": "A Sessão Estratégica tem 30 minutos",
-      "origem": "regras-da-linha 1"
+      "troca": "uma hora (na fala); 60 minutos na legenda, na descrição e na página",
+      "motivo": "A Sessão Estratégica tem uma hora desde 13/11/2026 (A57, página /sessao60); confirmado pelo Rodrigo em 11/12/2026 no A60. Só peça que ainda leva para a /sessao antiga fala 30",
+      "origem": "A60, 11/12"
     },
     {
       "id": "blend",
@@ -472,15 +472,15 @@
     {
       "id": "percentual-em-de-cada-cem",
       "padrao": "\\bde cada (cem|100)( reais)?\\b|\\bde cada R\\$ ?100\\b",
-      "tipo": "proibido",
+      "tipo": "conferir",
       "trilhas": [
         "R",
         "C",
         "A",
         "RM"
       ],
-      "troca": "falar em por cento (60% da venda, o ideal fica entre 28% e 32%)",
-      "motivo": "CMV do restaurante (a conta global da mercadoria sobre a venda) se diz em percentual, como o dono e o Rodrigo falam; \"de cada cem reais\" não é assim que funciona",
+      "troca": "no CMV, só percentual; em outro número (renda, dívida), as duas formas juntas: \"21% da renda (R$ 21 de cada R$ 100)\"",
+      "motivo": "CMV do restaurante (a conta global da mercadoria sobre a venda) se diz em percentual, como o dono e o Rodrigo falam; \"de cada cem reais\" não é assim que funciona. Fora do CMV, percentual e \"de cada R$ 100\" andam juntos, nunca um só (Rodrigo, 10/12, T02)",
       "origem": "R043, 26/11"
     },
     {

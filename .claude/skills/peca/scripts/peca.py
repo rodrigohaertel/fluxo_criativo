@@ -206,7 +206,7 @@ def fica_na_raiz(f: Path, codigo: str) -> bool:
     roteiro = f.suffix.lower() == ".html" and not n.startswith("_") and (
         re.match(r"Reels_\d{3}_", n) is not None or "roteiro" in low)
     capa = n.startswith("CAPA_") and f.suffix.lower() in (".png", ".jpg", ".jpeg")
-    final = re.match(rf"{re.escape(codigo)}[VH]?_editado\.(mp4|mov)$", n, re.I) is not None
+    final = re.match(rf"{re.escape(codigo)}(?:[VH]|_G\d)?_editado\.(mp4|mov)$", n, re.I) is not None   # _G1 a _G3: as versões por gancho do anúncio
     return roteiro or capa or final
 
 
@@ -886,7 +886,7 @@ def cmd_limpar(args):
         n, low = f.name, f.name.lower()
         if n.startswith("_peca_"):
             continue   # estado: mora em _estados/ (o antigo é migrado abaixo), nunca apagado aqui
-        final = re.match(rf"{codigo}_editado.*\.mp4$", n, re.I) is not None
+        final = re.match(rf"{codigo}(?:_G\d)?_editado.*\.mp4$", n, re.I) is not None
         bruto = (f.suffix.lower() in (".mp4", ".mov") and not n.startswith("_") and "editado" not in low
                  and not re.search(r"previa|teste", low))
         sempre = (n in usados or final or bruto or f.suffix.lower() == ".html" or n == "legenda.txt"

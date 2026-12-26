@@ -64,12 +64,15 @@ Abre com o filtro (nem sempre o vocativo: pode ser a cena), desdobra a ideia em 
 6. X/X em todas as lâminas; fonte Inter carregada; nada cortado nas bordas (ver na prévia).
 7. Fotos: sem texto, com gente trabalhando (desde 26/11/2026; a mesma família ou equipe em todas, ninguém olhando para a câmera), luz de dia, mesma luz em todas; o rosto do Rodrigo só com foto real.
 8. Nota com o "por quê" em cada linha.
+9. No carrossel de aprender (quinta e sábado), a lição é uma ação que um dono sem ficha técnica cumpre hoje: o que pegar, o que fazer e quanto (`regras-da-linha.md`, seção 16).
 
 ## 6. Produção das lâminas
 
 `py -3 .claude/skills/peca/scripts/laminas.py "caminho/da/pasta"`: acha o HTML, conta as `.s`, abre cada `?s=N` no Chrome (ou Edge) sem janela em 1080 x 1350 e grava os PNG com o prefixo do HTML; depois monta `_previa_###.jpg`. Opções: `--so 1,3` exporta só algumas; `--espera 4000` dá mais tempo para a fonte carregar; `--saida pasta` grava em outro lugar (teste). Ele imprime o tamanho de cada PNG e avisa se algum não saiu em 1080 x 1350.
 
 ## 7. Planner (publicação pelo Chrome, sem o Rodrigo escolher arquivo)
+
+Atalhos prontos, com trava de data, hora, legenda e número de fotos, para o Planner, a troca de data e o YouTube: `atalhos-planner-youtube.js`, nesta pasta (22/12/2026).
 
 Validado em 30/10/2026 com o Carrossel_005.
 

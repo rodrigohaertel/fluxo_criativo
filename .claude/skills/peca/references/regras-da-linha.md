@@ -15,7 +15,7 @@
 - **Proibido "de dono para dono"** (ele não é dono hoje). Vale "de quem já viveu isso", "de quem já esteve no seu lugar".
 - **Público:** dono **ou dona** de restaurante que acumula todas as funções, de 100 a 300 mil de faturamento, sem gerente, sem DRE, ensino médio completo. Decide olhando a operação e o saldo da conta, não relatório.
 - **A dona também (decisão do Rodrigo em 23/11/2026).** "Eu falo muito com o dono homem, tenho que começar a falar também com a dona mulher." Pelo primeiro nome no CRM (estimativa), as mulheres são 42% dos leads desde 01/09/2026 (98 de 232), mas só 7 das 36 Sessões realizadas e 3 dos 15 clientes: elas chegam e se perdem antes da Sessão. Regra na seção 3.1.
-- **A Linha Editorial é topo de funil** (crescer audiência, atrair, dar valor). Não vende. Alimenta a Sessão Estratégica (30 minutos, nunca "uma hora") e o Painel do Dono.
+- **A Linha Editorial é topo de funil** (crescer audiência, atrair, dar valor). Não vende. Alimenta a Sessão Estratégica (uma hora, desde 13/11/2026; na fala "uma hora", nunca "sessenta minutos") e o Painel do Dono.
 
 ## 2. Voz: dono e mentor, não consultor
 
@@ -35,7 +35,7 @@
 
 ## 3.1 A dona de restaurante (23/11/2026)
 
-- **Um Reel por semana com a dona no centro da cena**, dos três de descoberta. Ela é quem vive a cena, no presente, com "seu" ou "sua" (a pergunta de controle da seção 15 vale igual): "Seu marido fica no caixa, você fica na cozinha"; "Você cozinha, atende e ainda fecha o caixa à noite". A conferência é pelo estado das duas peças anteriores (`protagonista`): se nenhuma das duas teve a dona, esta tem. Peça antiga sem o campo conta como dono.
+- **Um Reel por semana com a dona no centro da cena**, um dos dois de descoberta (ou o vídeo longo de quarta, quando a história for dela). Ela é quem vive a cena, no presente, com "seu" ou "sua" (a pergunta de controle da seção 15 vale igual): "Seu marido fica no caixa, você fica na cozinha"; "Você cozinha, atende e ainda fecha o caixa à noite". A conferência é pelo estado das duas peças anteriores (`protagonista`): se nenhuma das duas teve a dona, esta tem. Peça antiga sem o campo conta como dono.
 - **A cena da dona sai de dona real da base:** Sessões, mentoria, áudios e conversas em que quem fala é a dona (S80, M53 e as donas dos áudios e do WhatsApp da v6, entre outras). Nunca inventar situação "de mulher" que nenhuma dona disse; o problema dela é o mesmo do dono (mercadoria, preço, caixa, salário), e é a voz e a cena que mudam.
 - **Nos outros Reels, a família não é sempre "sua esposa".** Revezar "sua esposa" e "seu marido", ou usar o nome da função ("quem fica no caixa"), quando a cena não perde força.
 - **Vocativo e filtro:** "Dona de restaurante, ..." é forma aprovada de filtro no Reel dela. Na legenda e no texto da capa, "dono ou dona de restaurante" quando couber; nunca "dono(a)".
@@ -45,21 +45,22 @@
 
 | Dia | Papel | Formato | Pedido no fim |
 |---|---|---|---|
-| Segunda, quarta e sexta | **Descoberta**, público frio, turbinado no app | Uma coisa do restaurante dele no presente (pessoa ou objeto, com "seu" ou "sua"), tirada de uma Sessão ou da mentoria, e uma decisão que ele toma nesta semana (seção 15). Perto de 70 s, teto 80 s. Nunca abre com conta, lista de autoridade, frase de outro dono, jogo abstrato ou trend | **"me segue"**, na fórmula de três tempos |
-| Terça, quinta, sábado, domingo | Carrossel às 16h, **relacionamento com a base** (seção 16) | 6 a 8 lâminas, modelo do dia, capa de número ou de rosto | A conversa que o modelo pede (uma palavra, A ou B, a experiência dele); "salva" só na ferramenta |
+| Segunda e sexta | **Descoberta**, público frio, turbinado no app | Uma coisa do restaurante dele no presente (pessoa ou objeto, com "seu" ou "sua"), tirada de uma Sessão ou da mentoria, e uma decisão que ele toma nesta semana (seção 15). Perto de 70 s, teto 80 s. Nunca abre com conta, lista de autoridade, frase de outro dono, jogo abstrato ou trend | **"me segue"**, na fórmula de três tempos. Um por semana é o Reel para salvar, com "salva este vídeo" (seção 17) |
+| Quarta | **Relacionamento**, vídeo longo para quem já segue (seção 17, item 4) | 5 a 10 minutos, história do Rodrigo ou aula. Vertical no Instagram e no Facebook, horizontal no YouTube | História: sem pedido. Aula: contar no direct como foi a tarefa. Nunca "me segue", nunca a Sessão |
+| Terça, quinta, sábado, domingo | Carrossel às 12h, **relacionamento com a base** (seção 16) | 6 a 8 lâminas, modelo do dia, capa de número ou de rosto | A conversa que o modelo pede (uma palavra, A ou B, a experiência dele); "salva" só na ferramenta |
 
-**Quarta deixou de ser aula (decisão do Rodrigo em 14/11/2026, valendo na programação a partir do R039, 18/11).** São três Reels de topo de funil por semana, todos com "me segue", turbinados no app. A régua da aula (4 a 6 minutos, 16:9, resposta da capa em 20 segundos) só volta se ele pedir uma aula de novo.
+**A quarta é do vídeo longo (decisão do Rodrigo em 24/12/2026, por cima da de 14/11/2026).** São dois Reels de descoberta por semana, segunda e sexta, e um vídeo longo de relacionamento na quarta, no Instagram e no YouTube. O mínimo da semana passa a ser 2 Reels de descoberta, 1 vídeo longo e 4 carrosséis. Começa na quarta 13/01/2027, a primeira livre: os Reels programados até 11/01/2027, inclusive os das quartas 30/12 e 06/01, ficam como estão.
 
 **A fórmula do "me segue" (três tempos, nesta ordem):** (1) condição mais "me segue", amarrada na virada do vídeo e descrevendo quem o dono **é** ou o que ele **quer ter**, nunca o erro que ele comete ("Se sua família trabalha no restaurante, me segue", não "se trabalha sem salário"); (2) o território que o perfil cobre, nascido da própria peça (nunca dois "Aqui" seguidos; "eu mostro a conta" está aposentado; fechamento de calendário "toda segunda eu trago" não funciona); (3) **"Aqui é para dono e dona de restaurante"**, o bordão dele, **sempre por último** (desde 23/11/2026, em todo Reel; antes era "Aqui é para dono de restaurante").
 
 - A fala pede **uma coisa só**. Quando a peça também merece comentário, a pergunta desce para a legenda.
 - Toda peça fecha com uma pergunta de uma palavra no comentário (regra de novembro) e volta à promessa dos 14% de lucro operacional.
-- Horário: Reel às **13h30** (segunda, quarta e sexta), carrossel às 16h. **Nunca entre 17h e 21h** (serviço do jantar).
+- Horário (decisão do Rodrigo em 08/12/2026): Reel e vídeo longo às **19h** (segunda, quarta e sexta), carrossel às **12h**. A regra antiga "nunca entre 17h e 21h" caiu: vinha de uma leitura com o fuso errado, e o pico de seguidores online é das 18h às 21h.
 
 ## 4.1 Quando cada peça é feita (11/11/2026) e de onde vem o tema (17/11/2026)
 
-- **Carrossel e story são feitos no dia da publicação.** A conversa da peça abre de manhã e a peça sai no mesmo dia (carrossel às 16h). Nada de carrossel pronto com dias de antecedência.
-- **Reel é feito na véspera.** Roteiro, gravação e edição no dia anterior; no dia, só a programação das 13h30.
+- **Carrossel e story são feitos no dia da publicação.** A conversa da peça abre de manhã e a peça sai no mesmo dia (carrossel às 12h). Nada de carrossel pronto com dias de antecedência.
+- **Reel é feito na véspera.** Roteiro, gravação e edição no dia anterior; no dia, só a programação das 19h. O vídeo longo de quarta é gravado até a segunda, porque a edição é maior.
 - **O tema é o negócio, não o trend (decisão do Rodrigo em 17/11/2026, por cima da regra de 11/11).** "Trending é algo passageiro; o meu negócio é o tema real e principal." Os trends do dia (`meus-produtos/linha-editorial/trends/`) não entram no ângulo. O tema sai da linha principal (custo, ficha técnica, margem, preço, cardápio, compra, caixa, equipe, canal, salário do dono, lucro operacional), das Urgências Ocultas, do desempenho e da base, pela rodada 0 do conselho (`conselho.md`, seção 3), e o Rodrigo escolhe a tese.
 - **O tema do Reel sai das Sessões e da mentoria (decisão do Rodrigo em 23/11/2026, com a mega análise).** "Esquecer os trending tópicos e focar nas Urgências Ocultas e nos desejos dos donos, usando principalmente as gravações das Sessões Estratégicas e das mentorias." A fonte principal é a base com código S e M (`conselho.py base --fontes S,M`); áudio e WhatsApp completam. Quando o brief das Diretrizes trouxer trend, notícia sobre a empresa de outro ou território saturado, a peça troca o tema por uma Urgência Oculta ou um Desejo com trecho S ou M, mantendo o dia e o papel, e avisa o Rodrigo em uma linha.
 - **Notícia só quando o papel da peça é notícia** (nas Diretrizes) ou quando o Rodrigo pedir, e sempre como porta para um território da linha principal. Fonte primária conferida e link dentro do HTML. **No Reel de descoberta, só quando muda a rotina da cozinha dele com data marcada e vira uma decisão dele** (6x1 e escala: R031 e R037). Notícia sobre a empresa de outro (a Black Friday do iFood, o imposto da cervejaria) fica fora.
@@ -95,6 +96,7 @@
 ## 7. Estrutura e duração
 
 - **Gancho nos 3 segundos: cena real, não número nem raciocínio.** O público sabe do que se trata e sente a tensão antes de 3 segundos. Abrir com conta, com a fórmula repetida ou com preparação perde ponto.
+- **A resposta até os 20 segundos (23/12/2026, seção 17).** Cena, resposta, prova, decisão da semana.
 - **Um argumento só, com virada no meio.** Duas ideias disputando o mesmo vídeo perdem as duas. Frases de tamanhos diferentes.
 - **Descoberta: perto de 70 segundos** (o R009 tem 70 s), teto 80 s. **Aula: 4 a 6 minutos**, um insumo ou um erro.
 - **Ritmo real do Rodrigo: 2,24 palavras por segundo** (medido em A47, A48, A49; o R034 usou 2,3). Minhas estimativas por contagem saem 15 a 20% curtas: dimensionar com menos palavras e **pedir que ele cronometre**. "Palavras faladas" conta número por extenso ("cento e cinquenta mil" são três). A duração real entra no HTML depois da gravação.
@@ -117,7 +119,7 @@
 ## 9. Capa
 
 - **Dois tipos, e só dois:** rosto (Rodrigo em primeiro plano, título de até 5 palavras em cima ou embaixo) e número (fundo da marca, um número grande no centro, rótulo de uma linha). Régua completa em `REGUA-CAPAS-E-GRADE.md`.
-- **A grade:** cada linha de três publicações tem pelo menos uma capa de rosto e uma de número, e nunca duas iguais lado a lado. Com três Reels na semana: rosto, rosto, número ou rosto, número, número. Quem programa confere; se quebrar, troca a capa, não a data.
+- **A grade:** cada linha de três publicações tem pelo menos uma capa de rosto e uma de número, e nunca duas iguais lado a lado. Com três vídeos na semana (dois Reels e o longo): rosto, rosto, número ou rosto, número, número. Quem programa confere; se quebrar, troca a capa, não a data.
 - **Base clara por padrão** (creme `#F7F2E8`, madeira clara, luz de dia difusa); esmeralda como cor do texto; âmbar ou terracota como acento; escuro `#0A1712` só depois de uma clara. **O fundo nunca repete o da capa anterior.** Proibido "quase preto nas bordas", "penumbra", "clima noturno".
 - **Tag "DONO DE RESTAURANTE" com o topo em y 330** (o grid corta 285 px em cima e embaixo; a faixa visível vai de y 285 a 1635). Texto só entre y 330 e 1248.
 - **Headline com sujeito ou frase literal da fala**, com número que está no vídeo ("DE CADA 100 RESTAURANTES / SÓ 40 DERAM LUCRO", não "VENDEU 7,4% A MAIS."). Ao tirar uma frase do roteiro, conferir capa e título dos 3 segundos na hora.
@@ -258,6 +260,57 @@
 
 **As lâminas.** De 6 a 8, no número que o molde do estilo pede. A **lâmina 2 é o segundo gancho**, porque o Instagram pode mostrar o carrossel de novo a partir da lâmina que a pessoa pulou. Uma ideia por lâmina. O carrossel não precisa caber em uma conta: história, opinião e bastidor valem tanto quanto número.
 
+**A lição que ele faz hoje (24/12/2026).** Nos modelos de aprender (Caso de Sessão, Mito, Ferramenta e Você perguntou), a lição final é uma ação pequena que o dono cumpre hoje, sem ficha técnica e sem sistema: o que pegar, o que fazer e quanto. Lição que só faz pensar ("olha a sua margem", "cuida do seu caixa") volta para a mesa. Nos modelos de interagir e de te conhecer, a conversa do fim continua sendo o que importa, e a ação é opcional.
+
 **O fim.** O pedido varia com o modelo: uma palavra no comentário, A ou B, "conta como é no seu", a pergunta no direct, marcar o sócio. Pergunta fácil de responder, sobre a vida dele. O Rodrigo responde os comentários no mesmo dia (para relacionamento, conta tanto quanto o post).
 
 **A medida.** Comentários, somando o orgânico do post e o pago da leva da base, e as curtidas por mil pessoas alcançadas; compartilhamento e salvamento ao lado. Ponto de partida em 26/11: zero comentário por carrossel. Meta inicial: 3 ou mais comentários por carrossel. Leitura em quatro semanas (até 24/12/2026): qual modelo conversa mais.
+
+## 17. As quatro regras de valor do Reel (23/12/2026; vale por cima das seções 4, 7 e 15 no que divergir)
+
+> Fonte: leitura de 23/12/2026 dos 20 últimos Reels (R034 a R058 e o curto de IA do T046, publicados de 09/11 a 22/12) contra os 20 anteriores (25/09 a 07/11), a pedido do Rodrigo: "Estou gerando conteúdo de valor ou só criando curiosidade?". As regras foram aprovadas por ele no mesmo dia.
+
+| Média | 20 anteriores | 20 últimos |
+|---|---|---|
+| Salvamentos por mil pessoas alcançadas (orgânico) | 2,6 | 0,9 |
+| Salvamentos por mil visualizações (turbinados) | 2,1 | 0,8 |
+| Compartilhamentos por mil visualizações (turbinados) | 7,5 | 4,3 |
+| Chegam à metade do vídeo (turbinados) | 17,7% | 11,2% |
+
+**O que a leitura mostrou.** Nove dos 20 ensinam por completo (R036, R038, R040 a R046), sete abrem os olhos e não dizem como (R034, R037, R039, R047, R049, R050, R054) e quatro são só alerta (os curtos de IA). Os nove completos foram tão pouco salvos quanto os outros (0,8 por mil). A leitura, ainda hipótese: o ensino chega depois de quase todos terem saído, e nenhum dos 20 pede para salvar. São poucos salvamentos, então a direção vale mais que o tamanho exato.
+
+**1. A resposta até os 20 segundos.** A abertura continua sendo a cena dele (seção 15). A resposta, a frase que ele levaria se saísse do vídeo ali, entra entre 15 e 20 segundos (até a palavra 45 da fala, no ritmo de 2,24 por segundo). Depois dela vêm a conta, o porquê e a decisão da semana. No Reel curto de IA, a resposta entra até a metade.
+- Antes: cena, fato, virada, conta e, no segundo 50, o que fazer.
+- Agora: cena, **resposta**, a conta que prova, o que fazer nesta semana.
+- Exemplo com o R040 (A carne mais barata): "a de 42 pode sair mais cara no seu prato, porque o que conta é o preço do quilo limpo" até os 20 s; a conta de R$ 60 contra R$ 54 vem depois.
+
+**2. Um Reel por semana é para salvar.** Um dos dois Reels de descoberta, de preferência o de sexta (a segunda continua com "me segue"), entrega uma régua ou uma conta que o dono consulta de novo: faixa de referência, tabela curta ou conta de até três passos, inteira em um cartão na tela, para caber em um print. Modelo: R032 (A régua da cuba, 21 salvamentos com R$ 69,82, contra 18 dos 15 turbinados do período somados).
+- **O pedido falado muda só nesse Reel:** "Salva este vídeo para [o momento em que ele vai usar]", e o bordão por último. A fala continua pedindo uma coisa só; o "segue" desce para a legenda.
+- **A abertura não muda:** cena do restaurante dele, nunca a conta (seção 15).
+- **Hipótese:** `--set hipotese.metrica=salvamentos --set hipotese.alvo=2` (por mil visualizações do turbinado, a média de antes). Não comparar esse Reel com os outros pelo custo por seguidor.
+- Faixa de referência só com fonte ou com número que o Rodrigo já usa. Nunca criar régua nova por conta própria.
+
+**3. A decisão da semana cabe na mão dele hoje.** Na pesquisa do Rodrigo, 91% de 482 donos não sabiam o custo do próprio prato: quem mais precisa não tem ficha técnica para abrir. A decisão diz três coisas: **o que pegar** (a nota do fornecedor, uma balança, o extrato), **o que fazer** e **quanto** (a quantidade, a conta ou o prazo).
+- Reprovado: "abre a ficha técnica dos 10 pratos", "separa uma parte do que entra", "olha a sua margem".
+- Aprovado: "pesa a mussarela de cinco pizzas, uma por uma" (R045); "soma um mês de aluguel, luz e equipe, e guarda a metade em quatro semanas" (R041).
+- A ficha técnica só aparece quando o próprio vídeo ensina a montar a parte dela que será usada.
+- **Reel curto de IA segue a mesma regra.** Alerta sem uma ação completa vira story ou estático.
+
+**4. Vídeo de 5 a 10 minutos para quem já segue.** Serve para criar proximidade, não para trazer seguidor. São dois tipos (24/12/2026), e nenhum dos dois vende nem chama para a Sessão:
+- **História:** um capítulo da jornada do Rodrigo com os altos e baixos que o dono também vive, o que ele sentiu e o que aprendeu. Termina na história, sem pedido.
+- **Aula:** uma dor do dono tratada a fundo, com algo que ele ainda não ouviu. Dá **uma tarefa pequena para hoje** (o que pegar, o que fazer e quanto), diz **o que ele vai perceber** ao terminar e pede que ele **conte no direct** como foi. No fim, pode citar pelo nome uma parte do método, sem explicar tudo e sem convidar.
+- Não precisa ser genial nem ter abertura de efeito: quem assiste já conhece o Rodrigo. Precisa ser útil (Mandala da Criatividade Infinita, 64 a 89 min).
+- Na Oficina da Mandala (Fluxo, 2024), o Leo recomenda de 10 a 20 minutos no relacionamento, aceita menos conforme o público, e diz que é raro conseguir isso em 90 segundos.
+- **Um por semana, na quarta às 19h (Rodrigo, 24/12/2026),** a partir de 13/01/2027. Alternar os dois tipos: uma semana história, outra aula. O planejamento do tema já sai com o vídeo longo definido.
+- **Duas versões da mesma gravação:** vertical 9:16 no Instagram e no Facebook, horizontal 16:9 no YouTube, como nas aulas de outubro (`reels-editar`, "Aula gravada só com a câmera"). Gravar em 4K na horizontal, com espaço acima da cabeça. No YouTube ele sai como vídeo normal, nunca Short: tem mais de 3 minutos.
+- No Instagram, Reel acima de 3 minutos não é recomendado a quem não segue, segundo guias de terceiros consultados em 24/12/2026. Para este vídeo isso não atrapalha: ele é para quem já segue.
+- Turbinado, se houver, só para quem já segue ou já assistiu. Nunca para público frio.
+- Medida: tempo assistido, comentários e respostas no direct, nunca custo por seguidor. **Futuro, não fazer agora (Rodrigo, 24/12/2026):** um público de quem assistiu a 25% ou mais, para receber os anúncios do Dono 14%. Só volta à conversa quando ele pedir. Se voltar, é criado pelo App (o conector não cria público de vídeo), com o bloco 🛡️ e o "sim" dele, e o filtro de R$ 100 mil continua no anúncio.
+- Regra 1 continua valendo: o motivo para ficar aparece até os 20 segundos.
+
+**Conferência antes de mostrar qualquer roteiro de Reel:**
+1. Em que segundo aparece a resposta? Passou de 20, reescrever a ordem.
+2. Um dono sem ficha técnica e sem sistema consegue cumprir a decisão da semana só com o vídeo?
+3. Esta semana já tem o Reel para salvar? Se não tem, este pode ser ele?
+
+**Quando reler.** Depois de oito Reels publicados com estas regras, comparar com a tabela acima. Se a metade do vídeo e os salvamentos não subirem, a hipótese da ordem estava errada e a regra 1 volta para discussão. Os Reels já gravados e programados até 11/01/2027 são de antes das regras e não entram na conta.

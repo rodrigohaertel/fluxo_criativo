@@ -186,14 +186,14 @@ No HTML, a seção "O conselho" registra a hipótese e os pareceres resumidos de
 
 ## 11. O que não se negocia no anúncio (o resto é ferramenta)
 
-1. "Dono de restaurante" e o tamanho falados até 15 segundos, em segunda pessoa, com verbo: "dono de restaurante que fatura mais de cem mil por mês".
+1. O filtro (dono de restaurante, mais de R$ 100 mil por mês) inteiro na tela desde o primeiro quadro, e o tamanho falado até 15 segundos, em segunda pessoa, com verbo: "dono de restaurante que fatura mais de cem mil por mês". A fala abre pela tensão, nunca igual às peças recentes (17/12/2026).
 2. Os três testes.
 3. Verdade: nada inventado, número com origem, dentro do teto de promessa da Sessão (`regras-do-anuncio.md`, seção 1). Nunca prometer quanto o dono vai tirar nem número de lucro.
-4. Uma ação: Saiba mais, Sessão de 30 minutos por videochamada, de graça, escassez real com motivo ("três horários por semana, porque sou eu que atendo").
+4. Uma ação, pelo CTA campeão (texto travado em `regras-do-anuncio.md`, seção 1): só os dois colchetes mudam.
 5. Uma promessa só.
 6. A língua do dono (seção 5) e o Light Copy sem vício absoluto.
 
-Conta, prova com fonte, autoridade, Quadro dos 14%, Decorado em dinheiro e duração são ferramentas: entram quando servem ao fio. Duração: de 61 a 80 segundos é a faixa de melhor CTR da conta (caderno do Ultron, seção 5); acima de 83 segundos nenhuma peça passou de 1,4% de CTR. Para medir, 2,24 palavras por segundo mais 3 a 5 segundos de pausa (o A39 tem 165 palavras e 77 s; o A51, 117 palavras e 49 s).
+Conta, prova com fonte, autoridade, os 14% (Decorado, sempre "depois do imposto, da folha e do seu salário") e o Decorado em dinheiro são ferramentas: entram quando servem ao fio. Não existe teto de duração (Rodrigo, 17/12/2026); a duração não reprova peça. Para medir, 2,24 palavras por segundo mais 3 a 5 segundos de pausa (o A39 tem 165 palavras e 77 s; o A51, 117 palavras e 49 s).
 
 No Reel e no carrossel, os inegociáveis são as travas de `regras-da-linha.md`, os três testes e a língua do dono.
 

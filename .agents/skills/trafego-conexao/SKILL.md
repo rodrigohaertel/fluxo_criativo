@@ -64,6 +64,8 @@ Abri a janela de envio da Meta aqui no app. Leva 1 minuto:
 
 Sem senha, sem código de dois fatores e sem abrir o Gerenciador. Se a janela não aparecer, ir para o caminho 3.
 
+**A janela perde o envio quando o aluno troca de sessão (A59, 14/12/2026).** O envio acontece dentro da própria janela: se o aluno muda de sessão ou de conversa antes de ela terminar, a janela fecha e o arquivo em andamento se perde. Imagem pequena termina em segundos e escapa; vídeo de anúncio (150 a 200 MB) leva minutos e não chega. Por isso: (a) na mensagem ao aluno, avisar "fique nesta conversa até a janela mostrar os arquivos enviados"; (b) com vídeo acima de 100 MB, ou se o aluno avisar que perdeu o envio, oferecer a reserva por token em segundo plano (caminho 2 da L5: `POST` no host `graph-video` em `/act_<id>/advideos`, um `curl` por vídeo, com o token por substituição e `-w "%{http_code}"`), que roda no computador e não depende de janela nem de sessão. Antes de reenviar, conferir pelo nome com `ads_get_ad_videos` e `ads_get_ad_images` o que já entrou, para não duplicar.
+
 **Depois do envio (caminhos 1 e 2), conferir sempre:** `ads_get_ad_videos` e `ads_get_ad_images` sem filtro, achar cada arquivo pelo nome, mostrar `Nome (ID)` ou `Nome (hash)` e, no vídeo, consultar `ads_get_ad_videos` com `video_ids: [id]` até `status.video_status` = `ready`. Só usar o `video_id` num criativo depois de `ready`. Status `error`, `upload_failed` ou `expired`: enviar de novo.
 
 **Caminho 3 (reserva). Biblioteca de mídia do Gerenciador**, só quando os dois acima falharem:

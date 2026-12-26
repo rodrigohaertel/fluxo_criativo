@@ -113,6 +113,8 @@ Estimativas iniciais de 05/11/2026, derivadas das operações parecidas desta ta
 | Propor os três ângulos da peça | cerca de 60 segundos | segundos |
 | Montar as opções da linha principal da peça (rodada 0 do conselho: Mandala, desempenho, Urgências Ocultas e base; estimativa de 17/11/2026, calibrar) | 2 a 3 minutos | minutos |
 | Passar o roteiro pelo conselho (conferência automática, avaliadores, árbitro e uma volta de conferência; estimativa de 17/11/2026, calibrar) | 3 a 5 minutos | minutos |
+| Montar a página de aprovação do tema (/tema, placar e miniaturas) | cerca de 60 segundos | segundos |
+| Criar as opções que faltam no tema (ideias e esqueletos, com revisão) | 3 a 5 minutos | minutos |
 | Conferir a peça pronta com o dono leigo (Reel ou carrossel, depois da aprovação do texto; medido no C021 em 27/11/2026) | cerca de 60 segundos | segundos |
 | Escrever o roteiro em HTML com nota, legenda, capa e textos do YouTube | 3 a 5 minutos | minutos |
 | Montar a capa em HTML e exportar o PNG (vertical, ou vertical e YouTube) | cerca de 60 segundos | segundos |
@@ -130,6 +132,7 @@ Estimativas iniciais de 05/11/2026, derivadas das operações parecidas desta ta
 | Escrever o roteiro do anúncio (nota, prova, legenda da Meta, capa, plano de edição) | 3 a 5 minutos | minutos |
 | Provar um efeito de motion inédito em vídeo de teste (antes da gravação) | 3 a 5 minutos | minutos |
 | Criar o conjunto de teste, o criativo e o anúncio na conta (depois do sim) | 3 a 5 minutos | minutos |
+| Publicar o teste e ajustar e conferir os 3 anúncios no Gerenciador pelo Chrome (vários anunciantes, link de exibição, miniatura; medido no A58 em 13/12/2026) | 6 a 10 minutos | minutos |
 
 ---
 

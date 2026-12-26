@@ -54,12 +54,15 @@
 2. Nenhuma trava da seção 5 de `regras-da-linha.md` quebrada (para, em um, te paga, sobra, margem x despesa fixa, 13 solto, tempo real, lucro líquido).
 3. Checklist Light Copy e `revisora` sobre fala, legenda, título e descrição.
 4. Texto na tela passa no teste da legenda tapada; números da tela recalculados e exatos.
-5. Palavras contadas com número por extenso; duração estimada a 2,24 palavras por segundo; descoberta até 80 s; aula 4 a 6 minutos.
-6. CTA do dia certo, "Aqui é para dono e dona de restaurante" por último na descoberta (desde 23/11/2026).
+5. Palavras contadas com número por extenso; duração estimada a 2,24 palavras por segundo; descoberta até 80 s; vídeo longo de quarta, 5 a 10 minutos.
+6. CTA do dia certo ("me segue"; no Reel para salvar da semana, "salva este vídeo para..."), "Aqui é para dono e dona de restaurante" por último na descoberta (desde 23/11/2026).
 7. Capa: tipo pela grade (vizinhas do brief), fundo diferente da anterior, headline com sujeito, número que está no vídeo, tag em y 330.
 8. Cor da legenda diferente das duas anteriores.
 9. Fonte de cada afirmação conferida; nada de cliente sem autorização; nada fora do domínio.
 10. Nota dada com o "por quê" em cada linha; veredito pela faixa.
+11. A resposta aparece até os 20 segundos (até a palavra 45), marcada como **"a resposta"** na coluna Tempo da seção 1 (`regras-da-linha.md`, seção 17).
+12. A decisão da semana diz o que pegar, o que fazer e quanto, e um dono sem ficha técnica consegue cumprir só com o vídeo.
+13. No Reel para salvar, a régua ou a conta cabe inteira em um cartão, que fica na tela tempo suficiente para um print.
 
 ## 5. O que a edição espera da pasta (resumo do `preparar.py`)
 
